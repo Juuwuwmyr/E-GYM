@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="csrf-token" content="{{ csrf_token() }}"/>
 <title>@yield('title','My Portal') — MGSO-GymSched</title>
+<script>
+(function(){try{if(localStorage.getItem('mgso_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -232,6 +235,143 @@ textarea.fi{resize:vertical;}
   .tbl tbody td:last-child::before { display:none; }
   .tbl tbody td:last-child > div  { justify-content:flex-end; }
 }
+
+/* ── APP SHELL SKELETON LOADING ── */
+@keyframes skShimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.sk-bone {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: skShimmer 1.3s ease-in-out infinite;
+  border-radius: .6rem;
+}
+.sk-wrap {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2.5rem;
+}
+.sk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.sk-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .875rem;
+  margin-bottom: 1.15rem;
+}
+.sk-stat-card {
+  background: #fff;
+  border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem;
+  padding: 1.1rem;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04);
+}
+.sk-card {
+  background: #fff;
+  border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem;
+  padding: 1.15rem;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04);
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .85rem 0;
+  border-bottom: 1px solid #F1F5F9;
+}
+.sk-row:last-child { border-bottom: none; padding-bottom: 0; }
+@media(max-width:860px){
+  .sk-wrap { padding: 1rem 1rem 6rem; }
+  .sk-stats { grid-template-columns: repeat(2, 1fr); gap: .625rem; }
+}
+
+/* ── COMPLETE DARK MODE (Neutral charcoal/graphite — light mode stays untouched) ── */
+html[data-theme="dark"] body { background:#181818; color:#ECECEC; }
+html[data-theme="dark"] .topnav { background:#1F1F1F; border-bottom:1px solid #2E2E2E; box-shadow:0 2px 14px rgba(0,0,0,.45); }
+html[data-theme="dark"] .rdot { border-color:#1F1F1F; }
+html[data-theme="dark"] .pgtitle { color:#F5F5F5; }
+html[data-theme="dark"] .pgsub { color:#9E9E9E; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .req-card,
+html[data-theme="dark"] .mcard,
+html[data-theme="dark"] .sk-stat-card,
+html[data-theme="dark"] .sk-card,
+html[data-theme="dark"] .mbox,
+html[data-theme="dark"] .ndrop {
+  background:#212121 !important;
+  border-color:#2F2F2F !important;
+  color:#ECECEC;
+  box-shadow:0 2px 10px rgba(0,0,0,.3) !important;
+}
+html[data-theme="dark"] .ch,
+html[data-theme="dark"] .mhead,
+html[data-theme="dark"] .mfoot,
+html[data-theme="dark"] .dsep,
+html[data-theme="dark"] .sk-row,
+html[data-theme="dark"] .req-card-foot { border-color:#2E2E2E !important; background:#212121; }
+html[data-theme="dark"] .ct,
+html[data-theme="dark"] .req-card-name,
+html[data-theme="dark"] .req-card-meta-val { color:#F2F2F2 !important; }
+html[data-theme="dark"] .cs,
+html[data-theme="dark"] .req-card-purp,
+html[data-theme="dark"] .req-card-meta-lbl { color:#9E9E9E !important; }
+html[data-theme="dark"] .req-card-meta { background:#272727 !important; border-color:#2F2F2F !important; }
+html[data-theme="dark"] .tbl th { background:#272727 !important; color:#A0A0A0 !important; border-bottom-color:#303030 !important; }
+html[data-theme="dark"] .tbl td { color:#D6D6D6 !important; border-bottom-color:#2C2C2C !important; }
+html[data-theme="dark"] .tbl tbody tr { background:#212121; }
+html[data-theme="dark"] .tbl tbody tr:hover { background:#292929 !important; }
+html[data-theme="dark"] .di { color:#E4E4E4 !important; }
+html[data-theme="dark"] .di:hover { background:#2D2D2D !important; color:#fff !important; }
+html[data-theme="dark"] .fi,
+html[data-theme="dark"] .req-search,
+html[data-theme="dark"] .req-search input,
+html[data-theme="dark"] .req-status-select,
+html[data-theme="dark"] input.fi,
+html[data-theme="dark"] select.fi,
+html[data-theme="dark"] textarea.fi {
+  background:#161616 !important;
+  border-color:#353535 !important;
+  color:#F2F2F2 !important;
+}
+html[data-theme="dark"] .fl { color:#D4D4D4 !important; }
+html[data-theme="dark"] .btn-ghost { background:#2C2C2C !important; border-color:#3D3D3D !important; color:#E8E8E8 !important; }
+html[data-theme="dark"] .btn-ghost:hover { background:#363636 !important; }
+html[data-theme="dark"] .btn-navy { background:#0E70C0 !important; border-color:#0E70C0 !important; color:#fff !important; }
+html[data-theme="dark"] .btn-navy:hover { background:#1580D8 !important; }
+html[data-theme="dark"] .btn-navy *,
+html[data-theme="dark"] .nav-cta,
+html[data-theme="dark"] .nav-cta * { color:#fff !important; }
+html[data-theme="dark"] .tsw.on { background:#0E70C0 !important; }
+html[data-theme="dark"] .tsw.off { background:#3A3A3A !important; }
+html[data-theme="dark"] .bot-nav { background:rgba(31,31,31,.96) !important; border-top-color:#2F2F2F !important; }
+html[data-theme="dark"] .bot-tab { color:#9E9E9E !important; }
+html[data-theme="dark"] .bot-tab.active { color:#FFFFFF !important; }
+html[data-theme="dark"] .bot-tab.active .bot-tab-pill { background:rgba(255,255,255,.10) !important; }
+html[data-theme="dark"] #orgProfilePanel { background:#1F1F1F !important; color:#ECECEC !important; border-color:#2F2F2F !important; }
+html[data-theme="dark"] #orgProfilePanel > div:first-child { background:#181818 !important; border-bottom:1px solid #2E2E2E; }
+html[data-theme="dark"] #orgProfilePanel button[id^="optab-"] { background:#1F1F1F !important; }
+html[data-theme="dark"] .sk-bone { background:linear-gradient(90deg,#262626 25%,#323232 50%,#262626 75%) !important; background-size:200% 100% !important; }
+html[data-theme="dark"] .cal-cell,
+html[data-theme="dark"] .cal-day { background:#212121 !important; border-color:#2E2E2E !important; color:#E4E4E4 !important; }
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:#ffffff"] { background:#212121 !important; }
+html[data-theme="dark"] [style*="background:#F8FAFC"],
+html[data-theme="dark"] [style*="background:#F4F6FA"],
+html[data-theme="dark"] [style*="background:#F9FAFB"] { background:#272727 !important; }
+html[data-theme="dark"] [style*="color:#0f2240"],
+html[data-theme="dark"] [style*="color:#1E293B"],
+html[data-theme="dark"] [style*="color:#111827"],
+html[data-theme="dark"] [style*="color:#374151"] { color:#E8E8E8 !important; }
+html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
 </style>
 </head>
 <body>
@@ -303,6 +443,12 @@ textarea.fi{resize:vertical;}
             New Request
         </button>
 
+        <!-- Light / Dark Theme Toggle -->
+        <button type="button" class="icobtn" onclick="toggleOrgTheme()" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
+            <svg class="org-ico-moon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
+            <svg class="org-ico-sun" style="display:none;color:#FBBF24;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+        </button>
+
         <!-- Notifications -->
         @php
             $orgNotifs = collect();
@@ -328,13 +474,14 @@ textarea.fi{resize:vertical;}
         <div class="nd" style="position:relative;">
             <button type="button" class="icobtn" onclick="toggleDrop('orgNotifDrop')" title="Notifications">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
-                @if($orgUnreadCount > 0)<span class="rdot"></span>@endif
+                <span class="rdot" id="orgNotifDot" style="{{ $orgUnreadCount > 0 ? '' : 'display:none;' }}"></span>
             </button>
             <div class="ndrop" id="orgNotifDrop" style="min-width:290px;right:0;left:auto;transform:none;">
                 <div style="padding:.5rem .75rem .45rem;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;">
                     <span style="font-size:.8rem;font-weight:700;color:#0f2240;">Notifications</span>
-                    <span style="font-size:.68rem;color:#94A3B8;">{{ $orgUnreadCount }} recent update{{ $orgUnreadCount===1?'':'s' }}</span>
+                    <span id="orgNotifCountLabel" style="font-size:.68rem;color:#94A3B8;">{{ $orgUnreadCount }} recent update{{ $orgUnreadCount===1?'':'s' }}</span>
                 </div>
+                <div id="orgNotifList">
                 @forelse($orgNotifs as $on)
                 @php
                     $onColor = $on->status === 'approved' ? '#10B981' : ($on->status === 'rejected' ? '#EF4444' : ($on->status === 'review' ? '#3B82F6' : ($on->status === 'cancelled' ? '#94A3B8' : '#F59E0B')));
@@ -358,6 +505,7 @@ textarea.fi{resize:vertical;}
                 @empty
                 <div class="di" style="padding:.85rem;color:#94A3B8;font-size:.78rem;justify-content:center;">No notifications yet</div>
                 @endforelse
+                </div>
                 <div style="padding:.45rem .75rem;border-top:1px solid #F1F5F9;text-align:center;">
                     <a href="{{ route('organizer.requests.index') }}" style="font-size:.75rem;color:#0f2240;font-weight:600;text-decoration:none;">View all requests &rarr;</a>
                 </div>
@@ -717,8 +865,8 @@ function toggleOrgSetting(btn, inputId) {
     var inp = document.getElementById(inputId);
     if (inp) inp.value = isOn ? '0' : '1';
 }
-function openModal(id)  { document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function openModal(id)  { var el = document.getElementById(id); if (el) el.classList.remove('hidden'); }
+function closeModal(id) { var el = document.getElementById(id); if (el) el.classList.add('hidden'); }
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
         document.querySelectorAll('.mback').forEach(m => m.classList.add('hidden'));
@@ -736,6 +884,415 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 });
+
+// ── Real-Time Notification Bell, Page Data Sync & Instant Actions (No Refresh) ──
+(function () {
+    var SYNC_URL = "{{ route('organizer.live-sync') }}";
+    var lastChecksum = null;
+    var lastEventKey = null;
+    var pendingDomSwap = false;
+    var syncBusy = false;
+
+    function escHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function(c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    window.showOrgLiveToast = function(msg, type) {
+        var existing = document.getElementById('orgLiveToast');
+        if (existing) existing.remove();
+        var div = document.createElement('div');
+        div.id = 'orgLiveToast';
+        div.className = 'app-toast ' + (type === 'err' ? 'err' : 'ok');
+        div.setAttribute('role', 'status');
+        div.innerHTML =
+            '<svg style="flex-shrink:0;margin-top:1px;" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>' +
+            '<span style="flex:1;font-size:.8125rem;font-weight:600;line-height:1.4;">' + escHtml(msg) + '</span>' +
+            '<button type="button" onclick="this.parentElement.remove()" style="background:none;border:none;color:inherit;font-size:1.1rem;line-height:1;cursor:pointer;opacity:.7;">&times;</button>';
+        document.body.appendChild(div);
+        setTimeout(function() {
+            if (!div.parentNode) return;
+            div.style.transition = 'opacity .3s, transform .3s';
+            div.style.opacity = '0';
+            div.style.transform = 'translateY(-6px)';
+            setTimeout(function() { div.remove(); }, 320);
+        }, 4500);
+    };
+
+    function isUiBusy() {
+        if (document.querySelector('.mback:not(.hidden)')) return true;
+        if (document.querySelector('.ndrop.show')) return true;
+        var pp = document.getElementById('orgProfilePanel');
+        if (pp && pp.style.right === '0px') return true;
+        var active = document.activeElement;
+        if (active && ['INPUT','TEXTAREA','SELECT'].indexOf(active.tagName) !== -1) {
+            var type = (active.type || '').toLowerCase();
+            if (type !== 'checkbox' && type !== 'radio' && type !== 'submit' && type !== 'button') return true;
+        }
+        return false;
+    }
+
+    function renderNotifs(data) {
+        var cnt = parseInt(data.unread_count || 0, 10);
+        var dot = document.getElementById('orgNotifDot');
+        var lbl = document.getElementById('orgNotifCountLabel');
+        if (dot) dot.style.display = cnt > 0 ? '' : 'none';
+        if (lbl) lbl.textContent = cnt + ' recent update' + (cnt === 1 ? '' : 's');
+
+        var list = document.getElementById('orgNotifList');
+        if (!list) return;
+
+        var items = data.nav_notifs || [];
+        if (items.length === 0) {
+            list.innerHTML = '<div class="di" style="padding:.85rem;color:#94A3B8;font-size:.78rem;justify-content:center;">No notifications yet</div>';
+            return;
+        }
+
+        var html = '';
+        items.forEach(function(on) {
+            var col = on.status === 'approved' ? '#10B981'
+                : (on.status === 'rejected' ? '#EF4444'
+                : (on.status === 'review' ? '#3B82F6'
+                : (on.status === 'cancelled' ? '#94A3B8' : '#F59E0B')));
+            html += '<a href="' + escHtml(on.url) + '" class="di" style="align-items:flex-start;padding:.55rem .75rem;">' +
+                '<span style="width:7px;height:7px;border-radius:50%;background:' + col + ';flex-shrink:0;margin-top:5px;"></span>' +
+                '<div style="min-width:0;flex:1;">' +
+                '<p style="font-size:.75rem;color:#1E293B;line-height:1.35;font-weight:600;overflow-wrap:anywhere;">' + escHtml(on.ref) + ' — ' + escHtml(on.title) + '</p>' +
+                '<p style="font-size:.67rem;color:#64748B;margin-top:.1rem;">' + escHtml(on.status_label) + ' &middot; ' + escHtml(on.time_ago) + '</p>' +
+                (on.subnote ? '<p style="font-size:.66rem;color:' + escHtml(on.subnote_color) + ';margin-top:.15rem;overflow-wrap:anywhere;">' + escHtml(on.subnote) + '</p>' : '') +
+                '</div></a>';
+        });
+        list.innerHTML = html;
+    }
+
+    function swapMainContent(force) {
+        if (!force && isUiBusy()) {
+            pendingDomSwap = true;
+            return Promise.resolve();
+        }
+        pendingDomSwap = false;
+
+        return fetch(window.location.href, {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'LiveSync' }
+        }).then(function(res) {
+            if (!res.ok) return null;
+            return res.text();
+        }).then(function(html) {
+            if (!html) return;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var newMain = doc.querySelector('main');
+            var curMain = document.querySelector('main');
+            if (!newMain || !curMain) return;
+
+            var scrollY = window.scrollY;
+            var cbState = document.getElementById('orgCheckBody')?.style.display;
+            var ubState = document.getElementById('orgUpevBody')?.style.display;
+
+            var scripts = Array.prototype.slice.call(newMain.querySelectorAll('script'));
+            scripts.forEach(function(s) { s.parentNode.removeChild(s); });
+
+            curMain.innerHTML = newMain.innerHTML;
+
+            scripts.forEach(function(s) {
+                if (!s.src && s.textContent.trim()) {
+                    try { (0, eval)(s.textContent); } catch (e) {}
+                }
+            });
+
+            if (cbState !== undefined && document.getElementById('orgCheckBody')) {
+                document.getElementById('orgCheckBody').style.display = cbState;
+            }
+            if (ubState !== undefined && document.getElementById('orgUpevBody')) {
+                document.getElementById('orgUpevBody').style.display = ubState;
+            }
+
+            window.scrollTo(0, scrollY);
+        }).catch(function(){});
+    }
+
+    window.pollOrgLiveSync = function(forceSwap) {
+        if (syncBusy) return Promise.resolve();
+        syncBusy = true;
+
+        return fetch(SYNC_URL, {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        }).then(function(res) {
+            if (!res.ok) return null;
+            return res.json();
+        }).then(function(data) {
+            if (!data || !data.authenticated) return;
+
+            renderNotifs(data);
+
+            if (data.latest_event && data.latest_event.key) {
+                if (lastEventKey !== null && lastEventKey !== data.latest_event.key && !forceSwap) {
+                    var ev = data.latest_event;
+                    var statusText = ev.status === 'review' ? 'For Review' : (ev.status.charAt(0).toUpperCase() + ev.status.slice(1));
+                    window.showOrgLiveToast('Update: ' + ev.ref + ' (' + ev.event + ') is now ' + statusText, ev.status === 'rejected' ? 'err' : 'ok');
+                }
+                lastEventKey = data.latest_event.key;
+            }
+
+            if (lastChecksum !== null && data.checksum !== lastChecksum) {
+                lastChecksum = data.checksum;
+                return swapMainContent(!!forceSwap);
+            }
+            if (lastChecksum === null) {
+                lastChecksum = data.checksum;
+                if (forceSwap) return swapMainContent(true);
+            }
+        }).catch(function(){}).finally(function() {
+            syncBusy = false;
+        });
+    };
+
+    // Intercept Submit, Cancel, and Reschedule forms for instant zero-refresh updates
+    document.addEventListener('submit', function(e) {
+        if (e.defaultPrevented) return;
+        var form = e.target;
+        if (!form || !form.action) return;
+        var cleanUrl = form.action.split('?')[0];
+        var isLiveAction = /\/portal\/requests(\/\d+\/(cancel|reschedule|archive|restore))?$/.test(cleanUrl) && form.method.toUpperCase() === 'POST';
+        if (!isLiveAction) return;
+
+        e.preventDefault();
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var origHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '.65';
+        }
+
+        fetch(form.action, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new FormData(form)
+        }).then(function(res) {
+            return res.json().then(function(body) { return { ok: res.ok, body: body }; });
+        }).then(function(result) {
+            if (result.ok && result.body && result.body.ok !== false) {
+                document.querySelectorAll('.mback').forEach(function(m) { m.classList.add('hidden'); });
+                if (form.id === 'submitFormPane' && typeof form.reset === 'function') form.reset();
+                window.showOrgLiveToast(result.body.message || 'Done!', 'ok');
+                lastChecksum = '__force__';
+                return window.pollOrgLiveSync(true);
+            } else {
+                var errMsg = (result.body && (result.body.message || (result.body.errors && Object.values(result.body.errors)[0][0]))) || 'Request could not be processed.';
+                window.showOrgLiveToast(errMsg, 'err');
+            }
+        }).catch(function() {
+            form.submit();
+        }).finally(function() {
+            if (submitBtn && submitBtn.parentNode) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '';
+                submitBtn.innerHTML = origHtml;
+            }
+        });
+    });
+
+    document.addEventListener('click', function() {
+        if (pendingDomSwap && !isUiBusy()) swapMainContent(false);
+    });
+    document.addEventListener('focusout', function() {
+        setTimeout(function() {
+            if (pendingDomSwap && !isUiBusy()) swapMainContent(false);
+        }, 200);
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        window.pollOrgLiveSync(false);
+        setInterval(function() {
+            if (!document.hidden) window.pollOrgLiveSync(false);
+        }, 4000);
+    });
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) window.pollOrgLiveSync(false);
+    });
+
+    // ── App-Shell Navigation with Skeleton Loading (Topnav & Bottom Nav stay fixed) ──
+    var orgNavAbort = null;
+
+    function renderOrgSkeleton() {
+        var main = document.querySelector('main');
+        if (!main) return;
+        main.innerHTML =
+            '<div class="sk-wrap" aria-busy="true" aria-label="Loading content">' +
+                '<div class="sk-head">' +
+                    '<div>' +
+                        '<div class="sk-bone" style="width:185px;height:22px;margin-bottom:8px;"></div>' +
+                        '<div class="sk-bone" style="width:240px;height:13px;"></div>' +
+                    '</div>' +
+                    '<div class="sk-bone" style="width:118px;height:36px;border-radius:.75rem;"></div>' +
+                '</div>' +
+                '<div class="sk-stats">' +
+                    '<div class="sk-stat-card"><div class="sk-bone" style="width:55%;height:11px;margin-bottom:12px;"></div><div class="sk-bone" style="width:42%;height:26px;"></div></div>' +
+                    '<div class="sk-stat-card"><div class="sk-bone" style="width:60%;height:11px;margin-bottom:12px;"></div><div class="sk-bone" style="width:38%;height:26px;"></div></div>' +
+                    '<div class="sk-stat-card"><div class="sk-bone" style="width:50%;height:11px;margin-bottom:12px;"></div><div class="sk-bone" style="width:45%;height:26px;"></div></div>' +
+                    '<div class="sk-stat-card"><div class="sk-bone" style="width:58%;height:11px;margin-bottom:12px;"></div><div class="sk-bone" style="width:40%;height:26px;"></div></div>' +
+                '</div>' +
+                '<div class="sk-card">' +
+                    '<div style="display:flex;gap:.625rem;margin-bottom:1rem;">' +
+                        '<div class="sk-bone" style="flex:1;height:38px;border-radius:.75rem;"></div>' +
+                        '<div class="sk-bone" style="width:125px;height:38px;border-radius:.75rem;"></div>' +
+                    '</div>' +
+                    '<div class="sk-row"><div style="flex:1;"><div class="sk-bone" style="width:48%;height:14px;margin-bottom:7px;"></div><div class="sk-bone" style="width:30%;height:11px;"></div></div><div class="sk-bone" style="width:74px;height:24px;border-radius:999px;"></div></div>' +
+                    '<div class="sk-row"><div style="flex:1;"><div class="sk-bone" style="width:56%;height:14px;margin-bottom:7px;"></div><div class="sk-bone" style="width:36%;height:11px;"></div></div><div class="sk-bone" style="width:74px;height:24px;border-radius:999px;"></div></div>' +
+                    '<div class="sk-row"><div style="flex:1;"><div class="sk-bone" style="width:42%;height:14px;margin-bottom:7px;"></div><div class="sk-bone" style="width:28%;height:11px;"></div></div><div class="sk-bone" style="width:74px;height:24px;border-radius:999px;"></div></div>' +
+                    '<div class="sk-row"><div style="flex:1;"><div class="sk-bone" style="width:52%;height:14px;margin-bottom:7px;"></div><div class="sk-bone" style="width:24%;height:11px;"></div></div><div class="sk-bone" style="width:74px;height:24px;border-radius:999px;"></div></div>' +
+                    '<div class="sk-row"><div style="flex:1;"><div class="sk-bone" style="width:46%;height:14px;margin-bottom:7px;"></div><div class="sk-bone" style="width:32%;height:11px;"></div></div><div class="sk-bone" style="width:74px;height:24px;border-radius:999px;"></div></div>' +
+                '</div>' +
+            '</div>';
+    }
+
+    function updateOrgActiveNav(targetUrl) {
+        var path;
+        try { path = new URL(targetUrl, window.location.origin).pathname; } catch (e) { return; }
+
+        var section = 'dashboard';
+        if (path.indexOf('/portal/requests') === 0) section = 'requests';
+        else if (path.indexOf('/portal/schedule') === 0) section = 'schedule';
+
+        document.querySelectorAll('.topnav .nlink').forEach(function(el) {
+            var href = el.getAttribute('href') || '';
+            var isReqBtn = !href && el.getAttribute('onclick') && el.getAttribute('onclick').indexOf('reqDrop') !== -1;
+            if (isReqBtn) {
+                el.classList.toggle('active', section === 'requests');
+            } else if (href) {
+                var hp = new URL(href, window.location.origin).pathname;
+                el.classList.toggle('active',
+                    (section === 'dashboard' && hp === '/portal') ||
+                    (section === 'schedule' && hp.indexOf('/portal/schedule') === 0)
+                );
+            }
+        });
+
+        document.querySelectorAll('.bot-nav .bot-tab').forEach(function(el) {
+            var href = el.getAttribute('href') || '';
+            if (!href) return;
+            var hp = new URL(href, window.location.origin).pathname;
+            var active = (section === 'dashboard' && hp === '/portal')
+                || (section === 'requests' && hp.indexOf('/portal/requests') === 0)
+                || (section === 'schedule' && hp.indexOf('/portal/schedule') === 0);
+            el.classList.toggle('active', active);
+        });
+    }
+
+    function appOrgNavigate(href, pushHistory) {
+        ['reqDrop','profDrop','orgNotifDrop'].forEach(function(d) {
+            document.getElementById(d)?.classList.remove('show');
+        });
+        if (typeof closeOrgProfilePanel === 'function') closeOrgProfilePanel();
+
+        if (orgNavAbort) {
+            try { orgNavAbort.abort(); } catch (e) {}
+        }
+        orgNavAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+        updateOrgActiveNav(href);
+        renderOrgSkeleton();
+        window.scrollTo(0, 0);
+
+        var delay = new Promise(function(resolve) { setTimeout(resolve, 190); });
+        var req = fetch(href, {
+            credentials: 'same-origin',
+            signal: orgNavAbort ? orgNavAbort.signal : undefined,
+            headers: { 'X-Requested-With': 'AppNav' }
+        }).then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text().then(function(html) { return { html: html, url: res.url || href }; });
+        });
+
+        Promise.all([req, delay]).then(function(results) {
+            var payload = results[0];
+            var doc = new DOMParser().parseFromString(payload.html, 'text/html');
+            var newMain = doc.querySelector('main');
+            var curMain = document.querySelector('main');
+            if (!newMain || !curMain) {
+                window.location.href = href;
+                return;
+            }
+
+            if (doc.title) document.title = doc.title;
+            if (pushHistory) {
+                try { history.pushState({ appNav: true }, '', payload.url); } catch (e) {}
+            }
+            updateOrgActiveNav(payload.url);
+
+            var scripts = Array.prototype.slice.call(newMain.querySelectorAll('script'));
+            scripts.forEach(function(s) { s.parentNode.removeChild(s); });
+            curMain.innerHTML = newMain.innerHTML;
+            scripts.forEach(function(s) {
+                if (!s.src && s.textContent.trim()) {
+                    try { (0, eval)(s.textContent); } catch (e) {}
+                }
+            });
+
+            window.pollOrgLiveSync(false);
+        }).catch(function(err) {
+            if (err && err.name === 'AbortError') return;
+            window.location.href = href;
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        var a = e.target.closest('a[href]');
+        if (!a) return;
+        if (a.target === '_blank' || a.hasAttribute('download')) return;
+        var rawHref = a.getAttribute('href') || '';
+        if (!rawHref || rawHref.charAt(0) === '#' || rawHref.indexOf('javascript:') === 0) return;
+
+        var url;
+        try { url = new URL(a.href, window.location.origin); } catch (ex) { return; }
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname.indexOf('/portal') !== 0) return;
+
+        e.preventDefault();
+        appOrgNavigate(url.href, true);
+    });
+
+    document.addEventListener('submit', function(e) {
+        var form = e.target;
+        if (!form || !form.action || (form.method || 'GET').toUpperCase() !== 'GET') return;
+        var url;
+        try { url = new URL(form.action, window.location.origin); } catch (ex) { return; }
+        if (url.origin !== window.location.origin || url.pathname.indexOf('/portal') !== 0) return;
+
+        e.preventDefault();
+        var params = new URLSearchParams(new FormData(form));
+        var qs = params.toString();
+        appOrgNavigate(url.pathname + (qs ? '?' + qs : ''), true);
+    });
+
+    window.addEventListener('popstate', function() {
+        if (window.location.pathname.indexOf('/portal') === 0) {
+            appOrgNavigate(window.location.href, false);
+        }
+    });
+
+    function syncOrgThemeIcons() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.querySelectorAll('.org-ico-moon').forEach(function(el) { el.style.display = isDark ? 'none' : ''; });
+        document.querySelectorAll('.org-ico-sun').forEach(function(el) { el.style.display = isDark ? '' : 'none'; });
+    }
+    window.toggleOrgTheme = function() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        var next = isDark ? 'light' : 'dark';
+        if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('mgso_theme', next); } catch (e) {}
+        syncOrgThemeIcons();
+    };
+    syncOrgThemeIcons();
+})();
 </script>
 </body>
 </html>

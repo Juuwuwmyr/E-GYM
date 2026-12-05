@@ -13,6 +13,7 @@ class EventRequestController extends Controller
     {
         try {
             $hasReschedReason = Schema::hasColumn('event_requests', 'reschedule_reason');
+            $hasArchivedAt    = Schema::hasColumn('event_requests', 'archived_at');
 
             $select = [
                 'r.id', 'r.reference_number as ref', 'r.event_name as event',
@@ -29,6 +30,9 @@ class EventRequestController extends Controller
             if ($hasReschedReason) {
                 $select[] = 'r.reschedule_reason';
             }
+            if ($hasArchivedAt) {
+                $select[] = 'r.archived_at';
+            }
 
             $query = DB::table('event_requests as r')
                 ->leftJoin('users as u', 'r.organizer_id', '=', 'u.id')
@@ -37,58 +41,77 @@ class EventRequestController extends Controller
                 ->select($select)
                 ->orderByDesc('r.created_at');
 
-            if ($request->filled('status')) {
-                $query->where('r.status', $request->status);
+            $allowedStatuses = ['pending', 'review', 'approved', 'rejected', 'cancelled', 'rescheduled', 'completed', 'archived'];
+            $statusFilter    = $request->filled('status') ? (string) $request->input('status') : '';
+            if ($hasArchivedAt) {
+                if ($statusFilter === 'archived') {
+                    $query->whereNotNull('r.archived_at');
+                } else {
+                    $query->whereNull('r.archived_at');
+                }
+            }
+            if ($statusFilter !== '' && $statusFilter !== 'archived' && in_array($statusFilter, $allowedStatuses, true)) {
+                $query->where('r.status', $statusFilter);
             }
 
             if ($request->filled('q')) {
-                $q = $request->q;
-                $query->where(function ($w) use ($q) {
-                    $w->where('r.event_name', 'like', "%$q%")
-                      ->orWhere('r.reference_number', 'like', "%$q%")
-                      ->orWhere('u.name', 'like', "%$q%");
-                });
+                $q = trim((string) $request->input('q'));
+                if ($q !== '') {
+                    $query->where(function ($w) use ($q) {
+                        $w->where('r.event_name', 'like', "%{$q}%")
+                          ->orWhere('r.reference_number', 'like', "%{$q}%")
+                          ->orWhere('u.name', 'like', "%{$q}%");
+                    });
+                }
             }
 
             $requests = $query->get()->map(function ($r) {
+                $dateLabel = isset($r->date) ? \Carbon\Carbon::parse($r->date)->format('M d, Y') : '—';
+                $timeLabel = (isset($r->start_time) && isset($r->end_time))
+                    ? date('g:i A', strtotime($r->start_time)) . ' – ' . date('g:i A', strtotime($r->end_time))
+                    : '—';
+                $submittedLabel = isset($r->submitted) ? \Carbon\Carbon::parse($r->submitted)->format('M d, Y') : '—';
+
                 return [
                     'id'                     => $r->id,
-                    'ref'                    => $r->ref,
-                    'event'                  => $r->event,
+                    'ref'                    => $r->ref ?? '—',
+                    'event'                  => $r->event ?? '—',
                     'purpose'                => $r->purpose ?? $r->event_type ?? '—',
-                    'org'                    => $r->org,
+                    'org'                    => $r->org ?? '—',
                     'contact'                => $r->contact ?? '—',
-                    'date'                   => \Carbon\Carbon::parse($r->date)->format('M d, Y'),
-                    'time'                   => date('g:i A', strtotime($r->start_time)) . ' – ' . date('g:i A', strtotime($r->end_time)),
-                    'submitted'              => \Carbon\Carbon::parse($r->submitted)->format('M d, Y'),
-                    'status'                 => $r->status,
+                    'date'                   => $dateLabel,
+                    'time'                   => $timeLabel,
+                    'submitted'              => $submittedLabel,
+                    'status'                 => $r->status ?? 'pending',
                     'attendance'             => $r->attendance ?? '—',
                     'notes'                  => $r->notes ?? '—',
-                    'rejection_reason'       => $r->rejection_reason,
-                    'cancellation_reason'    => $r->cancellation_reason,
-                    'reschedule_reason'      => $r->reschedule_reason ?? null,
-                    'rescheduled_date'       => $r->rescheduled_date,
-                    'rescheduled_start_time' => $r->rescheduled_start_time,
-                    'rescheduled_end_time'   => $r->rescheduled_end_time,
-                    'admin_remarks'          => $r->admin_remarks,
+                    'rejection_reason'       => $r->rejection_reason ?? null,
+                    'cancellation_reason'    => $r->cancellation_reason ?? null,
+                    'reschedule_reason'      => isset($r->reschedule_reason) ? $r->reschedule_reason : null,
+                    'rescheduled_date'       => $r->rescheduled_date ?? null,
+                    'rescheduled_start_time' => $r->rescheduled_start_time ?? null,
+                    'rescheduled_end_time'   => $r->rescheduled_end_time ?? null,
+                    'admin_remarks'          => $r->admin_remarks ?? null,
+                    'is_archived'            => isset($r->archived_at) && $r->archived_at !== null,
+                    'archived_at'            => $r->archived_at ?? null,
                 ];
             })->toArray();
 
-            // Counts (always from full table, no filters)
             $base = DB::table('event_requests')->whereNull('deleted_at');
+            $activeBase = $hasArchivedAt ? (clone $base)->whereNull('archived_at') : (clone $base);
             $counts = [
-                'total'       => $base->count(),
-                'pending'     => (clone $base)->where('status', 'pending')->count(),
-                'review'      => (clone $base)->where('status', 'review')->count(),
-                'approved'    => (clone $base)->where('status', 'approved')->count(),
-                'rejected'    => (clone $base)->where('status', 'rejected')->count(),
-                'cancelled'   => (clone $base)->where('status', 'cancelled')->count(),
-                'rescheduled' => (clone $base)->where('status', 'rescheduled')->count(),
+                'total'       => (clone $activeBase)->count(),
+                'pending'     => (clone $activeBase)->where('status', 'pending')->count(),
+                'review'      => (clone $activeBase)->where('status', 'review')->count(),
+                'approved'    => (clone $activeBase)->where('status', 'approved')->count(),
+                'rejected'    => (clone $activeBase)->where('status', 'rejected')->count(),
+                'cancelled'   => (clone $activeBase)->where('status', 'cancelled')->count(),
+                'rescheduled' => (clone $activeBase)->where('status', 'rescheduled')->count(),
+                'archived'    => $hasArchivedAt ? (clone $base)->whereNotNull('archived_at')->count() : 0,
             ];
-
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $requests = [];
-            $counts   = ['total' => 0, 'pending' => 0, 'review' => 0, 'approved' => 0, 'rejected' => 0, 'cancelled' => 0, 'rescheduled' => 0];
+            $counts   = ['total' => 0, 'pending' => 0, 'review' => 0, 'approved' => 0, 'rejected' => 0, 'cancelled' => 0, 'rescheduled' => 0, 'archived' => 0];
         }
 
         return view('admin.requests.index', compact('requests', 'counts'));
@@ -96,63 +119,246 @@ class EventRequestController extends Controller
 
     public function approve(Request $request, string $id)
     {
-        $req = DB::table('event_requests')->where('id', $id)->whereNull('deleted_at')->first();
-        if (!$req) {
+        if (!ctype_digit($id)) {
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Invalid request ID.'], 422);
+            }
+            return redirect()->route('admin.requests.index')->with('error', 'Invalid request ID.');
+        }
+
+        $validated = $request->validate([
+            'remarks' => 'nullable|string|max:1000',
+        ]);
+
+        $req = DB::table('event_requests')->where('id', (int) $id)->whereNull('deleted_at')->first();
+        if (!isset($req) || !isset($req->id)) {
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Request not found.'], 404);
+            }
             return redirect()->route('admin.requests.index')->with('error', 'Request not found.');
         }
 
-        DB::table('event_requests')->where('id', $id)->update([
-            'status'       => 'approved',
-            'reviewed_by'  => session('admin_id'),
-            'reviewed_at'  => now(),
-            'admin_remarks'=> $request->input('remarks'),
-            'updated_at'   => now(),
-        ]);
+        if (!in_array($req->status, ['pending', 'review'], true)) {
+            $msg = 'Only pending or under-review requests can be approved.';
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => $msg], 422);
+            }
+            return redirect()->route('admin.requests.index')->with('error', $msg);
+        }
 
-        // Add to gymnasium schedule
-        DB::table('gymnasium_schedules')->insert([
-            'event_request_id' => $req->id,
-            'event_title'      => $req->event_name,
-            'organizer_name'   => DB::table('users')->where('id', $req->organizer_id)->value('name'),
-            'event_type_id'    => $req->event_type_id,
-            'event_date'       => $req->event_date,
-            'start_time'       => $req->start_time,
-            'end_time'         => $req->end_time,
-            'status'           => 'approved',
-            'created_by'       => session('admin_id'),
-            'created_at'       => now(),
-            'updated_at'       => now(),
-        ]);
+        DB::transaction(function () use ($req, $validated) {
+            DB::table('event_requests')->where('id', (int) $req->id)->update([
+                'status'        => 'approved',
+                'reviewed_by'   => session('admin_id'),
+                'reviewed_at'   => now(),
+                'admin_remarks' => $validated['remarks'] ?? null,
+                'updated_at'    => now(),
+            ]);
+
+            $alreadyScheduled = DB::table('gymnasium_schedules')
+                ->where('event_request_id', (int) $req->id)
+                ->whereNull('deleted_at')
+                ->exists();
+
+            if (!$alreadyScheduled) {
+                DB::table('gymnasium_schedules')->insert([
+                    'event_request_id' => $req->id,
+                    'event_title'      => $req->event_name,
+                    'organizer_name'   => DB::table('users')->where('id', $req->organizer_id)->value('name'),
+                    'event_type_id'    => $req->event_type_id,
+                    'event_date'       => $req->event_date,
+                    'start_time'       => $req->start_time,
+                    'end_time'         => $req->end_time,
+                    'status'           => 'approved',
+                    'created_by'       => session('admin_id'),
+                    'created_at'       => now(),
+                    'updated_at'       => now(),
+                ]);
+            }
+        });
+
+        $successMsg = "{$req->reference_number} approved and added to the gymnasium schedule.";
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $successMsg]);
+        }
 
         return redirect()->route('admin.requests.index')
-            ->with('success', "{$req->reference_number} approved and added to the gymnasium schedule.");
+            ->with('success', $successMsg);
     }
 
     public function reject(Request $request, string $id)
     {
-        $request->validate(['reason' => 'required|string']);
+        if (!ctype_digit($id)) {
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Invalid request ID.'], 422);
+            }
+            return redirect()->route('admin.requests.index')->with('error', 'Invalid request ID.');
+        }
 
-        $req = DB::table('event_requests')->where('id', $id)->whereNull('deleted_at')->first();
-        if (!$req) {
+        $validated = $request->validate([
+            'reason'  => 'required|string|min:3|max:1000',
+            'remarks' => 'nullable|string|max:1000',
+        ]);
+
+        $req = DB::table('event_requests')->where('id', (int) $id)->whereNull('deleted_at')->first();
+        if (!isset($req) || !isset($req->id)) {
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => 'Request not found.'], 404);
+            }
             return redirect()->route('admin.requests.index')->with('error', 'Request not found.');
         }
 
-        DB::table('event_requests')->where('id', $id)->update([
+        if (!in_array($req->status, ['pending', 'review'], true)) {
+            $msg = 'Only pending or under-review requests can be rejected.';
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => $msg], 422);
+            }
+            return redirect()->route('admin.requests.index')->with('error', $msg);
+        }
+
+        DB::table('event_requests')->where('id', (int) $id)->update([
             'status'           => 'rejected',
             'reviewed_by'      => session('admin_id'),
             'reviewed_at'      => now(),
-            'rejection_reason' => $request->reason,
-            'admin_remarks'    => $request->input('remarks'),
+            'rejection_reason' => trim($validated['reason']),
+            'admin_remarks'    => $validated['remarks'] ?? null,
             'updated_at'       => now(),
         ]);
 
+        $successMsg = "{$req->reference_number} has been rejected.";
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $successMsg]);
+        }
+
         return redirect()->route('admin.requests.index')
-            ->with('success', "{$req->reference_number} has been rejected.");
+            ->with('success', $successMsg);
+    }
+
+    public function archive(Request $request, string $id)
+    {
+        if (!ctype_digit($id)) {
+            $msg = 'Invalid request ID.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        if (!Schema::hasColumn('event_requests', 'archived_at')) {
+            $msg = 'Archive column is not migrated yet. Please run php artisan migrate.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        $req = DB::table('event_requests')->where('id', (int) $id)->whereNull('deleted_at')->first();
+        if (!isset($req) || !isset($req->id)) {
+            $msg = 'Request not found.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 404)
+                : back()->with('error', $msg);
+        }
+
+        if (in_array($req->status, ['pending', 'review'], true)) {
+            $msg = 'Pending or under-review requests must be approved or rejected before archiving.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        DB::table('event_requests')->where('id', (int) $id)->update([
+            'archived_at' => now(),
+            'updated_at'  => now(),
+        ]);
+
+        $msg = "{$req->reference_number} moved to archive.";
+        return $request->expectsJson()
+            ? response()->json(['ok' => true, 'message' => $msg])
+            : back()->with('success', $msg);
+    }
+
+    public function restore(Request $request, string $id)
+    {
+        if (!ctype_digit($id)) {
+            $msg = 'Invalid request ID.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        if (!Schema::hasColumn('event_requests', 'archived_at')) {
+            $msg = 'Archive column is not migrated yet.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        $req = DB::table('event_requests')->where('id', (int) $id)->whereNull('deleted_at')->first();
+        if (!isset($req) || !isset($req->id)) {
+            $msg = 'Request not found.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 404)
+                : back()->with('error', $msg);
+        }
+
+        DB::table('event_requests')->where('id', (int) $id)->update([
+            'archived_at' => null,
+            'updated_at'  => now(),
+        ]);
+
+        $msg = "{$req->reference_number} restored from archive.";
+        return $request->expectsJson()
+            ? response()->json(['ok' => true, 'message' => $msg])
+            : back()->with('success', $msg);
+    }
+
+    public function destroy(Request $request, string $id)
+    {
+        if (!ctype_digit($id)) {
+            $msg = 'Invalid request ID.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        $req = DB::table('event_requests')->where('id', (int) $id)->whereNull('deleted_at')->first();
+        if (!isset($req) || !isset($req->id)) {
+            $msg = 'Request not found.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 404)
+                : back()->with('error', $msg);
+        }
+
+        $isArchived = Schema::hasColumn('event_requests', 'archived_at') && isset($req->archived_at) && $req->archived_at !== null;
+        if (!in_array($req->status, ['rejected', 'cancelled', 'rescheduled', 'completed'], true) && !$isArchived) {
+            $msg = 'Only rejected, cancelled, rescheduled, completed, or archived requests can be deleted.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        DB::transaction(function () use ($id) {
+            DB::table('event_requests')->where('id', (int) $id)->update([
+                'deleted_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            DB::table('gymnasium_schedules')
+                ->where('event_request_id', (int) $id)
+                ->whereNull('deleted_at')
+                ->update([
+                    'deleted_at' => now(),
+                    'updated_at' => now(),
+                ]);
+        });
+
+        $msg = "{$req->reference_number} deleted.";
+        return $request->expectsJson()
+            ? response()->json(['ok' => true, 'message' => $msg])
+            : back()->with('success', $msg);
     }
 
     public function store(Request $request)
     {
-        // Admin does not submit requests — organizers do.
         return redirect()->route('admin.requests.index');
     }
 }

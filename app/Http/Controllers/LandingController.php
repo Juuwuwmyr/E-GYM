@@ -55,26 +55,31 @@ class LandingController extends Controller
                 return $this->fallbackSchedules();
             }
 
-            $rows = DB::table('gymnasium_schedules')
+            $q = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved'])
                 ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('start_time')
-                ->limit(8)
-                ->get();
+                ->limit(8);
+            if (Schema::hasColumn('gymnasium_schedules', 'archived_at')) {
+                $q->whereNull('archived_at');
+            }
+            $rows = $q->get();
 
             if ($rows->isEmpty()) {
                 return $this->fallbackSchedules();
             }
 
             return $rows->map(fn($r) => [
-                'date'   => \Carbon\Carbon::parse($r->event_date)->format('M d'),
-                'day'    => \Carbon\Carbon::parse($r->event_date)->format('D'),
-                'time'   => date('g:i A', strtotime($r->start_time)) . ' – ' . date('g:i A', strtotime($r->end_time)),
-                'title'  => $r->event_title,
-                'org'    => $r->organizer_name ?? '—',
-                'status' => $r->status,
+                'date'   => isset($r->event_date) ? \Carbon\Carbon::parse($r->event_date)->format('M d') : '—',
+                'day'    => isset($r->event_date) ? \Carbon\Carbon::parse($r->event_date)->format('D') : '',
+                'time'   => (isset($r->start_time) && isset($r->end_time))
+                    ? date('g:i A', strtotime($r->start_time)) . ' – ' . date('g:i A', strtotime($r->end_time))
+                    : '—',
+                'title'  => isset($r->event_title) ? $r->event_title : 'Untitled Event',
+                'org'    => isset($r->organizer_name) ? $r->organizer_name : '—',
+                'status' => isset($r->status) ? $r->status : 'approved',
             ])->toArray();
 
         } catch (\Throwable) {

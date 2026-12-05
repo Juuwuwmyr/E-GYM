@@ -364,7 +364,7 @@ function toggleSchedCard(bodyId, chevId) {
     if (chev) chev.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+function initOrgSchedulePanels() {
     var isMobile = window.innerWidth <= 768;
     [
         { body: 'orgCheckBody', chev: 'orgCheckChev' },
@@ -383,7 +383,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (cb) cb.style.display = 'block';
     if (cc) cc.style.transform = 'rotate(180deg)';
     @endif
-});
+}
+initOrgSchedulePanels();
 </script>
 
 @endsection

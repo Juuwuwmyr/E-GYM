@@ -11,7 +11,7 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (session('admin_logged_in')) {
+        if (isset($_COOKIE) && session('admin_logged_in') && session('admin_id')) {
             return redirect()->route('admin.dashboard');
         }
         return view('admin.auth.login');
@@ -19,27 +19,29 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'email'    => 'required|email|max:255',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:6|max:255',
         ]);
 
+        $email = isset($validated['email']) ? strtolower(trim($validated['email'])) : '';
+
         $user = DB::table('users')
-            ->where('email', strtolower(trim($request->email)))
+            ->where('email', $email)
             ->whereIn('role', ['admin', 'staff'])
             ->whereNull('deleted_at')
             ->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            $this->logFailed($request);
+        if (!isset($user) || !isset($user->password) || !Hash::check($validated['password'], $user->password)) {
+            $this->logFailed($request, $email);
             return back()
-                ->withInput(['email' => $request->email])
+                ->withInput(['email' => $email])
                 ->withErrors(['email' => 'Invalid email or password.']);
         }
 
-        if (!$user->is_active) {
+        if (empty($user->is_active)) {
             return back()
-                ->withInput(['email' => $request->email])
+                ->withInput(['email' => $email])
                 ->withErrors(['email' => 'Your account has been deactivated. Please contact the system administrator.']);
         }
 
@@ -48,16 +50,17 @@ class AuthController extends Controller
             'last_login_ip' => $request->ip(),
         ]);
 
-        session()->regenerate();
-        session([
+        $request->session()->regenerate();
+        $request->session()->forget(['organizer_id', 'organizer_name', 'organizer_email', 'organizer_settings']);
+        $request->session()->put([
             'admin_logged_in' => true,
-            'admin_id'        => $user->id,
+            'admin_id'        => (int) $user->id,
             'admin_name'      => $user->name,
             'admin_email'     => $user->email,
             'admin_role'      => $user->role,
         ]);
 
-        $this->log($user->id, $user->name, $user->email, 'Login', 'Auth',
+        $this->log((int) $user->id, $user->name, $user->email, 'Login', 'Auth',
             "User {$user->name} logged in successfully.", 'info', $request);
 
         return redirect()->route('admin.dashboard')
@@ -66,16 +69,17 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        if (session('admin_id')) {
-            $user = DB::table('users')->where('id', session('admin_id'))->first();
-            if ($user) {
-                $this->log($user->id, $user->name, $user->email, 'Logout', 'Auth',
+        $adminId = session('admin_id');
+        if (isset($adminId) && is_numeric($adminId)) {
+            $user = DB::table('users')->where('id', (int) $adminId)->first();
+            if (isset($user)) {
+                $this->log((int) $user->id, $user->name, $user->email, 'Logout', 'Auth',
                     "User {$user->name} logged out.", 'info', $request);
             }
         }
 
-        session()->flush();
-        session()->regenerate();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('home')
             ->with('success', 'You have been logged out successfully.');
@@ -94,26 +98,26 @@ class AuthController extends Controller
                 'module'      => $module,
                 'description' => $description,
                 'ip_address'  => $request->ip(),
-                'user_agent'  => $request->userAgent(),
+                'user_agent'  => substr((string) $request->userAgent(), 0, 500),
                 'log_type'    => $type,
                 'created_at'  => now(),
             ]);
         } catch (\Throwable) {}
     }
 
-    private function logFailed(Request $request): void
+    private function logFailed(Request $request, string $email): void
     {
         try {
             DB::table('activity_logs')->insert([
                 'actor_type'  => 'admin',
                 'actor_id'    => null,
                 'actor_name'  => 'Unknown',
-                'actor_email' => $request->email,
+                'actor_email' => substr($email, 0, 255),
                 'action'      => 'Failed Login',
                 'module'      => 'Auth',
-                'description' => "Failed login attempt for: {$request->email}",
+                'description' => "Failed login attempt for: {$email}",
                 'ip_address'  => $request->ip(),
-                'user_agent'  => $request->userAgent(),
+                'user_agent'  => substr((string) $request->userAgent(), 0, 500),
                 'log_type'    => 'danger',
                 'created_at'  => now(),
             ]);

@@ -4,8 +4,8 @@
     {{-- Background photo with responsive contrast overlay --}}
     <div class="absolute inset-0 z-0">
         <img src="{{ asset('images/bg.jpg') }}" alt="Mena G. Valencia Gymnasium" class="absolute inset-0 w-full h-full object-cover object-center"/>
-        <div class="absolute inset-0 md:hidden" style="background:linear-gradient(180deg, rgba(248,250,252,0.95) 0%, rgba(248,250,252,0.90) 65%, rgba(248,250,252,0.96) 100%);"></div>
-        <div class="hidden md:block absolute inset-0" style="background:linear-gradient(110deg,
+        <div class="absolute inset-0 md:hidden hero-scrim-mob" style="background:linear-gradient(180deg, rgba(248,250,252,0.95) 0%, rgba(248,250,252,0.90) 65%, rgba(248,250,252,0.96) 100%);"></div>
+        <div class="hidden md:block absolute inset-0 hero-scrim-desk" style="background:linear-gradient(110deg,
             rgba(248,250,252,0.99) 0%,
             rgba(248,250,252,0.96) 36%,
             rgba(248,250,252,0.82) 56%,
@@ -19,15 +19,15 @@
 
             {{-- ── Copy & CTAs ── --}}
             <div>
-                <div class="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 mb-6"
+                <div class="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 mb-6 hero-badge"
                      style="background:rgba(15,34,64,0.05);border-color:rgba(15,34,64,0.12);">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
-                    <span class="text-[0.68rem] font-bold uppercase tracking-widest" style="color:#0f2240;">
+                    <span class="text-[0.68rem] font-bold uppercase tracking-widest hero-badge-text" style="color:#0f2240;">
                         MGSO-GymSched &middot; Official Booking Portal
                     </span>
                 </div>
 
-                <h1 class="font-extrabold leading-[1.08] mb-5" style="font-size:clamp(2.1rem,4.8vw,3.6rem);letter-spacing:-0.03em;color:#0f2240;">
+                <h1 class="font-extrabold leading-[1.08] mb-5 hero-h1" style="font-size:clamp(2.1rem,4.8vw,3.6rem);letter-spacing:-0.03em;color:#0f2240;">
                     Plan, Book, and Track
                     <span style="background:linear-gradient(135deg,#C6922A 0%,#eab308 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
                         Gymnasium Events
@@ -74,7 +74,7 @@
     </div>
 
     {{-- Stats strip --}}
-    <div class="relative z-10 w-full" style="background:rgba(255,255,255,0.88);border-top:1px solid rgba(15,34,64,0.08);backdrop-filter:blur(10px);">
+    <div class="relative z-10 w-full hero-stats-bar" style="background:rgba(255,255,255,0.88);border-top:1px solid rgba(15,34,64,0.08);backdrop-filter:blur(10px);">
         <div class="container-lg">
             <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-200/70">
                 @php
@@ -87,7 +87,7 @@
                 @endphp
                 @foreach($heroStats as $s)
                 <div class="flex flex-col items-center justify-center py-5 px-4">
-                    <span class="text-2xl font-extrabold" style="color:#0f2240;">{{ $s[0] }}</span>
+                    <span class="text-2xl font-extrabold hero-stat-num" style="color:#0f2240;">{{ $s[0] }}</span>
                     <span class="uppercase font-bold text-center mt-1 text-[0.65rem] tracking-widest text-slate-400">{{ $s[1] }}</span>
                 </div>
                 @endforeach
@@ -134,7 +134,7 @@
 
         {{-- ── LOGIN PANEL ── --}}
         <div id="panel-login">
-            <form method="POST" action="{{ route('organizer.login.submit') }}" class="px-6 py-5">
+            <form method="POST" action="{{ route('organizer.login.submit') }}" class="px-6 py-5 auth-loading-form">
                 @csrf
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email Address</label>
@@ -150,8 +150,15 @@
                     <input type="checkbox" id="remember" name="remember" class="rounded" style="accent-color:#0f2240;"/>
                     <label for="remember" class="text-xs text-slate-500">Keep me signed in</label>
                 </div>
-                <button type="submit" class="btn-navy w-full py-3 text-sm">
-                    Sign In to Portal
+                <button type="submit" class="btn-navy w-full py-3 text-sm auth-submit-btn" data-loading-text="Signing in…">
+                    <span class="auth-btn-label">Sign In to Portal</span>
+                    <span class="auth-btn-spin hidden items-center justify-center gap-2">
+                        <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        <span>Signing in…</span>
+                    </span>
                 </button>
                 <p class="text-center text-xs text-slate-400 mt-4">
                     MGSO Staff or Admin?
@@ -162,7 +169,7 @@
 
         {{-- ── REGISTER PANEL ── --}}
         <div id="panel-register" class="hidden">
-            <form method="POST" action="{{ route('organizer.register') }}" class="px-6 py-5">
+            <form method="POST" action="{{ route('organizer.register') }}" class="px-6 py-5 auth-loading-form">
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <div>
@@ -209,8 +216,15 @@
                         I understand that event requests are subject to MGSO schedule verification and approval.
                     </label>
                 </div>
-                <button type="submit" class="btn-gold w-full py-3 text-sm">
-                    Create Organizer Account
+                <button type="submit" class="btn-gold w-full py-3 text-sm auth-submit-btn" data-loading-text="Creating account…">
+                    <span class="auth-btn-label">Create Organizer Account</span>
+                    <span class="auth-btn-spin hidden items-center justify-center gap-2">
+                        <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        <span>Creating account…</span>
+                    </span>
                 </button>
                 <p class="text-center text-xs text-slate-400 mt-4">
                     Already have an account?
@@ -250,5 +264,29 @@ document.getElementById('authModal').addEventListener('click', function(e) {
 });
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeAuthModal();
+});
+document.querySelectorAll('.auth-loading-form').forEach(function(form) {
+    form.addEventListener('submit', function() {
+        var btn = form.querySelector('.auth-submit-btn');
+        if (!btn) return;
+        var lbl = btn.querySelector('.auth-btn-label');
+        var spn = btn.querySelector('.auth-btn-spin');
+        btn.disabled = true;
+        btn.style.opacity = '0.85';
+        btn.style.cursor = 'wait';
+        if (lbl) lbl.classList.add('hidden');
+        if (spn) { spn.classList.remove('hidden'); spn.classList.add('inline-flex'); }
+    });
+});
+window.addEventListener('pageshow', function() {
+    document.querySelectorAll('.auth-submit-btn').forEach(function(btn) {
+        btn.disabled = false;
+        btn.style.opacity = '';
+        btn.style.cursor = '';
+        var lbl = btn.querySelector('.auth-btn-label');
+        var spn = btn.querySelector('.auth-btn-spin');
+        if (lbl) lbl.classList.remove('hidden');
+        if (spn) { spn.classList.add('hidden'); spn.classList.remove('inline-flex'); }
+    });
 });
 </script>

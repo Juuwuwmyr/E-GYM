@@ -6,29 +6,37 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
     public function updateProfile(Request $request)
     {
         $organizerId = session('organizer_id');
+        if (!isset($organizerId) || !is_numeric($organizerId)) {
+            return redirect()->route('organizer.login')->with('error', 'Please login to continue.');
+        }
 
-        $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $organizerId,
+        $validated = $request->validate([
+            'name'  => 'required|string|max:100',
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore((int) $organizerId)],
         ]);
 
+        $name  = trim($validated['name']);
+        $email = strtolower(trim($validated['email']));
+
         DB::table('users')
-            ->where('id', $organizerId)
+            ->where('id', (int) $organizerId)
+            ->whereNull('deleted_at')
             ->update([
-                'name'       => $request->name,
-                'email'      => $request->email,
+                'name'       => $name,
+                'email'      => $email,
                 'updated_at' => now(),
             ]);
 
         session([
-            'organizer_name'  => $request->name,
-            'organizer_email' => $request->email,
+            'organizer_name'  => $name,
+            'organizer_email' => $email,
         ]);
 
         return back()->with('success', 'Profile updated successfully.');
@@ -37,42 +45,52 @@ class ProfileController extends Controller
     public function updatePassword(Request $request)
     {
         $organizerId = session('organizer_id');
+        if (!isset($organizerId) || !is_numeric($organizerId)) {
+            return redirect()->route('organizer.login')->with('error', 'Please login to continue.');
+        }
 
-        $request->validate([
-            'current_password' => 'required',
-            'new_password'     => 'required|string|min:8',
+        $validated = $request->validate([
+            'current_password' => 'required|string|max:255',
+            'new_password'     => 'required|string|min:8|max:255',
             'confirm_password' => 'required|same:new_password',
         ], [
             'confirm_password.same' => 'New passwords do not match.',
         ]);
 
         $user = DB::table('users')
-            ->where('id', $organizerId)
+            ->where('id', (int) $organizerId)
             ->whereNull('deleted_at')
             ->first();
 
-        if (!$user || !Hash::check($request->current_password, $user->password)) {
+        if (!isset($user) || !isset($user->password) || !Hash::check($validated['current_password'], $user->password)) {
             return back()->with('error', 'Current password is incorrect.');
         }
 
         DB::table('users')
-            ->where('id', $organizerId)
+            ->where('id', (int) $organizerId)
             ->update([
-                'password'   => Hash::make($request->new_password),
+                'password'   => Hash::make($validated['new_password']),
                 'updated_at' => now(),
             ]);
+
+        $request->session()->regenerate();
 
         return back()->with('success', 'Password updated successfully.');
     }
 
     public function updateSettings(Request $request)
     {
+        $validated = $request->validate([
+            'default_start_time' => 'nullable|date_format:H:i',
+            'default_end_time'   => 'nullable|date_format:H:i',
+        ]);
+
         session([
             'organizer_settings' => [
                 'email_notifications' => $request->boolean('email_notifications'),
                 'conflict_alerts'     => $request->boolean('conflict_alerts'),
-                'default_start_time'  => $request->input('default_start_time', '08:00'),
-                'default_end_time'    => $request->input('default_end_time', '17:00'),
+                'default_start_time'  => $validated['default_start_time'] ?? '08:00',
+                'default_end_time'    => $validated['default_end_time'] ?? '17:00',
             ],
         ]);
 

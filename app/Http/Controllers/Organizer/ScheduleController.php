@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class ScheduleController extends Controller
 {
@@ -24,14 +25,19 @@ class ScheduleController extends Controller
         $date = Carbon::create($year, $month, 1);
 
         try {
-            $monthSchedules = DB::table('gymnasium_schedules')
+            $hasArch = Schema::hasColumn('gymnasium_schedules', 'archived_at');
+
+            $monthQ = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved', 'completed'])
                 ->whereYear('event_date', $year)
                 ->whereMonth('event_date', $month)
                 ->orderBy('event_date')
-                ->orderBy('start_time')
-                ->get();
+                ->orderBy('start_time');
+            if ($hasArch) {
+                $monthQ->whereNull('archived_at');
+            }
+            $monthSchedules = $monthQ->get();
 
             $calEvents = [];
             foreach ($monthSchedules as $s) {
@@ -39,14 +45,17 @@ class ScheduleController extends Controller
                 $calEvents[$day][] = $s;
             }
 
-            $upcoming = DB::table('gymnasium_schedules')
+            $upQ = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved'])
                 ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('start_time')
-                ->limit(12)
-                ->get();
+                ->limit(12);
+            if ($hasArch) {
+                $upQ->whereNull('archived_at');
+            }
+            $upcoming = $upQ->get();
         } catch (\Throwable) {
             $monthSchedules = collect();
             $calEvents      = [];

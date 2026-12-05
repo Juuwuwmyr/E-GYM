@@ -475,17 +475,19 @@ function onModalDateChange(ds) {
     }
 }
 
-// Init calendar on page load
-document.addEventListener('DOMContentLoaded', function() { renderCalendar(); });
-// Also init when modal opens (in case DOMContentLoaded already fired)
-var _origOpen = window.openModal;
-window.openModal = function(id, tab) {
-    _origOpen && _origOpen(id);
-    if (id === 'submitModal') {
-        renderCalendar();
-        switchSubmitTab(tab === 'calendar' ? 'calendar' : 'form');
-    }
-};
+// Init calendar on page load & after live sync swaps
+renderCalendar();
+if (!window._submitModalPatched) {
+    window._submitModalPatched = true;
+    var _origOpen = window.openModal;
+    window.openModal = function(id, tab) {
+        _origOpen && _origOpen(id);
+        if (id === 'submitModal') {
+            renderCalendar();
+            switchSubmitTab(tab === 'calendar' ? 'calendar' : 'form');
+        }
+    };
+}
 
 function openSubmitWithPrefill(data) {
     data = data || {};

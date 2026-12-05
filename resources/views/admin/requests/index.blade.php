@@ -170,10 +170,11 @@
                        background:#fff;cursor:pointer;outline:none;
                        box-shadow:0 1px 3px rgba(15,34,64,.04);
                        font-family:'Inter',sans-serif;white-space:nowrap;">
-          <option value="">All Statuses</option>
+          <option value="">All Active ({{ $counts['total'] ?? 0 }})</option>
           @foreach(['pending','review','approved','rejected','cancelled','rescheduled'] as $s)
-            <option value="{{ $s }}" {{ request('status')===$s ? 'selected' : '' }}>{{ $s==='review' ? 'For Review' : ucfirst($s) }}</option>
+            <option value="{{ $s }}" {{ request('status')===$s ? 'selected' : '' }}>{{ $s==='review' ? 'For Review' : ucfirst($s) }} ({{ $counts[$s] ?? 0 }})</option>
           @endforeach
+          <option value="archived" {{ request('status')==='archived' ? 'selected' : '' }}>Archived ({{ $counts['archived'] ?? 0 }})</option>
         </select>
         <svg style="position:absolute;right:.5rem;top:50%;transform:translateY(-50%);pointer-events:none;width:12px;height:12px;color:#64748B;"
              fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -253,6 +254,24 @@
                   <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                   Reject
                 </button>
+                @else
+                  @if(!empty($r['is_archived']))
+                    <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}" style="display:inline;">
+                      @csrf @method('PATCH')
+                      <button type="submit" class="btn btn-xs" style="background:#EFF6FF;color:#1D4ED8;" title="Restore from archive">Restore</button>
+                    </form>
+                  @else
+                    <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}" style="display:inline;">
+                      @csrf @method('PATCH')
+                      <button type="submit" class="btn btn-xs" style="background:#F1F5F9;color:#475569;" title="Move to archive">Archive</button>
+                    </form>
+                  @endif
+                  @if(in_array($r['status'], ['rejected','cancelled','rescheduled','completed']) || !empty($r['is_archived']))
+                    <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}" style="display:inline;" onsubmit="return confirm('Delete this request permanently from active records?')">
+                      @csrf @method('DELETE')
+                      <button type="submit" class="btn btn-xs" style="background:#FEE2E2;color:#991B1B;" title="Delete">Delete</button>
+                    </form>
+                  @endif
                 @endif
               </div>
             </td>
@@ -323,6 +342,24 @@
             <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             Reject
           </button>
+          @else
+            @if(!empty($r['is_archived']))
+            <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}" style="flex:1;">
+              @csrf @method('PATCH')
+              <button type="submit" class="btn btn-xs" style="background:#EFF6FF;color:#1D4ED8;width:100%;justify-content:center;">Restore</button>
+            </form>
+            @else
+            <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}" style="flex:1;">
+              @csrf @method('PATCH')
+              <button type="submit" class="btn btn-xs" style="background:#F1F5F9;color:#475569;width:100%;justify-content:center;">Archive</button>
+            </form>
+            @endif
+            @if(in_array($r['status'], ['rejected','cancelled','rescheduled','completed']) || !empty($r['is_archived']))
+            <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}" style="flex:1;" onsubmit="return confirm('Delete this request permanently from active records?')">
+              @csrf @method('DELETE')
+              <button type="submit" class="btn btn-xs" style="background:#FEE2E2;color:#991B1B;width:100%;justify-content:center;">Delete</button>
+            </form>
+            @endif
           @endif
         </div>
       </div>
@@ -448,6 +485,24 @@
         <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         Reject
       </button>
+      @else
+        @if(!empty($r['is_archived']))
+        <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}" class="mfoot-form">
+          @csrf @method('PATCH')
+          <button type="submit" class="btn btn-sm" style="background:#1D4ED8;color:#fff;">Restore</button>
+        </form>
+        @else
+        <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}" class="mfoot-form">
+          @csrf @method('PATCH')
+          <button type="submit" class="btn btn-sm" style="background:#475569;color:#fff;">Archive</button>
+        </form>
+        @endif
+        @if(in_array($r['status'], ['rejected','cancelled','rescheduled','completed']) || !empty($r['is_archived']))
+        <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}" class="mfoot-form" onsubmit="return confirm('Delete this request permanently from active records?')">
+          @csrf @method('DELETE')
+          <button type="submit" class="btn btn-sm" style="background:#DC2626;color:#fff;">Delete</button>
+        </form>
+        @endif
       @endif
       <button onclick="closeModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Close</button>
     </div>

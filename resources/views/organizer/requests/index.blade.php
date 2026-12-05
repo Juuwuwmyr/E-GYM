@@ -151,6 +151,7 @@
       <option value="rejected" {{ request('status')==='rejected' ? 'selected' : '' }}>Rejected ({{ $counts['rejected'] }})</option>
       <option value="cancelled" {{ request('status')==='cancelled' ? 'selected' : '' }}>Cancelled ({{ $counts['cancelled'] }})</option>
       <option value="rescheduled" {{ request('status')==='rescheduled' ? 'selected' : '' }}>Rescheduled ({{ $counts['rescheduled'] }})</option>
+      <option value="archived" {{ request('status')==='archived' ? 'selected' : '' }}>Archived ({{ $counts['archived'] ?? 0 }})</option>
     </select>
   </form>
 
@@ -202,6 +203,21 @@
               @if(in_array($r['status'],['pending','review','approved']))
                 <button type="button" onclick='openRescheduleModal(@json($r))' class="btn btn-gold btn-xs">Move</button>
                 <button type="button" onclick='openCancelModal(@json($r))' class="btn btn-red btn-xs">Cancel</button>
+              @endif
+              @php
+                $canOrgArchive = in_array($r['status'], ['rejected','cancelled','rescheduled','completed'], true)
+                  || ($r['status'] === 'approved' && isset($r['event_date']) && $r['event_date'] < now()->toDateString());
+              @endphp
+              @if(!empty($r['archived_by_organizer_at']))
+                <form method="POST" action="{{ route('organizer.requests.restore', $r['id']) }}" style="display:inline;">
+                  @csrf @method('PATCH')
+                  <button type="submit" class="btn btn-xs" style="background:#EFF6FF;color:#1D4ED8;">Restore</button>
+                </form>
+              @elseif($canOrgArchive)
+                <form method="POST" action="{{ route('organizer.requests.archive', $r['id']) }}" style="display:inline;">
+                  @csrf @method('PATCH')
+                  <button type="submit" class="btn btn-xs" style="background:#F1F5F9;color:#475569;">Archive</button>
+                </form>
               @endif
             </div>
           </td>
@@ -271,6 +287,21 @@
         @if(in_array($r['status'],['pending','review','approved']))
           <button type="button" onclick='openRescheduleModal(@json($r))' class="btn btn-gold btn-xs">Move Schedule</button>
           <button type="button" onclick='openCancelModal(@json($r))' class="btn btn-red btn-xs">Cancel</button>
+        @endif
+        @php
+          $canOrgArchive = in_array($r['status'], ['rejected','cancelled','rescheduled','completed'], true)
+            || ($r['status'] === 'approved' && isset($r['event_date']) && $r['event_date'] < now()->toDateString());
+        @endphp
+        @if(!empty($r['archived_by_organizer_at']))
+          <form method="POST" action="{{ route('organizer.requests.restore', $r['id']) }}" style="flex:1;">
+            @csrf @method('PATCH')
+            <button type="submit" class="btn btn-xs" style="background:#EFF6FF;color:#1D4ED8;width:100%;justify-content:center;">Restore</button>
+          </form>
+        @elseif($canOrgArchive)
+          <form method="POST" action="{{ route('organizer.requests.archive', $r['id']) }}" style="flex:1;">
+            @csrf @method('PATCH')
+            <button type="submit" class="btn btn-xs" style="background:#F1F5F9;color:#475569;width:100%;justify-content:center;">Archive</button>
+          </form>
         @endif
       </div>
     </div>
@@ -393,6 +424,21 @@
       @if(in_array($r['status'],['pending','review','approved']))
         <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openRescheduleModal(@json($r))' class="btn btn-gold btn-sm">Move Schedule</button>
         <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openCancelModal(@json($r))' class="btn btn-red btn-sm">Cancel Request</button>
+      @endif
+      @php
+        $canOrgArchive = in_array($r['status'], ['rejected','cancelled','rescheduled','completed'], true)
+          || ($r['status'] === 'approved' && isset($r['event_date']) && $r['event_date'] < now()->toDateString());
+      @endphp
+      @if(!empty($r['archived_by_organizer_at']))
+        <form method="POST" action="{{ route('organizer.requests.restore', $r['id']) }}" style="display:inline;">
+          @csrf @method('PATCH')
+          <button type="submit" class="btn btn-sm" style="background:#1D4ED8;color:#fff;">Restore</button>
+        </form>
+      @elseif($canOrgArchive)
+        <form method="POST" action="{{ route('organizer.requests.archive', $r['id']) }}" style="display:inline;">
+          @csrf @method('PATCH')
+          <button type="submit" class="btn btn-sm" style="background:#475569;color:#fff;">Archive</button>
+        </form>
       @endif
       <button onclick="closeModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Close</button>
     </div>

@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="MGSO-GymSched — Gymnasium Event Request and Scheduling Management System for Mena G. Valencia Gymnasium." />
     <title>@yield('title', 'MGSO-GymSched') — Mena G. Valencia Gymnasium</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('mgso_theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -106,6 +115,45 @@
             #map .rounded-2xl.overflow-hidden.relative { height:auto !important; }
             #map iframe { height:260px; }
         }
+
+        /* ─── Dark Mode (neutral charcoal/graphite — light mode untouched) ─── */
+        html[data-theme="dark"] body { background:#181818; color:#ECECEC; }
+        html[data-theme="dark"] .pub-nav-header {
+            background:rgba(31,31,31,0.92) !important;
+            border-color:rgba(255,255,255,0.09) !important;
+            box-shadow:0 10px 34px rgba(0,0,0,0.5) !important;
+        }
+        html[data-theme="dark"] .nav-link { color:#B8B8B8; }
+        html[data-theme="dark"] .nav-link:hover, html[data-theme="dark"] .nav-link.active { color:#fff; background:rgba(255,255,255,0.08); }
+        html[data-theme="dark"] .theme-toggle-btn { border-color:rgba(255,255,255,0.14) !important; color:#FBBF24 !important; background:#262626 !important; }
+        html[data-theme="dark"] .theme-toggle-btn:hover { background:#323232 !important; }
+        html[data-theme="dark"] .hero-scrim-mob { background:linear-gradient(180deg, rgba(24,24,24,0.96) 0%, rgba(24,24,24,0.88) 65%, rgba(24,24,24,0.97) 100%) !important; }
+        html[data-theme="dark"] .hero-scrim-desk { background:linear-gradient(110deg, rgba(24,24,24,0.98) 0%, rgba(24,24,24,0.94) 38%, rgba(24,24,24,0.80) 62%, rgba(24,24,24,0.52) 100%) !important; }
+        html[data-theme="dark"] .hero-badge { background:rgba(255,255,255,0.06) !important; border-color:rgba(255,255,255,0.12) !important; }
+        html[data-theme="dark"] .hero-badge-text, html[data-theme="dark"] .hero-h1, html[data-theme="dark"] .hero-stat-num { color:#F5F5F5 !important; }
+        html[data-theme="dark"] .hero-stats-bar { background:rgba(31,31,31,0.92) !important; border-top-color:rgba(255,255,255,0.08) !important; }
+        html[data-theme="dark"] .section-title { color:#F5F5F5; }
+        html[data-theme="dark"] .section-desc { color:#9E9E9E; }
+        html[data-theme="dark"] .label-tag { background:rgba(245,158,11,0.14); color:#FBBF24; }
+        html[data-theme="dark"] .btn-navy { background:#0E70C0; border-color:rgba(255,255,255,0.1); box-shadow:0 4px 14px rgba(0,0,0,0.35); }
+        html[data-theme="dark"] .btn-outline-navy { background:#2A2A2A; color:#ECECEC; border-color:#3D3D3D; }
+        html[data-theme="dark"] .btn-outline-navy:hover { background:#353535; border-color:#4F4F4F; }
+        html[data-theme="dark"] .feat-card, html[data-theme="dark"] .prog-card {
+            background:#212121 !important; border-color:rgba(255,255,255,0.09) !important;
+            box-shadow:0 4px 20px rgba(0,0,0,0.35) !important;
+        }
+        html[data-theme="dark"] .bg-white { background-color:#212121 !important; }
+        html[data-theme="dark"] .bg-\[\#F8FAFC\], html[data-theme="dark"] .bg-gray-50, html[data-theme="dark"] .bg-slate-50, html[data-theme="dark"] .bg-slate-50\/80 { background-color:#181818 !important; }
+        html[data-theme="dark"] .bg-slate-100 { background-color:#2A2A2A !important; }
+        html[data-theme="dark"] .border-slate-100, html[data-theme="dark"] .border-slate-200, html[data-theme="dark"] .border-slate-200\/90, html[data-theme="dark"] .border-slate-200\/80, html[data-theme="dark"] .border-slate-200\/75, html[data-theme="dark"] .border-slate-200\/70, html[data-theme="dark"] .border-gray-100, html[data-theme="dark"] .border-gray-200 { border-color:rgba(255,255,255,0.09) !important; }
+        html[data-theme="dark"] .text-slate-900, html[data-theme="dark"] .text-gray-900, html[data-theme="dark"] .text-slate-800, html[data-theme="dark"] .text-gray-800, html[data-theme="dark"] .text-slate-700 { color:#ECECEC !important; }
+        html[data-theme="dark"] .text-slate-600, html[data-theme="dark"] .text-gray-600, html[data-theme="dark"] .text-slate-500, html[data-theme="dark"] .text-gray-500 { color:#9E9E9E !important; }
+        html[data-theme="dark"] .sched-row { border-bottom-color:rgba(255,255,255,0.08); }
+        html[data-theme="dark"] .sched-row:hover { background:#282828; }
+        html[data-theme="dark"] #cta > div > div, html[data-theme="dark"] footer { background:#1F1F1F !important; border-top:1px solid rgba(255,255,255,0.08); }
+        html[data-theme="dark"] #authModal input { background:#161616 !important; color:#ECECEC !important; border-color:#383838 !important; }
+        html[data-theme="dark"] #authModal input:focus { border-color:#0E70C0 !important; }
+        html[data-theme="dark"] #mob-menu a:hover { background:#2A2A2A !important; }
     </style>
 </head>
 <body>
@@ -135,6 +183,24 @@
             });
         });
     }
+
+    function syncSiteThemeIcons() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.querySelectorAll('.theme-ico-moon').forEach(el => el.classList.toggle('hidden', isDark));
+        document.querySelectorAll('.theme-ico-sun').forEach(el => el.classList.toggle('hidden', !isDark));
+    }
+    window.toggleSiteTheme = function () {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        if (next === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        try { localStorage.setItem('mgso_theme', next); } catch (e) {}
+        syncSiteThemeIcons();
+    };
+    syncSiteThemeIcons();
 </script>
 </body>
 </html>

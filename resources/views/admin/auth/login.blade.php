@@ -4,6 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Admin Login — MGSO-GymSched</title>
+<script>(function(){try{if(localStorage.getItem('mgso_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -24,6 +25,15 @@ body{font-family:'Inter',sans-serif;background:#0a1628;min-height:100vh;display:
 .btn-submit:disabled{background:#94A3B8;cursor:not-allowed;}
 .alert-err{background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:.5rem;padding:.75rem 1rem;font-size:.8125rem;font-weight:500;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:.5rem;}
 .alert-ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#15803D;border-radius:.5rem;padding:.75rem 1rem;font-size:.8125rem;font-weight:500;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:.5rem;}
+html[data-theme="dark"] body{background:#181818;}
+html[data-theme="dark"] .card{background:#212121;border:1px solid #2F2F2F;}
+html[data-theme="dark"] .card > div:first-child{background:#1B1B1B !important;border-bottom:1px solid #2E2E2E;}
+html[data-theme="dark"] .lbl{color:#D4D4D4;}
+html[data-theme="dark"] .inp-wrap{background:#161616;border-color:#353535;}
+html[data-theme="dark"] .inp-wrap input{color:#F2F2F2;}
+html[data-theme="dark"] h2[style*="color:#0f2240"]{color:#F5F5F5 !important;}
+html[data-theme="dark"] .btn-submit{background:#0E70C0;}
+html[data-theme="dark"] .btn-submit:hover{background:#1580D8;}
 </style>
 </head>
 <body>
@@ -113,7 +123,13 @@ body{font-family:'Inter',sans-serif;background:#0a1628;min-height:100vh;display:
 
             <button type="submit" class="btn-submit" id="submitBtn">
                 <span id="btnText">Sign In to Admin Panel</span>
-                <span id="btnLoader" style="display:none;">Signing in…</span>
+                <span id="btnLoader" style="display:none;align-items:center;justify-content:center;gap:.5rem;">
+                    <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                        <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    <span>Signing in…</span>
+                </span>
             </button>
         </form>
 
@@ -159,8 +175,17 @@ document.getElementById('loginForm').addEventListener('submit', function() {
     var txt = document.getElementById('btnText');
     var ldr = document.getElementById('btnLoader');
     btn.disabled = true;
+    btn.style.cursor = 'wait';
     txt.style.display = 'none';
-    ldr.style.display = 'inline';
+    ldr.style.display = 'inline-flex';
+});
+window.addEventListener('pageshow', function() {
+    var btn = document.getElementById('submitBtn');
+    var txt = document.getElementById('btnText');
+    var ldr = document.getElementById('btnLoader');
+    if (btn) { btn.disabled = false; btn.style.cursor = ''; }
+    if (txt) txt.style.display = '';
+    if (ldr) ldr.style.display = 'none';
 });
 </script>
 </body>

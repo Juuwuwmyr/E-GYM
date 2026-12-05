@@ -11,7 +11,8 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (session()->has('organizer_id')) {
+        $organizerId = session('organizer_id');
+        if (isset($organizerId) && is_numeric($organizerId)) {
             return redirect()->route('organizer.dashboard');
         }
         return view('organizer.auth.login');
@@ -19,32 +20,38 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required',
+        $validated = $request->validate([
+            'email'    => 'required|email|max:255',
+            'password' => 'required|string|max:255',
         ]);
 
+        $email = isset($validated['email']) ? strtolower(trim($validated['email'])) : '';
+
         $user = DB::table('users')
-            ->where('email', $request->email)
+            ->where('email', $email)
             ->whereNull('deleted_at')
             ->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return back()->with('error', 'Invalid email or password.');
+        if (!isset($user) || !isset($user->password) || !Hash::check($validated['password'], $user->password)) {
+            return back()->withInput(['email' => $email])->with('error', 'Invalid email or password.');
         }
 
-        if (!$user->is_active) {
-            return back()->with('error', 'Your account has been deactivated. Contact MGSO for assistance.');
+        if (empty($user->is_active)) {
+            return back()->withInput(['email' => $email])->with('error', 'Your account has been deactivated. Contact MGSO for assistance.');
         }
 
-        DB::table('users')->where('id', $user->id)->update(['last_login_at' => now()]);
+        DB::table('users')->where('id', $user->id)->update([
+            'last_login_at' => now(),
+            'last_login_ip' => $request->ip(),
+        ]);
 
-        // Admin/staff → redirect to admin panel
-        if (in_array($user->role, ['admin', 'staff'])) {
-            session()->regenerate();
-            session([
+        // Admin/staff -> redirect to admin panel cleanly
+        if (isset($user->role) && in_array($user->role, ['admin', 'staff'], true)) {
+            $request->session()->regenerate();
+            $request->session()->forget(['organizer_id', 'organizer_name', 'organizer_email', 'organizer_settings']);
+            $request->session()->put([
                 'admin_logged_in' => true,
-                'admin_id'        => $user->id,
+                'admin_id'        => (int) $user->id,
                 'admin_name'      => $user->name,
                 'admin_email'     => $user->email,
                 'admin_role'      => $user->role,
@@ -53,54 +60,63 @@ class AuthController extends Controller
                 ->with('success', "Welcome back, {$user->name}!");
         }
 
-        // Organizer → redirect to organizer portal
-        session([
-            'organizer_id'    => $user->id,
+        // Organizer -> regenerate session to prevent session fixation
+        $request->session()->regenerate();
+        $request->session()->forget(['admin_logged_in', 'admin_id', 'admin_name', 'admin_email', 'admin_role']);
+        $request->session()->put([
+            'organizer_id'    => (int) $user->id,
             'organizer_name'  => $user->name,
             'organizer_email' => $user->email,
         ]);
 
+        $firstName = explode(' ', trim((string) $user->name))[0] ?: 'Organizer';
+
         return redirect()->route('organizer.dashboard')
-            ->with('success', 'Welcome back, ' . explode(' ', $user->name)[0] . '!');
+            ->with('success', 'Welcome back, ' . $firstName . '!');
     }
 
     public function register(Request $request)
     {
-        $request->validate([
-            'first_name'   => 'required|string|max:255',
-            'last_name'    => 'required|string|max:255',
-            'email'        => 'required|email|unique:users,email',
-            'phone'        => 'nullable|string',
+        $validated = $request->validate([
+            'first_name'   => 'required|string|max:100',
+            'last_name'    => 'required|string|max:100',
+            'email'        => 'required|email|max:255|unique:users,email',
+            'phone'        => 'nullable|string|max:30',
             'organization' => 'required|string|max:255',
-            'position'     => 'nullable|string|max:255',
-            'password'     => 'required|min:8|confirmed',
+            'position'     => 'nullable|string|max:120',
+            'password'     => 'required|string|min:8|max:255|confirmed',
         ]);
 
-        $name = trim($request->first_name . ' ' . $request->last_name);
+        $name  = trim(($validated['first_name'] ?? '') . ' ' . ($validated['last_name'] ?? ''));
+        $email = strtolower(trim($validated['email']));
 
         $id = DB::table('users')->insertGetId([
             'name'       => $name,
-            'email'      => $request->email,
-            'password'   => Hash::make($request->password),
+            'email'      => $email,
+            'password'   => Hash::make($validated['password']),
             'role'       => 'organizer',
             'is_active'  => true,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
-        session([
-            'organizer_id'    => $id,
+        $request->session()->regenerate();
+        $request->session()->forget(['admin_logged_in', 'admin_id', 'admin_name', 'admin_email', 'admin_role']);
+        $request->session()->put([
+            'organizer_id'    => (int) $id,
             'organizer_name'  => $name,
-            'organizer_email' => $request->email,
+            'organizer_email' => $email,
         ]);
 
         return redirect()->route('organizer.dashboard')
             ->with('success', 'Account created! You can now submit event requests.');
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
-        session()->forget(['organizer_id', 'organizer_name', 'organizer_email']);
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return redirect()->route('home')->with('success', 'You have been logged out.');
     }
 }

@@ -4,6 +4,7 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Organizer Login — MGSO-GymSched</title>
+    <script>(function(){try{if(localStorage.getItem('mgso_theme')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -14,6 +15,13 @@
         .seg-wrap{display:flex;background:#F1F5F9;border-radius:.75rem;padding:.25rem;gap:.25rem;}
         .seg-btn{flex:1;padding:.55rem .75rem;border-radius:.55rem;font-size:.8125rem;font-weight:600;border:none;cursor:pointer;background:transparent;color:#64748B;transition:all .15s;font-family:'Inter',sans-serif;}
         .seg-btn.active{background:#fff;color:#0f2240;font-weight:700;box-shadow:0 2px 8px rgba(15,34,64,.08);}
+        html[data-theme="dark"] body{background:linear-gradient(160deg,#1F1F1F 0%,#1F1F1F 52%,#181818 52%,#181818 100%);color:#ECECEC;}
+        html[data-theme="dark"] .bg-white{background:#212121 !important;border-color:#2F2F2F !important;}
+        html[data-theme="dark"] .seg-wrap{background:#2A2A2A;}
+        html[data-theme="dark"] .seg-btn{color:#9E9E9E;}
+        html[data-theme="dark"] .seg-btn.active{background:#161616;color:#F5F5F5;}
+        html[data-theme="dark"] .fi{background:#161616;border-color:#353535;color:#F2F2F2;}
+        html[data-theme="dark"] .text-slate-600, html[data-theme="dark"] .text-slate-700, html[data-theme="dark"] .text-slate-800{color:#D4D4D4 !important;}
     </style>
 </head>
 <body>
@@ -57,7 +65,7 @@
 
         {{-- Login Panel --}}
         <div id="panel-login" class="px-6 py-6">
-            <form method="POST" action="{{ route('organizer.login.submit') }}">
+            <form method="POST" action="{{ route('organizer.login.submit') }}" class="org-auth-form">
                 @csrf
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-gray-600 mb-1.5">Email Address</label>
@@ -68,9 +76,16 @@
                     <label class="block text-xs font-semibold text-gray-600 mb-1.5">Password</label>
                     <input type="password" name="password" placeholder="••••••••" required class="fi"/>
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white transition-all shadow-sm"
+                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 org-auth-btn"
                         style="background:linear-gradient(135deg,#0f2240 0%,#1a3768 100%);">
-                    Sign In
+                    <span class="org-btn-label">Sign In</span>
+                    <span class="org-btn-spin hidden items-center justify-center gap-2">
+                        <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        <span>Signing in…</span>
+                    </span>
                 </button>
                 <p class="text-center text-xs text-gray-400 mt-4">
                     No account?
@@ -81,7 +96,7 @@
 
         {{-- Register Panel --}}
         <div id="panel-register" class="px-6 py-6 hidden">
-            <form method="POST" action="{{ route('organizer.register') }}">
+            <form method="POST" action="{{ route('organizer.register') }}" class="org-auth-form">
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <div>
@@ -119,9 +134,16 @@
                         <input type="password" name="password_confirmation" placeholder="Repeat" required class="fi"/>
                     </div>
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white transition-all shadow-sm"
+                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white transition-all shadow-sm flex items-center justify-center gap-2 org-auth-btn"
                         style="background:linear-gradient(135deg,#C6922A 0%,#a97920 100%);">
-                    Create Account
+                    <span class="org-btn-label">Create Account</span>
+                    <span class="org-btn-spin hidden items-center justify-center gap-2">
+                        <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                        </svg>
+                        <span>Creating account…</span>
+                    </span>
                 </button>
                 <p class="text-center text-xs text-gray-400 mt-4">
                     Already have an account?
@@ -144,6 +166,30 @@ function switchTab(tab) {
     document.getElementById('tab-login').classList.toggle('active', isLogin);
     document.getElementById('tab-register').classList.toggle('active', !isLogin);
 }
+document.querySelectorAll('.org-auth-form').forEach(function(form) {
+    form.addEventListener('submit', function() {
+        var btn = form.querySelector('.org-auth-btn');
+        if (!btn) return;
+        var lbl = btn.querySelector('.org-btn-label');
+        var spn = btn.querySelector('.org-btn-spin');
+        btn.disabled = true;
+        btn.style.opacity = '0.85';
+        btn.style.cursor = 'wait';
+        if (lbl) lbl.classList.add('hidden');
+        if (spn) { spn.classList.remove('hidden'); spn.classList.add('inline-flex'); }
+    });
+});
+window.addEventListener('pageshow', function() {
+    document.querySelectorAll('.org-auth-btn').forEach(function(btn) {
+        btn.disabled = false;
+        btn.style.opacity = '';
+        btn.style.cursor = '';
+        var lbl = btn.querySelector('.org-btn-label');
+        var spn = btn.querySelector('.org-btn-spin');
+        if (lbl) lbl.classList.remove('hidden');
+        if (spn) { spn.classList.add('hidden'); spn.classList.remove('inline-flex'); }
+    });
+});
 </script>
 </body>
 </html>

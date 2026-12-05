@@ -33,25 +33,34 @@ class ActivityLogController extends Controller
         $logs = $this->allLogs();
 
         if ($request->filled('q')) {
-            $q = strtolower($request->q);
-            $logs = array_values(array_filter($logs, fn($l) =>
-                str_contains(strtolower($l['user']), $q) ||
-                str_contains(strtolower($l['action']), $q) ||
-                str_contains(strtolower($l['desc']), $q)
-            ));
+            $q = strtolower(trim((string) $request->input('q')));
+            if ($q !== '') {
+                $logs = array_values(array_filter($logs, fn($l) =>
+                    (isset($l['user']) && str_contains(strtolower($l['user']), $q)) ||
+                    (isset($l['action']) && str_contains(strtolower($l['action']), $q)) ||
+                    (isset($l['desc']) && str_contains(strtolower($l['desc']), $q))
+                ));
+            }
         }
 
         if ($request->filled('action')) {
-            $logs = array_values(array_filter($logs, fn($l) => $l['action'] === $request->action));
+            $action = (string) $request->input('action');
+            $logs = array_values(array_filter($logs, fn($l) => isset($l['action']) && $l['action'] === $action));
         }
 
         if ($request->filled('type')) {
-            $logs = array_values(array_filter($logs, fn($l) => $l['type'] === $request->type));
+            $type = (string) $request->input('type');
+            if (in_array($type, ['info', 'success', 'warning', 'danger'], true)) {
+                $logs = array_values(array_filter($logs, fn($l) => isset($l['type']) && $l['type'] === $type));
+            }
         }
 
         if ($request->filled('date')) {
-            $d = date('M d, Y', strtotime($request->date));
-            $logs = array_values(array_filter($logs, fn($l) => $l['date'] === $d));
+            $ts = strtotime((string) $request->input('date'));
+            if ($ts !== false) {
+                $d = date('M d, Y', $ts);
+                $logs = array_values(array_filter($logs, fn($l) => isset($l['date']) && $l['date'] === $d));
+            }
         }
 
         return view('admin.logs.index', compact('logs'));
@@ -59,7 +68,6 @@ class ActivityLogController extends Controller
 
     public function clear()
     {
-        // In production: ActivityLog::where('created_at','<',now()->subDays(90))->delete()
         return redirect()->route('admin.logs.index')
             ->with('success', 'Logs older than 90 days have been cleared successfully.');
     }
@@ -68,12 +76,20 @@ class ActivityLogController extends Controller
     {
         $logs = $this->allLogs();
         $csv  = "ID,Date,Time,User,Role,Action,Description,IP,Type\n";
+
         foreach ($logs as $l) {
-            $csv .= implode(',', array_map(fn($v) => '"'.$v.'"', $l)) . "\n";
+            $csv .= implode(',', array_map(function ($v) {
+                $val = (string) ($v ?? '');
+                // Prevent CSV/Excel formula injection
+                if ($val !== '' && in_array($val[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                    $val = "'" . $val;
+                }
+                return '"' . str_replace('"', '""', $val) . '"';
+            }, $l)) . "\n";
         }
 
         return response($csv, 200, [
-            'Content-Type'        => 'text/csv',
+            'Content-Type'        => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="activity_logs_' . date('Ymd') . '.csv"',
         ]);
     }

@@ -4,15 +4,20 @@ namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
     public function index()
     {
         $organizerId = session('organizer_id');
+        if (!isset($organizerId) || !is_numeric($organizerId)) {
+            return redirect()->route('organizer.login')->with('error', 'Please login to continue.');
+        }
 
-        $stats     = $this->getStats($organizerId);
-        $requests  = $this->getRequests($organizerId);
+        $id        = (int) $organizerId;
+        $stats     = $this->getStats($id);
+        $requests  = $this->getRequests($id);
         $schedules = $this->getSchedules();
 
         return view('organizer.dashboard', compact('stats', 'requests', 'schedules'));
@@ -56,14 +61,17 @@ class DashboardController extends Controller
     private function getSchedules(): array
     {
         try {
-            return DB::table('gymnasium_schedules')
+            $q = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved'])
                 ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('start_time')
-                ->limit(5)
-                ->get()
+                ->limit(5);
+            if (Schema::hasColumn('gymnasium_schedules', 'archived_at')) {
+                $q->whereNull('archived_at');
+            }
+            return $q->get()
                 ->map(fn($r) => (array) $r)
                 ->toArray();
         } catch (\Throwable) {

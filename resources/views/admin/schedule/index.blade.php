@@ -278,12 +278,16 @@
               <div class="upev-title">{{ Str::limit($s->event_title, 28) }}</div>
               <div class="upev-time">{{ date('g:i A', strtotime($s->start_time)) }} – {{ date('g:i A', strtotime($s->end_time)) }}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:.4rem;flex-shrink:0;">
+            <div style="display:flex;align-items:center;gap:.35rem;flex-shrink:0;">
               <span class="bdg {{ $s->status==='approved' ? 'ba' : 'br' }}">{{ ucfirst($s->status) }}</span>
+              <form method="POST" action="{{ route('admin.schedule.archive', $s->id) }}" title="Archive event">
+                @csrf @method('PATCH')
+                <button type="submit" class="btn btn-xs" style="background:#F1F5F9;color:#475569;padding:.25rem .45rem;font-size:.66rem;">Archive</button>
+              </form>
               <form method="POST" action="{{ route('admin.schedule.destroy', $s->id) }}"
                     onsubmit="return confirm('Remove this event?')">
                 @csrf @method('DELETE')
-                <button type="submit" class="btn btn-xs" style="background:#FEE2E2;color:#991B1B;padding:.25rem .4rem;" title="Remove">
+                <button type="submit" class="btn btn-xs" style="background:#FEE2E2;color:#991B1B;padding:.25rem .4rem;" title="Delete">
                   <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
               </form>
@@ -301,6 +305,42 @@
       </div>
 
     </div>{{-- /sched-panel-row --}}
+
+    @if(isset($archivedSchedules) && $archivedSchedules->isNotEmpty())
+    {{-- Archived Schedules Collapsible Card --}}
+    <div class="card" style="overflow:hidden;margin-bottom:1.15rem;">
+      <div class="ch" style="cursor:pointer;user-select:none;" onclick="toggleCard('archBody','archChev')">
+        <div class="ct">Archived Schedules ({{ $archivedSchedules->count() }})</div>
+        <svg id="archChev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" width="15" height="15" style="color:#94A3B8;transition:transform .2s;flex-shrink:0;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+        </svg>
+      </div>
+      <div id="archBody" style="display:none;border-top:1px solid #F1F5F9;max-height:280px;overflow-y:auto;">
+        @foreach($archivedSchedules as $as)
+        <div class="upev-row">
+          <div class="upev-date" style="background:#94A3B8;">
+            <div class="upev-day">{{ \Carbon\Carbon::parse($as->event_date)->format('d') }}</div>
+            <div class="upev-mon">{{ \Carbon\Carbon::parse($as->event_date)->format('M') }}</div>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="upev-title">{{ $as->event_title }}</div>
+            <div class="upev-time">{{ \Carbon\Carbon::parse($as->event_date)->format('M d, Y') }} · {{ date('g:i A', strtotime($as->start_time)) }} – {{ date('g:i A', strtotime($as->end_time)) }}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.35rem;flex-shrink:0;">
+            <form method="POST" action="{{ route('admin.schedule.restore', $as->id) }}">
+              @csrf @method('PATCH')
+              <button type="submit" class="btn btn-xs" style="background:#EFF6FF;color:#1D4ED8;">Restore</button>
+            </form>
+            <form method="POST" action="{{ route('admin.schedule.destroy', $as->id) }}" onsubmit="return confirm('Delete this archived event permanently?')">
+              @csrf @method('DELETE')
+              <button type="submit" class="btn btn-xs" style="background:#FEE2E2;color:#991B1B;">Delete</button>
+            </form>
+          </div>
+        </div>
+        @endforeach
+      </div>
+    </div>
+    @endif
 
     {{-- ── CALENDAR ── --}}
     <div class="card" style="overflow:hidden;">
@@ -504,8 +544,7 @@ function openAddEventModal(dateStr) {
   openModal('addEvent');
 }
 
-// On load: both panels collapsed on mobile, open on desktop
-document.addEventListener('DOMContentLoaded', function () {
+function initAdminSchedulePanels() {
   var isMobile = window.innerWidth <= 640;
   var panels = [
     { body: 'conflictBody', chev: 'conflictChev' },
@@ -526,7 +565,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (cb) { cb.style.display = 'block'; }
   if (cc) { cc.style.transform = 'rotate(180deg)'; }
   @endif
-});
+}
+initAdminSchedulePanels();
 </script>
 
 @endsection
