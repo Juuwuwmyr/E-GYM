@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="csrf-token" content="{{ csrf_token() }}"/>
+<title>@yield('title','Admin') — MGSO-GymSched</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#F1F5F9;color:#1E293B;-webkit-font-smoothing:antialiased;}
+
+/* NAV */
+.topnav{height:56px;background:#0f2240;display:flex;align-items:center;padding:0 1.5rem;gap:1.5rem;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.brand{display:flex;align-items:center;gap:.625rem;text-decoration:none;flex-shrink:0;}
+.brand-ico{width:30px;height:30px;border-radius:50%;background:rgba(198,146,42,.2);border:1.5px solid #C6922A;display:flex;align-items:center;justify-content:center;}
+.brand-name{font-size:.85rem;font-weight:800;color:#fff;line-height:1;}
+.brand-sub{font-size:.58rem;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.09em;font-weight:600;}
+.nav-links{display:flex;align-items:center;gap:.125rem;flex:1;}
+.nlink{display:flex;align-items:center;gap:.35rem;padding:.4rem .8rem;border-radius:.375rem;font-size:.8rem;font-weight:500;color:rgba(255,255,255,.65);text-decoration:none;cursor:pointer;border:none;background:transparent;transition:background .15s,color .15s;white-space:nowrap;}
+.nlink:hover,.nlink.active{background:rgba(255,255,255,.1);color:#fff;}
+.nlink.active{color:#C6922A;}
+.nlink svg{width:14px;height:14px;flex-shrink:0;}
+.nbadge{font-size:.58rem;font-weight:800;background:#EF4444;color:#fff;border-radius:999px;padding:.05rem .4rem;margin-left:.15rem;}
+
+/* DROPDOWN */
+.nd{position:relative;}
+.ndrop{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:200px;background:#fff;border:1px solid #E2E8F0;border-radius:.625rem;box-shadow:0 8px 32px rgba(0,0,0,.12);padding:.35rem;z-index:60;display:none;}
+.ndrop.show{display:block;}
+.di{display:flex;align-items:center;gap:.5rem;padding:.45rem .7rem;border-radius:.375rem;font-size:.8rem;font-weight:500;color:#374151;text-decoration:none;transition:background .12s;}
+.di:hover{background:#F1F5F9;color:#0f2240;}
+.di svg{width:13px;height:13px;color:#9CA3AF;flex-shrink:0;}
+.dsep{height:1px;background:#F1F5F9;margin:.25rem 0;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+
+/* NAV RIGHT */
+.nav-right{display:flex;align-items:center;gap:.4rem;margin-left:auto;}
+.icobtn{width:32px;height:32px;border-radius:.375rem;background:rgba(255,255,255,.07);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.65);transition:background .15s,color .15s;position:relative;}
+.icobtn:hover{background:rgba(255,255,255,.14);color:#fff;}
+.icobtn svg{width:16px;height:16px;}
+.rdot{position:absolute;top:4px;right:4px;width:7px;height:7px;background:#EF4444;border-radius:50%;border:1.5px solid #0f2240;}
+.ppill{display:flex;align-items:center;gap:.45rem;padding:.25rem .6rem .25rem .3rem;border-radius:999px;background:rgba(255,255,255,.08);cursor:pointer;border:none;transition:background .15s;}
+.ppill:hover{background:rgba(255,255,255,.14);}
+.ava{width:26px;height:26px;border-radius:50%;background:#C6922A;color:#fff;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pname{font-size:.75rem;font-weight:600;color:#fff;}
+.prole{font-size:.6rem;color:rgba(255,255,255,.4);font-weight:500;}
+
+/* BREADBAR */
+.breadbar{background:#fff;border-bottom:1px solid #E2E8F0;padding:.55rem 1.5rem;display:flex;align-items:center;justify-content:space-between;}
+.bc{display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#94A3B8;}
+.bc a{color:#94A3B8;text-decoration:none;}.bc a:hover{color:#0f2240;}
+.bcsep{color:#CBD5E1;}
+.bccur{color:#1E293B;font-weight:600;}
+
+/* LAYOUT */
+.pgbody{padding:1.75rem 1.5rem;max-width:1380px;margin:0 auto;}
+.pgtitle{font-size:1.25rem;font-weight:800;color:#0f2240;letter-spacing:-.02em;}
+.pgsub{font-size:.8rem;color:#94A3B8;margin-top:.2rem;}
+
+/* CARD */
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:.75rem;}
+.ch{padding:1rem 1.25rem;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;gap:.75rem;}
+.ct{font-size:.875rem;font-weight:700;color:#1E293B;}
+.cs{font-size:.73rem;color:#94A3B8;margin-top:.15rem;}
+.cb{padding:1.25rem;}
+
+/* STAT */
+.sc{background:#fff;border:1px solid #E2E8F0;border-radius:.75rem;padding:1.25rem;transition:box-shadow .15s,border-color .15s;}
+.sc:hover{box-shadow:0 4px 20px rgba(0,0,0,.07);border-color:#c8d8e8;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl thead th{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#94A3B8;padding:.7rem 1rem;background:#F8FAFC;border-bottom:1px solid #E2E8F0;text-align:left;white-space:nowrap;}
+.tbl tbody td{padding:.8rem 1rem;font-size:.8125rem;border-bottom:1px solid #F1F5F9;color:#374151;vertical-align:middle;}
+.tbl tbody tr:hover td{background:#FAFAFA;}
+.tbl tbody tr:last-child td{border-bottom:none;}
+
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;gap:.25rem;font-size:.63rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.18rem .55rem;border-radius:999px;}
+.bp{background:#FEF3C7;color:#92400E;}
+.br{background:#DBEAFE;color:#1E40AF;}
+.ba{background:#D1FAE5;color:#065F46;}
+.brej{background:#FEE2E2;color:#991B1B;}
+.bc2{background:#F3F4F6;color:#374151;}
+.bi{background:#E0F2FE;color:#0369A1;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;font-size:.8125rem;font-weight:600;padding:.5rem 1rem;border-radius:.375rem;border:none;cursor:pointer;text-decoration:none;transition:all .15s;white-space:nowrap;font-family:'Inter',sans-serif;}
+.btn-xs{font-size:.7rem;padding:.25rem .6rem;}
+.btn-sm{font-size:.75rem;padding:.38rem .75rem;}
+.btn-navy{background:#0f2240;color:#fff;}.btn-navy:hover{background:#0a1a30;}
+.btn-gold{background:#C6922A;color:#fff;}.btn-gold:hover{background:#a97920;}
+.btn-green{background:#059669;color:#fff;}.btn-green:hover{background:#047857;}
+.btn-red{background:#DC2626;color:#fff;}.btn-red:hover{background:#b91c1c;}
+.btn-ghost{background:#F1F5F9;color:#374151;border:1px solid #E2E8F0;}.btn-ghost:hover{background:#E2E8F0;}
+.btn-outline{background:transparent;color:#374151;border:1px solid #E2E8F0;}.btn-outline:hover{background:#F8FAFC;}
+
+/* FORM */
+.fl{display:block;font-size:.78rem;font-weight:600;color:#374151;margin-bottom:.3rem;}
+.fi{width:100%;border:1px solid #E2E8F0;border-radius:.375rem;padding:.5rem .75rem;font-size:.875rem;color:#1E293B;outline:none;font-family:'Inter',sans-serif;transition:border .15s,box-shadow .15s;background:#fff;}
+.fi:focus{border-color:#0f2240;box-shadow:0 0 0 3px rgba(15,34,64,.08);}
+.fs{width:100%;border:1px solid #E2E8F0;border-radius:.375rem;padding:.5rem .75rem;font-size:.875rem;color:#1E293B;outline:none;background:#fff;font-family:'Inter',sans-serif;}
+textarea.fi{resize:vertical;}
+
+/* TOGGLE */
+.tsw{width:38px;height:21px;border-radius:999px;cursor:pointer;position:relative;border:none;flex-shrink:0;transition:background .2s;}
+.tsw.on{background:#0f2240;}
+.tsw.off{background:#CBD5E1;}
+.tdot{position:absolute;top:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s;}
+.tsw.on .tdot{left:19px;}
+.tsw.off .tdot{left:3px;}
+
+/* MODAL */
+.mback{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.mbox{background:#fff;border-radius:.875rem;width:100%;max-width:640px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.mhead{padding:1.1rem 1.5rem;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.mbody{padding:1.5rem;overflow-y:auto;flex:1;}
+.mfoot{padding:.9rem 1.5rem;border-top:1px solid #F1F5F9;display:flex;justify-content:flex-end;gap:.5rem;flex-shrink:0;}
+
+/* ALERTS */
+.alert{padding:.7rem 1rem;border-radius:.5rem;font-size:.8125rem;font-weight:500;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;}
+.al-ok{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;}
+.al-err{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;}
+.al-warn{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;}
+
+/* TABS */
+.tbbar{display:flex;gap:.25rem;background:#F1F5F9;border-radius:.5rem;padding:.25rem;}
+.tbbtn{padding:.4rem .9rem;border-radius:.375rem;font-size:.78rem;font-weight:600;color:#64748B;cursor:pointer;border:none;background:transparent;transition:all .15s;}
+.tbbtn.active{background:#fff;color:#0f2240;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+
+/* SEARCH */
+.sbox{display:flex;align-items:center;gap:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.375rem;padding:.42rem .75rem;}
+.sbox input{background:transparent;border:none;outline:none;font-size:.8125rem;color:#374151;width:100%;font-family:'Inter',sans-serif;}
+.sbox svg{width:13px;height:13px;color:#94A3B8;flex-shrink:0;}
+
+.hidden{display:none!important;}
+@media(max-width:860px){.nav-links{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <!-- Brand -->
+  <a href="{{ route('admin.dashboard') }}" class="brand">
+    <div class="brand-ico">
+      <img src="{{ asset('images/logo.png') }}" alt="MGSO Logo" style="width:100%;height:100%;object-fit:contain;"/>
+    </div>
+    <div>
+      <div class="brand-name">MGSO-GymSched</div>
+      <div class="brand-sub">Admin Panel</div>
+    </div>
+  </a>
+
+  <!-- Nav links -->
+  <div class="nav-links">
+
+    <a href="{{ route('admin.dashboard') }}" class="nlink {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+      Dashboard
+    </a>
+
+    <div class="nd">
+      <button class="nlink {{ request()->routeIs('admin.requests.*') ? 'active' : '' }}" onclick="toggleDrop('rdrop')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+        Requests
+        @php $pendingCount = \Illuminate\Support\Facades\DB::table('event_requests')->whereNull('deleted_at')->whereIn('status',['pending','review'])->count(); @endphp
+        @if($pendingCount > 0)
+        <span class="nbadge">{{ $pendingCount }}</span>
+        @endif
+        <svg width="9" height="9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+      </button>
+      <div class="ndrop" id="rdrop">
+        <a href="{{ route('admin.requests.index') }}" class="di">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zM3.75 12h.007v.008H3.75V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm-.375 5.25h.007v.008H3.75v-.008zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+          All Requests
+        </a>
+        <a href="{{ route('admin.requests.index') }}?status=pending" class="di"><span class="dot" style="background:#F59E0B;"></span> Pending Review</a>
+        <a href="{{ route('admin.requests.index') }}?status=approved" class="di"><span class="dot" style="background:#10B981;"></span> Approved</a>
+        <a href="{{ route('admin.requests.index') }}?status=rejected" class="di"><span class="dot" style="background:#EF4444;"></span> Rejected</a>
+      </div>
+    </div>
+
+    <a href="{{ route('admin.schedule.index') }}" class="nlink {{ request()->routeIs('admin.schedule.*') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+      Schedule
+    </a>
+
+  </div>
+
+  <!-- Right -->
+  <div class="nav-right">
+
+    <!-- Notifications -->
+    <div class="nd" style="position:relative;">
+      <button class="icobtn" onclick="toggleDrop('ndrop2')" title="Notifications">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+        @if($pendingCount > 0)<span class="rdot"></span>@endif
+      </button>
+      <div class="ndrop" id="ndrop2" style="min-width:300px;right:0;left:auto;transform:none;">
+        <div style="padding:.5rem .75rem .4rem;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:.8rem;font-weight:700;color:#1E293B;">Notifications</span>
+          <span style="font-size:.68rem;color:#94A3B8;">{{ \Illuminate\Support\Facades\DB::table('event_requests')->whereNull('deleted_at')->whereIn('status',['pending','review'])->count() }} pending</span>
+        </div>
+        @php
+          // Recent pending/review requests as notifications
+          $navNotifs = \Illuminate\Support\Facades\DB::table('event_requests as r')
+            ->leftJoin('users as u', 'r.organizer_id', '=', 'u.id')
+            ->whereNull('r.deleted_at')
+            ->whereIn('r.status', ['pending', 'review'])
+            ->orderByDesc('r.created_at')
+            ->limit(5)
+            ->select('r.reference_number', 'r.event_name', 'r.status', 'r.created_at', 'u.name as org')
+            ->get();
+          // Recent approvals/rejections
+          $navRecent = \Illuminate\Support\Facades\DB::table('event_requests as r')
+            ->leftJoin('users as u', 'r.organizer_id', '=', 'u.id')
+            ->whereNull('r.deleted_at')
+            ->whereIn('r.status', ['approved', 'rejected'])
+            ->orderByDesc('r.updated_at')
+            ->limit(3)
+            ->select('r.reference_number', 'r.event_name', 'r.status', 'r.updated_at', 'u.name as org')
+            ->get();
+        @endphp
+
+        @forelse($navNotifs as $n)
+        <a href="{{ route('admin.requests.index') }}?status={{ $n->status }}" class="di" style="align-items:flex-start;padding:.55rem .75rem;text-decoration:none;">
+          <span style="width:7px;height:7px;border-radius:50%;background:#F59E0B;flex-shrink:0;margin-top:4px;"></span>
+          <div style="margin-left:.5rem;">
+            <p style="font-size:.75rem;color:#374151;line-height:1.4;font-weight:500;">
+              {{ $n->reference_number }} — {{ \Illuminate\Support\Str::limit($n->event_name, 35) }}
+            </p>
+            <p style="font-size:.67rem;color:#94A3B8;margin-top:.1rem;">
+              {{ ucfirst($n->status) }} · {{ $n->org ?? '—' }} · {{ \Carbon\Carbon::parse($n->created_at)->diffForHumans() }}
+            </p>
+          </div>
+        </a>
+        @empty
+        <div class="di" style="padding:.75rem;color:#94A3B8;font-size:.78rem;justify-content:center;">No pending requests</div>
+        @endforelse
+
+        @foreach($navRecent as $n)
+        <a href="{{ route('admin.requests.index') }}?status={{ $n->status }}" class="di" style="align-items:flex-start;padding:.55rem .75rem;text-decoration:none;">
+          <span style="width:7px;height:7px;border-radius:50%;background:{{ $n->status === 'approved' ? '#10B981' : '#EF4444' }};flex-shrink:0;margin-top:4px;"></span>
+          <div style="margin-left:.5rem;">
+            <p style="font-size:.75rem;color:#374151;line-height:1.4;font-weight:500;">
+              {{ $n->reference_number }} — {{ \Illuminate\Support\Str::limit($n->event_name, 35) }}
+            </p>
+            <p style="font-size:.67rem;color:#94A3B8;margin-top:.1rem;">
+              {{ ucfirst($n->status) }} · {{ \Carbon\Carbon::parse($n->updated_at)->diffForHumans() }}
+            </p>
+          </div>
+        </a>
+        @endforeach
+
+        <div style="padding:.45rem .75rem;border-top:1px solid #F1F5F9;text-align:center;">
+          <a href="{{ route('admin.requests.index') }}" style="font-size:.75rem;color:#0f2240;font-weight:600;text-decoration:none;">View all requests →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to site -->
+    <a href="{{ url('/') }}" class="icobtn" title="Back to public site">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+    </a>
+
+    <div style="width:1px;height:22px;background:rgba(255,255,255,.12);"></div>
+
+    <!-- Profile -->
+    <div class="nd" style="position:relative;">
+      <button class="ppill" onclick="toggleDrop('pdrop')">
+        <div class="ava">AD</div>
+        <div style="text-align:left;">
+          <div class="pname">{{ $authAdmin->name ?? session('admin_name', 'Admin') }}</div>
+          <div class="prole">{{ isset($authAdmin) ? ucfirst($authAdmin->role) . ' — MGSO' : 'MGSO Personnel' }}</div>
+        </div>
+        <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="rgba(255,255,255,.5)" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+      </button>
+      <div class="ndrop" id="pdrop" style="right:0;left:auto;transform:none;min-width:180px;">
+        <div style="padding:.5rem .75rem;border-bottom:1px solid #F1F5F9;">
+          <p style="font-size:.8rem;font-weight:700;color:#1E293B;">{{ $authAdmin->name ?? session('admin_name', 'Admin User') }}</p>
+          <p style="font-size:.7rem;color:#94A3B8;">{{ $authAdmin->email ?? session('admin_email', 'admin@mgso.gov.ph') }}</p>
+        </div>
+        <a onclick="toggleDrop('pdrop');openProfilePanel()" href="#" class="di">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+          My Profile
+        </a>
+        <a href="{{ route('admin.settings.index') }}" class="di">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Settings
+        </a>
+        <div class="dsep"></div>
+        <form method="POST" action="{{ route('admin.logout') }}" style="display:contents;">
+          @csrf
+          <button type="submit" class="di" style="color:#DC2626;width:100%;text-align:left;cursor:pointer;background:none;border:none;font-family:inherit;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+            Logout
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+{{-- ═══ PROFILE SLIDE PANEL ═══ --}}
+<div id="profileOverlay" onclick="closeProfilePanel()"
+     style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;"></div>
+
+<div id="profilePanel"
+     style="position:fixed;top:0;right:-420px;width:380px;height:100vh;background:#fff;z-index:1000;
+            box-shadow:-8px 0 32px rgba(0,0,0,.15);display:flex;flex-direction:column;
+            transition:right .3s cubic-bezier(.4,0,.2,1);overflow:hidden;">
+
+    {{-- Panel header --}}
+    <div style="background:#0f2240;padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:.875rem;">
+            <div style="width:44px;height:44px;border-radius:50%;background:#C6922A;color:#fff;font-size:1rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {{ strtoupper(substr(session('admin_name','A'), 0, 2)) }}
+            </div>
+            <div>
+                <div style="font-size:.9rem;font-weight:800;color:#fff;">{{ session('admin_name', 'Admin User') }}</div>
+                <div style="font-size:.7rem;color:rgba(255,255,255,.5);margin-top:.1rem;">{{ ucfirst(session('admin_role','admin')) }} — MGSO</div>
+            </div>
+        </div>
+        <button onclick="closeProfilePanel()"
+                style="background:rgba(255,255,255,.1);border:none;cursor:pointer;width:30px;height:30px;border-radius:.375rem;color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;">
+            &times;
+        </button>
+    </div>
+
+    {{-- Tabs --}}
+    <div style="display:flex;border-bottom:1px solid #E2E8F0;flex-shrink:0;overflow-x:auto;">
+        <button id="ptab-profile" onclick="switchPanelTab('profile')"
+                style="flex:1;padding:.65rem .5rem;font-size:.75rem;font-weight:700;border:none;cursor:pointer;border-bottom:2px solid #0f2240;color:#0f2240;background:#fff;white-space:nowrap;transition:all .15s;">
+            Profile
+        </button>
+        <button id="ptab-password" onclick="switchPanelTab('password')"
+                style="flex:1;padding:.65rem .5rem;font-size:.75rem;font-weight:600;border:none;cursor:pointer;border-bottom:2px solid transparent;color:#94A3B8;background:#fff;white-space:nowrap;transition:all .15s;">
+            Password
+        </button>
+        <button id="ptab-logs" onclick="switchPanelTab('logs')"
+                style="flex:1;padding:.65rem .5rem;font-size:.75rem;font-weight:600;border:none;cursor:pointer;border-bottom:2px solid transparent;color:#94A3B8;background:#fff;white-space:nowrap;transition:all .15s;">
+            Logs
+        </button>
+        <button id="ptab-settings" onclick="switchPanelTab('settings')"
+                style="flex:1;padding:.65rem .5rem;font-size:.75rem;font-weight:600;border:none;cursor:pointer;border-bottom:2px solid transparent;color:#94A3B8;background:#fff;white-space:nowrap;transition:all .15s;">
+            Settings
+        </button>
+    </div>
+
+    {{-- Scrollable body --}}
+    <div style="flex:1;overflow-y:auto;">
+
+        {{-- Profile Tab --}}
+        <div id="ppanel-profile" style="padding:1.5rem;">
+            <form method="POST" action="{{ route('admin.settings.update') }}">
+                @csrf
+                <input type="hidden" name="tab" value="profile_update"/>
+
+                <div style="margin-bottom:1rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Full Name</label>
+                    <input name="admin_name" class="fi" value="{{ session('admin_name', $authAdmin->name ?? '') }}"
+                           placeholder="Your full name" required/>
+                </div>
+
+                <div style="margin-bottom:1rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Email Address</label>
+                    <input type="email" name="admin_email" class="fi" value="{{ session('admin_email', $authAdmin->email ?? '') }}"
+                           placeholder="your@email.com" required/>
+                </div>
+
+                <div style="margin-bottom:1.5rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Role</label>
+                    <input class="fi" value="{{ ucfirst(session('admin_role', 'admin')) }} — MGSO" readonly
+                           style="background:#F9FAFB;cursor:not-allowed;color:#94A3B8;"/>
+                </div>
+
+                <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Save Profile
+                </button>
+            </form>
+
+            <div style="border-top:1px solid #E2E8F0;margin-top:1.5rem;padding-top:1.5rem;">
+                <div style="font-size:.78rem;font-weight:700;color:#374151;margin-bottom:.75rem;">Quick Links</div>
+                <a href="{{ route('admin.settings.index') }}" style="display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:.375rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;margin-bottom:.5rem;">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#0f2240" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span style="font-size:.8rem;font-weight:600;color:#374151;">System Settings</span>
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="margin-left:auto;"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                </a>
+                <a href="{{ route('admin.logs.index') }}" style="display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:.375rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#0f2240" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
+                    <span style="font-size:.8rem;font-weight:600;color:#374151;">Activity Logs</span>
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="margin-left:auto;"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                </a>
+            </div>
+        </div>
+
+        {{-- Password Tab --}}
+        <div id="ppanel-password" style="padding:1.5rem;display:none;">
+            <form method="POST" action="{{ route('admin.settings.update') }}">
+                @csrf
+                <input type="hidden" name="tab" value="security"/>
+
+                <div style="margin-bottom:1rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Current Password</label>
+                    <input type="password" name="current_password" class="fi" placeholder="Enter current password" required/>
+                </div>
+
+                <div style="margin-bottom:1rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">New Password</label>
+                    <input type="password" name="new_password" class="fi" placeholder="Min. 8 characters" required/>
+                </div>
+
+                <div style="margin-bottom:1.5rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Confirm New Password</label>
+                    <input type="password" name="confirm_password" class="fi" placeholder="Repeat new password" required/>
+                </div>
+
+                <div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:.5rem;padding:.7rem 1rem;font-size:.75rem;color:#92400E;display:flex;gap:.5rem;margin-bottom:1.25rem;">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                    Password must be at least 8 characters. You will be logged out after changing.
+                </div>
+
+                <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+                    Update Password
+                </button>
+            </form>
+        </div>
+
+        {{-- Logs Tab --}}
+        <div id="ppanel-logs" style="padding:1.25rem;display:none;">
+            <div style="font-size:.8rem;font-weight:700;color:#0f2240;margin-bottom:1rem;">Recent Activity</div>
+            @php
+                $panelLogs = \Illuminate\Support\Facades\DB::table('activity_logs')
+                    ->orderByDesc('created_at')
+                    ->limit(15)
+                    ->get();
+            @endphp
+            @forelse($panelLogs as $log)
+            <div style="display:flex;gap:.75rem;padding:.6rem 0;border-bottom:1px solid #F1F5F9;align-items:flex-start;">
+                <div style="width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px;background:{{
+                    $log->log_type === 'success' ? '#10B981' :
+                    ($log->log_type === 'danger'  ? '#EF4444' :
+                    ($log->log_type === 'warning' ? '#F59E0B' : '#3B82F6')) }};"></div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:.75rem;font-weight:600;color:#1E293B;">{{ $log->action }}</div>
+                    <div style="font-size:.68rem;color:#64748B;margin-top:.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ $log->description }}</div>
+                    <div style="font-size:.63rem;color:#94A3B8;margin-top:.1rem;">
+                        {{ $log->actor_name ?? '—' }} · {{ \Carbon\Carbon::parse($log->created_at)->diffForHumans() }}
+                    </div>
+                </div>
+            </div>
+            @empty
+            <div style="text-align:center;padding:2rem;color:#94A3B8;font-size:.8rem;">No activity logs yet.</div>
+            @endforelse
+            <div style="margin-top:1rem;">
+                <a href="{{ route('admin.logs.index') }}" class="btn btn-ghost" style="width:100%;justify-content:center;font-size:.78rem;">
+                    View All Logs →
+                </a>
+            </div>
+        </div>
+
+        {{-- Settings Tab --}}
+        <div id="ppanel-settings" style="padding:1.25rem;display:none;">
+            <div style="font-size:.8rem;font-weight:700;color:#0f2240;margin-bottom:1rem;">System Settings</div>
+            @foreach([
+                ['General', route('admin.settings.index').'?tab=general',        '#6366F1', 'Basic system configuration and toggles'],
+                ['Office Info', route('admin.settings.index').'?tab=office',     '#10B981', 'Facility name, address, contact details'],
+                ['Notifications', route('admin.settings.index').'?tab=notifications', '#F59E0B', 'Email alerts and notification rules'],
+                ['Booking Rules', route('admin.settings.index').'?tab=booking',  '#3B82F6', 'Advance booking limits and operating hours'],
+                ['Security', route('admin.settings.index').'?tab=security',      '#EF4444', 'Session, password policy, login attempts'],
+            ] as [$label, $url, $color, $desc])
+            <a href="{{ $url }}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem;border-radius:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;margin-bottom:.5rem;transition:border-color .15s;"
+               onmouseover="this.style.borderColor='#C6922A'" onmouseout="this.style.borderColor='#E2E8F0'">
+                <div style="width:34px;height:34px;border-radius:.5rem;background:{{ $color }}18;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <div style="width:8px;height:8px;border-radius:50%;background:{{ $color }};"></div>
+                </div>
+                <div style="flex:1;">
+                    <div style="font-size:.8rem;font-weight:600;color:#1E293B;">{{ $label }}</div>
+                    <div style="font-size:.68rem;color:#94A3B8;margin-top:.1rem;">{{ $desc }}</div>
+                </div>
+                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </a>
+            @endforeach
+        </div>
+
+    </div>
+
+    {{-- Footer --}}
+    <div style="padding:1rem 1.5rem;border-top:1px solid #E2E8F0;flex-shrink:0;">
+        <form method="POST" action="{{ route('admin.logout') }}">
+            @csrf
+            <button type="submit" style="width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.6rem;border-radius:.375rem;background:#FEE2E2;border:none;cursor:pointer;color:#991B1B;font-size:.8rem;font-weight:700;font-family:inherit;transition:background .15s;"
+                    onmouseover="this.style.background='#FECACA'"
+                    onmouseout="this.style.background='#FEE2E2'">
+                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
+                Sign Out
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- BREADCRUMB BAR -->
+<div class="breadbar">
+  <div class="bc">
+    <a href="{{ route('admin.dashboard') }}">Admin</a>
+    <span class="bcsep">/</span>
+    <span class="bccur">@yield('breadcrumb','Dashboard')</span>
+  </div>
+  <div style="font-size:.73rem;color:#94A3B8;">
+    {{ now()->format('F d, Y — g:i A') }}
+  </div>
+</div>
+
+<!-- FLASH MESSAGES -->
+@if(session('success'))
+<div style="padding:.6rem 1.5rem;background:#D1FAE5;border-bottom:1px solid #A7F3D0;">
+  <div style="max-width:1380px;margin:0 auto;display:flex;align-items:center;gap:.5rem;font-size:.8125rem;color:#065F46;font-weight:500;">
+    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+    {{ session('success') }}
+  </div>
+</div>
+@endif
+@if(session('error'))
+<div style="padding:.6rem 1.5rem;background:#FEE2E2;border-bottom:1px solid #FECACA;">
+  <div style="max-width:1380px;margin:0 auto;font-size:.8125rem;color:#991B1B;font-weight:500;">{{ session('error') }}</div>
+</div>
+@endif
+
+<!-- PAGE CONTENT -->
+<main>
+  @yield('content')
+</main>
+
+<script>
+function toggleDrop(id){
+  const all=['rdrop','sdrop','ndrop2','pdrop'];
+  all.forEach(d=>{ if(d!==id) document.getElementById(d)?.classList.remove('show'); });
+  document.getElementById(id)?.classList.toggle('show');
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.nd')&&!e.target.closest('.ppill')&&!e.target.closest('.icobtn')){
+    ['rdrop','sdrop','ndrop2','pdrop'].forEach(d=>document.getElementById(d)?.classList.remove('show'));
+  }
+});
+function switchTab(group,id){
+  document.querySelectorAll('[data-tabgroup="'+group+'"]').forEach(el=>{
+    el.classList.toggle('active', el.dataset.tabid===id);
+  });
+  document.querySelectorAll('[data-tabpanel="'+group+'"]').forEach(el=>{
+    el.classList.toggle('hidden', el.dataset.tabid!==id);
+  });
+}
+function toggleSwitch(el){
+  el.classList.toggle('on');
+  el.classList.toggle('off');
+}
+function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') document.querySelectorAll('.mback').forEach(m=>m.classList.add('hidden'));
+});
+
+// Profile slide panel
+function openProfilePanel() {
+  document.getElementById('profilePanel').style.right = '0';
+  document.getElementById('profileOverlay').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+function closeProfilePanel() {
+  document.getElementById('profilePanel').style.right = '-420px';
+  document.getElementById('profileOverlay').style.display = 'none';
+  document.body.style.overflow = '';
+}
+function switchPanelTab(tab) {
+  var tabs = ['profile','password','logs','settings'];
+  tabs.forEach(function(t) {
+    var btn   = document.getElementById('ptab-' + t);
+    var panel = document.getElementById('ppanel-' + t);
+    var active = t === tab;
+    if(btn) {
+      btn.style.borderBottomColor = active ? '#0f2240' : 'transparent';
+      btn.style.color             = active ? '#0f2240' : '#94A3B8';
+      btn.style.fontWeight        = active ? '700' : '600';
+    }
+    if(panel) panel.style.display = active ? 'block' : 'none';
+  });
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeProfilePanel();
+});
+</script>
+</body>
+</html>
