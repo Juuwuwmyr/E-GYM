@@ -4,12 +4,12 @@
 @section('content')
 <div class="pgbody">
 
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;">
+  <div class="pgheader" style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;">
     <div>
       <h1 class="pgtitle">Activity Logs</h1>
       <p class="pgsub">Complete audit trail of all system actions and user activities.</p>
     </div>
-    <div style="display:flex;gap:.5rem;">
+    <div class="logs-header-btns" style="display:flex;gap:.5rem;">
       <a href="{{ route('admin.logs.export') }}" class="btn btn-ghost btn-sm">
         <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
         Export CSV
@@ -25,7 +25,7 @@
   </div>
 
   <!-- Summary cards -->
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem;">
+  <div class="admin-stat-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem;">
     @foreach([['Today','47','#3B82F6','#EFF6FF'],['This Week','312','#10B981','#F0FDF4'],['This Month','1,204','#F59E0B','#FFFBEB'],['Total','8,431','#64748B','#F8FAFC']] as $ls)
     <div class="sc">
       <div style="font-size:1.5rem;font-weight:800;color:{{ $ls[2] }};">{{ $ls[1] }}</div>
@@ -75,12 +75,12 @@
         <tbody>
           @forelse($logs as $l)
           <tr>
-            <td><span style="font-family:monospace;font-size:.7rem;color:#CBD5E1;">#{{ $l['id'] }}</span></td>
-            <td style="white-space:nowrap;">
+            <td data-label="#"><span style="font-family:monospace;font-size:.7rem;color:#CBD5E1;">#{{ $l['id'] }}</span></td>
+            <td data-label="Timestamp" style="white-space:nowrap;">
               <div style="font-size:.8rem;font-weight:500;color:#374151;">{{ $l['date'] }}</div>
               <div style="font-size:.7rem;color:#94A3B8;">{{ $l['time'] }}</div>
             </td>
-            <td>
+            <td data-label="User">
               <div style="display:flex;align-items:center;gap:.5rem;">
                 <div style="width:26px;height:26px;border-radius:50%;background:#E0F2FE;color:#0369A1;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                   {{ strtoupper(substr($l['user'],0,2)) }}
@@ -91,10 +91,10 @@
                 </div>
               </div>
             </td>
-            <td><span style="font-size:.8rem;font-weight:600;color:#1E293B;">{{ $l['action'] }}</span></td>
-            <td style="font-size:.78rem;color:#64748B;max-width:280px;">{{ $l['desc'] }}</td>
-            <td><span style="font-family:monospace;font-size:.73rem;color:#94A3B8;">{{ $l['ip'] }}</span></td>
-            <td>
+            <td data-label="Action"><span style="font-size:.8rem;font-weight:600;color:#1E293B;">{{ $l['action'] }}</span></td>
+            <td data-label="Description" style="font-size:.78rem;color:#64748B;max-width:280px;">{{ $l['desc'] }}</td>
+            <td data-label="IP"><span style="font-family:monospace;font-size:.73rem;color:#94A3B8;">{{ $l['ip'] }}</span></td>
+            <td data-label="Type">
               @if($l['type']==='success') <span class="bdg ba">Success</span>
               @elseif($l['type']==='danger') <span class="bdg brej">Error</span>
               @elseif($l['type']==='warning') <span class="bdg bp">Warning</span>

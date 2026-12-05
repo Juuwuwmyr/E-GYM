@@ -103,7 +103,163 @@ textarea.fi{resize:vertical;}
 .mfoot{padding:.9rem 1.5rem;border-top:1px solid #F1F5F9;display:flex;justify-content:flex-end;gap:.5rem;flex-shrink:0;}
 
 .hidden{display:none!important;}
-@media(max-width:860px){.nav-links{display:none;}}
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV BAR  (mobile-only ≤860px)
+   ═══════════════════════════════════════════ */
+.bot-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:#fff;
+  border-top:1px solid #E2E8F0;
+  box-shadow:0 -4px 20px rgba(0,0,0,.08);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bot-nav-inner{
+  display:flex;align-items:stretch;
+  height:62px;
+  position:relative;
+}
+
+/* Regular tabs */
+.bot-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;text-decoration:none;border:none;background:transparent;cursor:pointer;
+  font-family:'Inter',sans-serif;padding:.35rem .25rem;
+  position:relative;transition:background .12s;
+  -webkit-tap-highlight-color:transparent;
+}
+.bot-tab:active{background:#F8FAFC;}
+.bot-tab svg{width:21px;height:21px;color:#94A3B8;transition:color .15s;}
+.bot-tab span{font-size:.62rem;font-weight:600;color:#94A3B8;line-height:1;transition:color .15s;}
+.bot-tab.active svg{color:#0f2240;}
+.bot-tab.active span{color:#0f2240;}
+.bot-tab.active::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;
+  height:2.5px;background:#C6922A;border-radius:0 0 3px 3px;
+}
+
+/* FAB spacer — keeps two tabs on each side */
+.bot-fab-spacer{
+  flex:1;pointer-events:none;
+}
+
+/* FAB — floating action button */
+.bot-fab{
+  position:absolute;
+  left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom));
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#C6922A 0%,#a97920 100%);
+  box-shadow:0 4px 20px rgba(198,146,42,.5);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s,box-shadow .15s;
+  z-index:10;
+}
+.bot-fab:active{
+  transform:translateX(-50%) scale(.93);
+  box-shadow:0 2px 10px rgba(198,146,42,.4);
+}
+.bot-fab svg{width:26px;height:26px;color:#fff;transition:transform .2s;}
+.bot-fab.open svg{transform:rotate(45deg);}
+
+/* Responsive */
+@media(max-width:860px){
+  .nav-links{display:none;}
+  .pname,.prole{display:none;}
+  .ppill{padding:.25rem;}
+  .topnav{padding:0 1rem;gap:.75rem;}
+  .pgbody{padding:1.25rem 1rem 6rem;}   /* clear the bottom nav */
+  .bot-nav{display:block;}
+}
+
+/* Modals full-screen on mobile */
+@media(max-width:540px){
+  .mback{padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom));}
+  .mbox{max-width:100%!important;border-radius:.75rem .75rem 0 0;max-height:92vh;}
+  .mbody{padding:1rem;}
+  .mhead,.mfoot{padding:.875rem 1rem;}
+  .mfoot{flex-wrap:wrap;gap:.5rem;}
+  .mfoot .btn{flex:1;justify-content:center;}
+}
+
+/* Stat grid: 2 cols on small */
+@media(max-width:600px){
+  .org-stat-grid{grid-template-columns:repeat(2,1fr)!important;}
+}
+
+/* Page header stack */
+@media(max-width:600px){
+  .pgheader{flex-direction:column!important;align-items:flex-start!important;}
+  .pgheader .btn{align-self:stretch;justify-content:center;}
+}
+
+/* Status tabs scroll */
+@media(max-width:600px){
+  .statustabs{overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:.25rem;-webkit-overflow-scrolling:touch;}
+  .statustabs a{white-space:nowrap;flex-shrink:0;}
+}
+
+/* Breadbar date hidden on mobile */
+@media(max-width:600px){
+  .breadbar-date{display:none;}
+  .breadbar{padding:.55rem 1rem;}
+}
+
+/* ═══════════════════════════════════════════════
+   MOBILE TABLE → CARD  (≤ 768px)
+   ═══════════════════════════════════════════════ */
+@media(max-width:768px){
+  .tbl thead { display:none; }
+  .tbl, .tbl tbody { display:block; width:100%; }
+
+  .tbl tbody tr {
+    display:block;
+    background:#fff;
+    border:1px solid #E2E8F0;
+    border-radius:.75rem;
+    margin:.625rem 0;
+    padding:.875rem 1rem;
+    box-shadow:0 1px 6px rgba(0,0,0,.05);
+  }
+  .tbl tbody tr:hover { background:#FAFBFF; }
+  .tbl tbody td { border-bottom:none !important; }
+
+  .tbl tbody td {
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.5rem;
+    padding:.35rem 0;
+    font-size:.8125rem;
+    color:#374151;
+  }
+  .tbl tbody td::before {
+    content: attr(data-label);
+    font-size:.68rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#94A3B8;
+    flex-shrink:0;
+    min-width:80px;
+    padding-top:.1rem;
+  }
+  .tbl tbody td > * { text-align:right; }
+  .tbl tbody td > div { text-align:right; }
+
+  /* Actions row — no label, buttons flush right */
+  .tbl tbody td:last-child {
+    padding-top:.6rem;
+    margin-top:.35rem;
+    border-top:1px solid #F1F5F9;
+    justify-content:flex-end;
+  }
+  .tbl tbody td:last-child::before { display:none; }
+  .tbl tbody td:last-child > div  { justify-content:flex-end; }
+}
 </style>
 </head>
 <body>
@@ -209,6 +365,58 @@ textarea.fi{resize:vertical;}
     </div>
 </nav>
 
+<!-- BOTTOM NAV + FAB (mobile only) -->
+<nav class="bot-nav" aria-label="Bottom navigation">
+  <div class="bot-nav-inner">
+
+    {{-- Tab 1: Dashboard --}}
+    <a href="{{ route('organizer.dashboard') }}"
+       class="bot-tab {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+      </svg>
+      <span>Home</span>
+    </a>
+
+    {{-- Tab 2: My Requests --}}
+    <a href="{{ route('organizer.requests.index') }}"
+       class="bot-tab {{ request()->routeIs('organizer.requests.*') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+      </svg>
+      <span>Requests</span>
+    </a>
+
+    {{-- FAB spacer (center) --}}
+    <div class="bot-fab-spacer"></div>
+
+    {{-- Tab 3: Schedule --}}
+    <a href="{{ route('organizer.dashboard') }}#schedule"
+       class="bot-tab">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+      </svg>
+      <span>Schedule</span>
+    </a>
+
+    {{-- Tab 4: Profile / logout --}}
+    <button class="bot-tab" onclick="toggleDrop('profDrop')" type="button">
+      <div style="width:26px;height:26px;border-radius:50%;background:#C6922A;color:#fff;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;">
+        {{ strtoupper(substr(session('organizer_name','?'), 0, 1)) }}
+      </div>
+      <span>Me</span>
+    </button>
+
+    {{-- FAB (floats above center) --}}
+    <button class="bot-fab" id="botFab" onclick="openModal('submitModal')" type="button" title="Submit a Request">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+      </svg>
+    </button>
+
+  </div>
+</nav>
+
 <!-- BREADCRUMB BAR -->
 <div class="breadbar">
     <div class="bc">
@@ -216,7 +424,7 @@ textarea.fi{resize:vertical;}
         <span class="bcsep">/</span>
         <span class="bccur">@yield('title','Dashboard')</span>
     </div>
-    <div style="font-size:.73rem;color:#94A3B8;">{{ now()->format('F d, Y — g:i A') }}</div>
+    <div style="font-size:.73rem;color:#94A3B8;" class="breadbar-date">{{ now()->format('F d, Y — g:i A') }}</div>
 </div>
 
 <!-- FLASH MESSAGES -->

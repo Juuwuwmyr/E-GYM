@@ -1,5 +1,5 @@
 {{-- Hero Section --}}
-<section id="home" class="relative overflow-hidden" style="min-height:92vh;display:flex;flex-direction:column;">
+<section id="home" class="relative overflow-hidden hero-section" style="display:flex;flex-direction:column;">
 
     {{-- Background photo with gradient overlay --}}
     <div class="absolute inset-0 z-0">
@@ -18,7 +18,7 @@
     </div>
 
     {{-- Hero body --}}
-    <div class="relative z-10 flex-1 flex items-center w-full" style="max-width:1200px;margin:0 auto;padding:7rem 1.5rem 3rem;">
+    <div class="relative z-10 flex-1 flex items-center w-full hero-body" style="max-width:1200px;margin:0 auto;padding:7rem 1.5rem 3rem;">
         <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
 
             {{-- ── LEFT: Text ── --}}
@@ -93,7 +93,7 @@
     {{-- Stats strip --}}
     <div class="relative z-10 w-full" style="background:rgba(255,255,255,0.85);border-top:1px solid rgba(0,0,0,0.07);backdrop-filter:blur(8px);">
         <div class="container-lg">
-            <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-200">
+            <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-gray-200">
                 @php
                     $heroStats = [
                         [isset($stats['total_requests']) && $stats['total_requests'] > 0 ? $stats['total_requests'] : '—', 'Total Requests'],

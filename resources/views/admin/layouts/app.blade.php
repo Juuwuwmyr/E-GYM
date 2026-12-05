@@ -137,7 +137,235 @@ textarea.fi{resize:vertical;}
 .sbox svg{width:13px;height:13px;color:#94A3B8;flex-shrink:0;}
 
 .hidden{display:none!important;}
-@media(max-width:860px){.nav-links{display:none;}}
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV BAR  (mobile-only, ≤860px)
+   ═══════════════════════════════════════════ */
+.bot-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:#fff;
+  border-top:1px solid #E2E8F0;
+  box-shadow:0 -4px 20px rgba(0,0,0,.08);
+  padding-bottom:env(safe-area-inset-bottom);   /* iPhone notch */
+}
+.bot-nav-inner{
+  display:flex;align-items:stretch;
+  height:58px;
+}
+.bot-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;text-decoration:none;border:none;background:transparent;cursor:pointer;
+  font-family:'Inter',sans-serif;padding:.35rem .25rem;
+  position:relative;transition:background .12s;
+  -webkit-tap-highlight-color:transparent;
+}
+.bot-tab:active{background:#F1F5F9;}
+.bot-tab svg{width:20px;height:20px;color:#94A3B8;transition:color .15s;}
+.bot-tab span{font-size:.62rem;font-weight:600;color:#94A3B8;line-height:1;transition:color .15s;}
+.bot-tab.active svg{color:#0f2240;}
+.bot-tab.active span{color:#0f2240;}
+/* gold active indicator bar */
+.bot-tab.active::before{
+  content:'';position:absolute;top:0;left:25%;right:25%;
+  height:2.5px;background:#C6922A;border-radius:0 0 3px 3px;
+}
+/* red badge on requests tab */
+.bot-badge{
+  position:absolute;top:6px;right:calc(50% - 18px);
+  background:#EF4444;color:#fff;
+  font-size:.5rem;font-weight:800;
+  border-radius:999px;padding:.05rem .35rem;min-width:14px;text-align:center;
+  border:1.5px solid #fff;
+}
+
+/* ═══════════════════════════════════════════
+   MORE SHEET  (slides up from bottom)
+   ═══════════════════════════════════════════ */
+.more-sheet-backdrop{
+  display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.4);
+}
+.more-sheet-backdrop.open{display:block;}
+.more-sheet{
+  position:absolute;bottom:0;left:0;right:0;
+  background:#fff;border-radius:1.25rem 1.25rem 0 0;
+  padding-bottom:env(safe-area-inset-bottom);
+  animation:slideUp .22s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.more-sheet-handle{width:36px;height:4px;background:#E2E8F0;border-radius:2px;margin:10px auto 4px;}
+.more-sheet-title{font-size:.7rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.08em;padding:.5rem 1.25rem .75rem;}
+.more-item{display:flex;align-items:center;gap:.875rem;padding:.85rem 1.25rem;text-decoration:none;border:none;background:transparent;cursor:pointer;width:100%;font-family:'Inter',sans-serif;transition:background .12s;}
+.more-item:active{background:#F8FAFC;}
+.more-item-ico{width:36px;height:36px;border-radius:.625rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.more-item-label{font-size:.875rem;font-weight:600;color:#1E293B;line-height:1;}
+.more-item-sub{font-size:.72rem;color:#94A3B8;margin-top:.1rem;}
+.more-item svg{width:17px;height:17px;}
+.more-sep{height:1px;background:#F1F5F9;margin:.25rem 1.25rem;}
+
+/* ── Responsive breakpoints ── */
+@media(max-width:860px){
+  .nav-links{display:none;}
+  /* hide profile pill text on small screens */
+  .pname,.prole{display:none;}
+  .ppill{padding:.25rem;}
+  .pgbody{padding:1.25rem 1rem 5.5rem;}  /* bottom padding so content clears nav */
+  .bot-nav{display:block;}
+  /* slim topnav */
+  .topnav{padding:0 1rem;gap:.75rem;}
+}
+
+/* stat cards: 2-col on small */
+@media(max-width:700px){
+  .admin-stat-grid{grid-template-columns:repeat(2,1fr)!important;}
+}
+@media(max-width:380px){
+  .admin-stat-grid{grid-template-columns:1fr!important;}
+}
+
+/* dashboard / schedule main grids: stack */
+@media(max-width:900px){
+  .admin-main-grid{grid-template-columns:1fr!important;}
+  .admin-sched-grid{grid-template-columns:1fr!important;}
+}
+
+/* calendar cells compact on mobile */
+@media(max-width:500px){
+  .cal-cell{min-height:46px!important;padding:.2rem!important;}
+}
+
+/* modals full-screen on small phones */
+@media(max-width:540px){
+  .mback{padding:.35rem .35rem calc(.35rem + env(safe-area-inset-bottom));}
+  .mbox{max-width:100%!important;border-radius:.75rem .75rem 0 0;max-height:92vh;}
+  .mbody{padding:1rem;}
+  .mhead,.mfoot{padding:.875rem 1rem;}
+  .mfoot{flex-wrap:wrap;gap:.5rem;}
+  .mfoot .btn{flex:1;justify-content:center;}
+}
+
+/* breadbar */
+@media(max-width:600px){
+  .breadbar-date{display:none;}
+  .breadbar{padding:.55rem 1rem;}
+}
+
+/* page headers */
+@media(max-width:600px){
+  .pgheader{flex-direction:column!important;align-items:flex-start!important;}
+  .pgheader .btn{align-self:stretch;justify-content:center;}
+}
+
+/* filter bars */
+@media(max-width:600px){
+  .filterbar{flex-direction:column!important;align-items:stretch!important;}
+  .filterbar .sbox{min-width:0!important;}
+}
+
+/* status tab rows: horizontal scroll */
+@media(max-width:600px){
+  .statustabs{overflow-x:auto;flex-wrap:nowrap!important;padding-bottom:.25rem;-webkit-overflow-scrolling:touch;}
+  .statustabs a,.statustabs button{white-space:nowrap;flex-shrink:0;}
+}
+
+/* logs header buttons */
+@media(max-width:500px){
+  .logs-header-btns{flex-direction:column!important;width:100%;}
+  .logs-header-btns .btn,.logs-header-btns form,.logs-header-btns form button{width:100%;justify-content:center;}
+}
+
+/* settings tab bar: scroll */
+@media(max-width:600px){
+  .tbbar{width:100%!important;overflow-x:auto;flex-wrap:nowrap;}
+  .tbbtn{white-space:nowrap;flex-shrink:0;}
+}
+
+/* profile panel full-width on mobile */
+@media(max-width:420px){
+  #profilePanel{width:100%!important;}
+}
+
+/* ═══════════════════════════════════════════════
+   MOBILE TABLE → CARD  (≤ 768px)
+   Each <tr> becomes a white card with a label
+   pulled from data-label on each <td>.
+   ═══════════════════════════════════════════════ */
+@media(max-width:768px){
+
+  /* hide the desktop thead */
+  .tbl thead { display:none; }
+
+  /* unwrap the table so rows stack */
+  .tbl,
+  .tbl tbody { display:block; width:100%; }
+
+  /* each row = a card */
+  .tbl tbody tr {
+    display:block;
+    background:#fff;
+    border:1px solid #E2E8F0;
+    border-radius:.75rem;
+    margin:.625rem 0;
+    padding:.875rem 1rem;
+    box-shadow:0 1px 6px rgba(0,0,0,.05);
+    position:relative;
+  }
+  .tbl tbody tr:hover { background:#FAFBFF; }
+
+  /* hide the per-row bottom border that the desktop table uses */
+  .tbl tbody td { border-bottom:none !important; }
+
+  /* each cell = a label+value row */
+  .tbl tbody td {
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:.5rem;
+    padding:.35rem 0;
+    font-size:.8125rem;
+    color:#374151;
+    vertical-align:top;
+  }
+
+  /* the label pulled from data-label */
+  .tbl tbody td::before {
+    content: attr(data-label);
+    font-size:.68rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#94A3B8;
+    flex-shrink:0;
+    min-width:90px;
+    padding-top:.1rem;
+  }
+
+  /* right-align the value side */
+  .tbl tbody td > * { text-align:right; }
+  .tbl tbody td > div { text-align:right; }
+
+  /* hide the checkbox column entirely on mobile */
+  .tbl tbody td:first-child:has(input[type=checkbox]),
+  .tbl thead th:first-child { display:none; }
+
+  /* action buttons: full-width row at bottom */
+  .tbl tbody td:last-child {
+    padding-top:.6rem;
+    margin-top:.35rem;
+    border-top:1px solid #F1F5F9;
+    justify-content:flex-end;
+  }
+  .tbl tbody td:last-child::before { display:none; }
+  .tbl tbody td:last-child > div { justify-content:flex-end; }
+
+  /* stat cards: 2-col grid on tablet, 1-col on phone */
+  .admin-stat-grid { grid-template-columns:repeat(2,1fr)!important; }
+}
+
+@media(max-width:420px){
+  .admin-stat-grid { grid-template-columns:1fr!important; }
+  .tbl tbody td::before { min-width:80px; }
+}
 </style>
 </head>
 <body>
@@ -193,6 +421,7 @@ textarea.fi{resize:vertical;}
 
   <!-- Right -->
   <div class="nav-right">
+
 
     <!-- Notifications -->
     <div class="nd" style="position:relative;">
@@ -288,7 +517,7 @@ textarea.fi{resize:vertical;}
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
           My Profile
         </a>
-        <a href="{{ route('admin.settings.index') }}" class="di">
+        <a onclick="toggleDrop('pdrop');openProfilePanel('settings');return false;" href="#" class="di">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           Settings
         </a>
@@ -306,7 +535,54 @@ textarea.fi{resize:vertical;}
   </div>
 </nav>
 
-{{-- ═══ PROFILE SLIDE PANEL ═══ --}}
+{{-- ═══════════════════════════════
+     BOTTOM NAV BAR  (mobile only)
+     ═══════════════════════════════ --}}
+@php $pendingCountNav = \Illuminate\Support\Facades\DB::table('event_requests')->whereNull('deleted_at')->whereIn('status',['pending','review'])->count(); @endphp
+<nav class="bot-nav" aria-label="Bottom navigation">
+  <div class="bot-nav-inner">
+
+    {{-- Dashboard --}}
+    <a href="{{ route('admin.dashboard') }}"
+       class="bot-tab {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+      </svg>
+      <span>Dashboard</span>
+    </a>
+
+    {{-- Requests --}}
+    <a href="{{ route('admin.requests.index') }}"
+       class="bot-tab {{ request()->routeIs('admin.requests.*') ? 'active' : '' }}">
+      @if($pendingCountNav > 0)
+        <span class="bot-badge">{{ $pendingCountNav > 9 ? '9+' : $pendingCountNav }}</span>
+      @endif
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+      </svg>
+      <span>Requests</span>
+    </a>
+
+    {{-- Schedule --}}
+    <a href="{{ route('admin.schedule.index') }}"
+       class="bot-tab {{ request()->routeIs('admin.schedule.*') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+      </svg>
+      <span>Schedule</span>
+    </a>
+
+    {{-- Accounts --}}
+    <a href="{{ route('admin.accounts.index') }}"
+       class="bot-tab {{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      <span>Accounts</span>
+    </a>
+
+  </div>
+</nav>
 <div id="profileOverlay" onclick="closeProfilePanel()"
      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;"></div>
 
@@ -513,7 +789,7 @@ textarea.fi{resize:vertical;}
     <span class="bcsep">/</span>
     <span class="bccur">@yield('breadcrumb','Dashboard')</span>
   </div>
-  <div style="font-size:.73rem;color:#94A3B8;">
+  <div style="font-size:.73rem;color:#94A3B8;" class="breadbar-date">
     {{ now()->format('F d, Y — g:i A') }}
   </div>
 </div>
@@ -568,10 +844,11 @@ document.addEventListener('keydown',function(e){
 });
 
 // Profile slide panel
-function openProfilePanel() {
+function openProfilePanel(tab) {
   document.getElementById('profilePanel').style.right = '0';
   document.getElementById('profileOverlay').style.display = 'block';
   document.body.style.overflow = 'hidden';
+  switchPanelTab(tab || 'profile');
 }
 function closeProfilePanel() {
   document.getElementById('profilePanel').style.right = '-420px';
@@ -595,6 +872,17 @@ function switchPanelTab(tab) {
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') closeProfilePanel();
 });
+
+// More sheet (bottom)
+function openMoreSheet(){
+  document.getElementById('moreSheetBackdrop').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMoreSheet(){
+  document.getElementById('moreSheetBackdrop').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMoreSheet();});
 </script>
 </body>
 </html>

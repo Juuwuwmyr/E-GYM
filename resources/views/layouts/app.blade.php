@@ -64,6 +64,12 @@
         .sched-row  { display:grid; grid-template-columns:1fr 1.4fr 2fr auto; gap:0.75rem; align-items:center; padding:0.875rem 1.25rem; border-bottom:1px solid #F3F4F6; font-size:0.84rem; }
         .sched-row:last-child { border-bottom:none; }
         .sched-row:hover { background:#FAFAFA; }
+        @media (max-width: 639px) {
+            .sched-row { grid-template-columns:1fr 1fr; gap:0.5rem; padding:0.75rem 1rem; }
+            .sched-row > div:nth-child(2) { text-align:right; }
+            .sched-row > div:nth-child(3) { grid-column:1 / span 2; }
+            .sched-row > div:nth-child(4) { grid-column:1 / span 2; }
+        }
 
         /* ─── Step ─── */
         .step-num   { width:2.5rem; height:2.5rem; border-radius:9999px; background:#1B3A6B; color:#fff; font-size:0.9rem; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -73,6 +79,36 @@
 
         /* ─── Img placeholder ─── */
         .img-ph     { background:#F3F4F6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.5rem; color:#9CA3AF; font-size:0.75rem; }
+
+        /* ─── Hero responsive ─── */
+        .hero-section { min-height:92vh; }
+        @media (max-width: 767px) {
+            .hero-section { min-height:auto; }
+            .hero-body    { padding:5.5rem 1.25rem 2.5rem !important; }
+        }
+
+        /* ─── CTA responsive border-radius ─── */
+        .cta-section { border-radius: 2.5rem 2.5rem 0 0; }
+        @media (max-width: 639px) {
+            .cta-section { border-radius: 1.25rem 1.25rem 0 0; }
+        }
+
+        /* ─── Section gap tighter on mobile ─── */
+        @media (max-width: 639px) {
+            .section-gap { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+            .container-lg { padding: 0 1rem; }
+        }
+
+        /* ─── About grid on mobile ─── */
+        @media (max-width: 639px) {
+            #about .grid.grid-cols-2 { grid-template-columns: 1fr; }
+        }
+
+        /* ─── Map info pin on small screens ─── */
+        @media (max-width: 479px) {
+            #map .absolute.top-4.left-4 { position:static; margin:0 0 0.75rem 0; border-radius:0.5rem; max-width:100% !important; }
+            #map .rounded-xl.overflow-hidden.relative { height:300px; }
+        }
     </style>
 </head>
 <body>

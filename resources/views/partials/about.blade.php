@@ -129,7 +129,7 @@
             <div class="rounded-xl overflow-hidden border border-gray-200 relative" style="height:400px; box-shadow:0 4px 20px rgba(27,58,107,0.08);">
 
                 {{-- Floating info pin --}}
-                <div class="absolute top-4 left-4 z-10 bg-white rounded-lg px-4 py-3 flex items-start gap-3" style="max-width:260px; box-shadow:0 4px 16px rgba(0,0,0,0.13);">
+                <div class="absolute top-4 left-4 z-10 bg-white rounded-lg px-4 py-3 flex items-start gap-3" style="max-width:min(260px, calc(100% - 2rem)); box-shadow:0 4px 16px rgba(0,0,0,0.13);">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style="background:#1B3A6B;">
                         <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>

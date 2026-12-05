@@ -15,7 +15,7 @@
                     @endif
                 </p>
             </div>
-            <div class="flex-shrink-0 flex items-center gap-2">
+            <div class="flex-shrink-0 flex flex-wrap items-center gap-2">
                 @if(!empty($stats['scheduled']) && $stats['scheduled'] > 0)
                     <span class="tag tag-blue">{{ $stats['scheduled'] }} Scheduled</span>
                 @endif
@@ -26,10 +26,10 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             {{-- Calendar --}}
-            <div class="xl:col-span-1">
+            <div class="lg:col-span-1">
                 <div class="border border-gray-200 rounded-xl overflow-hidden" style="box-shadow:0 2px 8px rgba(0,0,0,0.04);">
 
                     @php
@@ -99,7 +99,7 @@
             </div>
 
             {{-- Events list --}}
-            <div class="xl:col-span-2">
+            <div class="lg:col-span-2">
                 <div class="border border-gray-200 rounded-xl overflow-hidden" style="box-shadow:0 2px 8px rgba(0,0,0,0.04);">
 
                     {{-- Table head --}}

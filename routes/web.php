@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\EventRequestController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Organizer\AuthController as OrganizerAuthController;
 use App\Http\Controllers\Organizer\DashboardController as OrganizerDashboardController;
 use App\Http\Controllers\Organizer\RequestController as OrganizerRequestController;
@@ -74,6 +75,16 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/',  [SettingsController::class, 'index'])->name('index');
         Route::post('/', [SettingsController::class, 'update'])->name('update');
+    });
+
+    // Accounts
+    Route::prefix('accounts')->name('accounts.')->group(function () {
+        Route::get('/',                       [AccountController::class, 'index'])->name('index');
+        Route::post('/',                      [AccountController::class, 'store'])->name('store');
+        Route::patch('/{id}',                 [AccountController::class, 'update'])->name('update');
+        Route::patch('/{id}/toggle-active',   [AccountController::class, 'toggleActive'])->name('toggle');
+        Route::patch('/{id}/reset-password',  [AccountController::class, 'resetPassword'])->name('reset-password');
+        Route::delete('/{id}',                [AccountController::class, 'destroy'])->name('destroy');
     });
 
 });

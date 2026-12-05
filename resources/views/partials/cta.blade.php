@@ -1,5 +1,5 @@
 {{-- CTA --}}
-<section id="cta" class="section-gap" style="background:#0d1f3c; border-radius:2.5rem 2.5rem 0 0; margin-top:-1px;">
+<section id="cta" class="section-gap cta-section" style="background:#0d1f3c; margin-top:-1px;">
     <div class="container-lg text-center">
         <div class="max-w-xl mx-auto">
             <div class="label-tag mb-3" style="color:#C6922A;">Get Started</div>
