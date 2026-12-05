@@ -5,18 +5,19 @@
 
 <style>
 /* ── Page ── */
-.sched-page { padding: 1.25rem 1.5rem; max-width: 1380px; margin: 0 auto; }
+.sched-page { padding: 1.35rem 1.5rem 2.5rem; max-width: 1380px; margin: 0 auto; }
 @media(max-width:860px){ .sched-page { padding: 1rem 1rem 6rem; } }
 
 /* ── Sticky toolbar ── */
 .sched-toolbar {
-  position: sticky; top: 56px; z-index: 40;
-  background: #F1F5F9;
+  position: sticky; top: 60px; z-index: 40;
+  background: #F4F6FA;
   padding: .75rem 0 .875rem;
-  margin-bottom: 1rem;
+  margin-bottom: .75rem;
   display: flex; align-items: center;
   justify-content: space-between; gap: .75rem;
 }
+@media(max-width:860px){ .sched-toolbar { top: 56px; } }
 @media(max-width:600px){
   .sched-toolbar { flex-wrap: wrap; }
   .sched-toolbar .btn { width: 100%; justify-content: center; }
@@ -24,17 +25,24 @@
 
 /* ── Stat strip ── */
 .sched-stats {
-  display: flex; gap: .75rem;
-  overflow-x: auto; scrollbar-width: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
   margin-bottom: 1.25rem;
 }
-.sched-stats::-webkit-scrollbar { display: none; }
 .sched-stat {
-  flex-shrink: 0;
-  background: #fff; border: 1px solid #E2E8F0;
-  border-radius: .75rem; padding: .875rem 1.1rem;
+  min-width: 0;
+  background: #fff; border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem; padding: .9rem 1rem;
   display: flex; align-items: center; gap: .75rem;
-  min-width: 140px;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 4px 12px rgba(15,34,64,.02);
+}
+@media(max-width:768px){
+  .sched-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width:360px){
+  .sched-stats { gap: .5rem; }
+  .sched-stat { padding: .75rem; gap: .55rem; }
 }
 .sched-stat-dot {
   width: 36px; height: 36px; border-radius: .5rem;
@@ -150,7 +158,7 @@
 }
 .upev-day { font-size: .9rem; font-weight: 800; color: #0f2240; line-height: 1; }
 .upev-mon { font-size: .55rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; }
-.upev-title { font-size: .8rem; font-weight: 600; color: #1E293B; }
+.upev-title { font-size: .8rem; font-weight: 600; color: #1E293B; overflow-wrap: anywhere; }
 .upev-time  { font-size: .68rem; color: #94A3B8; margin-top: .1rem; }
 </style>
 
@@ -370,11 +378,6 @@
         <span class="cal-legend-item"><span class="cal-legend-dot" style="background:#3B82F6;"></span>Reserved</span>
       </div>
     </div>
-
-    {{-- ── RIGHT PANEL ── --}}
-    <div class="sched-right">
-
-      </div>{{-- /calendar card --}}
 
   </div>{{-- /sched-grid --}}
 

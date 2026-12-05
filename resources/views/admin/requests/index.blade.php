@@ -5,17 +5,17 @@
 
 <style>
 /* ── Page layout ── */
-.req-page { padding: 1.25rem 1.5rem; max-width: 1380px; margin: 0 auto; }
+.req-page { padding: 1.35rem 1.5rem 2.5rem; max-width: 1380px; margin: 0 auto; }
 @media(max-width:860px){ .req-page { padding: 1rem 1rem 6rem; } }
 
 /* ── Sticky toolbar ── */
 .req-toolbar {
   position: sticky;
-  top: 56px; /* below the topnav */
+  top: 60px; /* below the topnav */
   z-index: 40;
-  background: #F1F5F9;
+  background: #F4F6FA;
   padding: .75rem 0 .875rem;
-  margin-bottom: 1rem;
+  margin-bottom: .75rem;
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -33,37 +33,33 @@
 .req-header  { display: none; }
 .filter-bar  { display: none; }
 
-@media(max-width:600px){
-  .req-toolbar { flex-wrap: wrap; gap: .5rem; padding: .625rem 0 .75rem; top: 56px; }
-  .req-toolbar-title { width: 100%; }
-  .req-toolbar-title h1 { font-size: 1rem !important; }
-  .req-toolbar-form  { flex: 1; min-width: 0; }
+@media(max-width:860px){
+  .req-toolbar { top: 56px; }
 }
-
-/* ── Filter toggle bar ── */
-.filter-bar {
-  background: #fff; border: 1px solid #E2E8F0;
-  border-radius: .75rem; margin-bottom: 1.25rem; overflow: hidden;
-  padding: .75rem 1rem;
-  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+@media(max-width:600px){
+  .req-toolbar { flex-wrap: wrap; gap: .5rem; padding: .625rem 0 .75rem; }
+  .req-toolbar-title { width: 100%; }
+  .req-toolbar-title h1 { font-size: 1.05rem !important; }
+  .req-toolbar-form  { flex: 1; min-width: 0; }
 }
 
 /* ── Search box ── */
 .sbox2 {
   display: flex; align-items: center; gap: .5rem;
-  background: #F8FAFC; border: 1px solid #E2E8F0;
-  border-radius: .5rem; padding: .5rem .875rem;
-  flex: 1; min-width: 200px;
+  background: #fff; border: 1px solid rgba(15,34,64,.09);
+  border-radius: .75rem; padding: .5rem .875rem;
+  flex: 1; min-width: 0;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04);
 }
 .sbox2 input {
   background: transparent; border: none; outline: none;
-  font-size: .8125rem; color: #374151; width: 100%;
+  font-size: .8125rem; color: #374151; width: 100%; min-width: 0;
   font-family: 'Inter', sans-serif;
 }
 .sbox2 svg { width: 14px; height: 14px; color: #94A3B8; flex-shrink: 0; }
 
 /* ── Table card ── */
-.tbl-card { background: #fff; border: 1px solid #E2E8F0; border-radius: .875rem; overflow: hidden; }
+.tbl-card { background: #fff; border: 1px solid rgba(15,34,64,.07); border-radius: 1rem; overflow: hidden; box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 6px 18px rgba(15,34,64,.025); }
 
 /* ── Desktop table polish ── */
 .tbl thead th:first-child { width: 40px; }
@@ -77,12 +73,12 @@
 }
 
 .mob-req-card {
-  background: #fff; border: 1px solid #E2E8F0;
-  border-radius: .75rem; overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  background: #fff; border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(15,34,64,.04);
   transition: box-shadow .15s;
 }
-.mob-req-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.mob-req-card:hover { box-shadow: 0 4px 16px rgba(15,34,64,.08); }
 .mob-req-card-head {
   display: flex; align-items: flex-start;
   justify-content: space-between; gap: .75rem;
@@ -94,26 +90,38 @@
   margin-bottom: .25rem;
 }
 .mob-req-title {
-  font-size: .875rem; font-weight: 700; color: #1E293B; line-height: 1.3;
+  font-size: .875rem; font-weight: 700; color: #1E293B; line-height: 1.3; overflow-wrap: anywhere;
 }
-.mob-req-purpose { font-size: .73rem; color: #94A3B8; margin-top: .15rem; }
+.mob-req-purpose { font-size: .73rem; color: #94A3B8; margin-top: .15rem; overflow-wrap: anywhere; }
 .mob-req-meta {
-  display: grid; grid-template-columns: 1fr 1fr;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem .75rem;
   padding: .625rem 1rem;
   background: #F8FAFC;
   border-top: 1px solid #F1F5F9;
 }
-.mob-req-meta-item { display: flex; flex-direction: column; gap: .1rem; }
+.mob-req-meta-item { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
 .mob-req-meta-lbl  { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #94A3B8; }
-.mob-req-meta-val  { font-size: .78rem; font-weight: 500; color: #374151; }
+.mob-req-meta-val  { font-size: .78rem; font-weight: 500; color: #374151; overflow-wrap: anywhere; }
 .mob-req-actions {
-  display: flex; align-items: center; gap: .5rem;
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
   padding: .625rem 1rem;
   border-top: 1px solid #F1F5F9;
   background: #fff;
 }
-.mob-req-actions .btn { flex: 1; justify-content: center; font-size: .75rem; }
+.mob-req-actions .btn { flex: 1; min-width: 90px; justify-content: center; font-size: .75rem; }
+
+.req-detail-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .875rem 1.25rem;
+}
+.req-detail-grid > div { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width:520px){
+  .req-detail-grid { grid-template-columns: 1fr; gap: .75rem; }
+}
+@media(max-width:360px){
+  .mob-req-meta { grid-template-columns: 1fr; }
+}
 
 /* ── Pagination ── */
 .pagi-row {
@@ -156,14 +164,15 @@
       <div style="position:relative;flex-shrink:0;">
         <select name="status" onchange="this.form.submit()"
                 style="appearance:none;-webkit-appearance:none;
-                       padding:.48rem 2.1rem .48rem .8rem;
-                       border:1px solid #E2E8F0;border-radius:.5rem;
-                       font-size:.8rem;font-weight:500;color:#374151;
-                       background:#F8FAFC;cursor:pointer;outline:none;
+                       padding:.5rem 2.1rem .5rem .85rem;
+                       border:1px solid rgba(15,34,64,.09);border-radius:.75rem;
+                       font-size:.8rem;font-weight:600;color:#0f2240;
+                       background:#fff;cursor:pointer;outline:none;
+                       box-shadow:0 1px 3px rgba(15,34,64,.04);
                        font-family:'Inter',sans-serif;white-space:nowrap;">
           <option value="">All Statuses</option>
-          @foreach(['pending','review','approved','rejected','cancelled'] as $s)
-            <option value="{{ $s }}" {{ request('status')===$s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+          @foreach(['pending','review','approved','rejected','cancelled','rescheduled'] as $s)
+            <option value="{{ $s }}" {{ request('status')===$s ? 'selected' : '' }}>{{ $s==='review' ? 'For Review' : ucfirst($s) }}</option>
           @endforeach
         </select>
         <svg style="position:absolute;right:.5rem;top:50%;transform:translateY(-50%);pointer-events:none;width:12px;height:12px;color:#64748B;"
@@ -201,8 +210,13 @@
             <td><input type="checkbox" class="rowchk"/></td>
             <td data-label="Ref #"><span style="font-family:monospace;font-size:.73rem;color:#6366F1;font-weight:600;">{{ $r['ref'] }}</span></td>
             <td data-label="Event">
-              <div style="font-weight:600;font-size:.8125rem;color:#1E293B;max-width:200px;">{{ $r['event'] }}</div>
+              <div style="font-weight:600;font-size:.8125rem;color:#1E293B;max-width:220px;">{{ $r['event'] }}</div>
               <div style="font-size:.7rem;color:#94A3B8;">{{ $r['purpose'] }}</div>
+              @if(!empty($r['cancellation_reason']))
+                <div style="font-size:.69rem;color:#991B1B;margin-top:.2rem;max-width:220px;"><strong>Cancelled:</strong> {{ Str::limit($r['cancellation_reason'], 55) }}</div>
+              @elseif(!empty($r['reschedule_reason']))
+                <div style="font-size:.69rem;color:#92400E;margin-top:.2rem;max-width:220px;"><strong>Moved:</strong> {{ Str::limit($r['reschedule_reason'], 55) }}</div>
+              @endif
             </td>
             <td data-label="Organizer">
               <div style="font-size:.8rem;font-weight:500;color:#374151;">{{ $r['org'] }}</div>
@@ -217,6 +231,8 @@
               @elseif($r['status']==='approved') <span class="bdg ba">Approved</span>
               @elseif($r['status']==='rejected') <span class="bdg brej">Rejected</span>
               @elseif($r['status']==='cancelled') <span class="bdg bc2">Cancelled</span>
+              @elseif($r['status']==='rescheduled') <span class="bdg bp">Rescheduled</span>
+              @else <span class="bdg bc2">{{ ucfirst($r['status']) }}</span>
               @endif
             </td>
             <td data-label="Actions">
@@ -257,12 +273,19 @@
             <div class="mob-req-ref">{{ $r['ref'] }}</div>
             <div class="mob-req-title">{{ $r['event'] }}</div>
             <div class="mob-req-purpose">{{ $r['purpose'] }}</div>
+            @if(!empty($r['cancellation_reason']))
+              <div style="font-size:.7rem;color:#991B1B;margin-top:.25rem;overflow-wrap:anywhere;"><strong>Cancelled:</strong> {{ Str::limit($r['cancellation_reason'], 75) }}</div>
+            @elseif(!empty($r['reschedule_reason']))
+              <div style="font-size:.7rem;color:#92400E;margin-top:.25rem;overflow-wrap:anywhere;"><strong>Moved:</strong> {{ Str::limit($r['reschedule_reason'], 75) }}</div>
+            @endif
           </div>
-          @if($r['status']==='pending')    <span class="bdg bp">Pending</span>
-          @elseif($r['status']==='review') <span class="bdg br">Review</span>
-          @elseif($r['status']==='approved') <span class="bdg ba">Approved</span>
-          @elseif($r['status']==='rejected') <span class="bdg brej">Rejected</span>
-          @elseif($r['status']==='cancelled') <span class="bdg bc2">Cancelled</span>
+          @if($r['status']==='pending')    <span class="bdg bp" style="flex-shrink:0;">Pending</span>
+          @elseif($r['status']==='review') <span class="bdg br" style="flex-shrink:0;">Review</span>
+          @elseif($r['status']==='approved') <span class="bdg ba" style="flex-shrink:0;">Approved</span>
+          @elseif($r['status']==='rejected') <span class="bdg brej" style="flex-shrink:0;">Rejected</span>
+          @elseif($r['status']==='cancelled') <span class="bdg bc2" style="flex-shrink:0;">Cancelled</span>
+          @elseif($r['status']==='rescheduled') <span class="bdg bp" style="flex-shrink:0;">Rescheduled</span>
+          @else <span class="bdg bc2" style="flex-shrink:0;">{{ ucfirst($r['status']) }}</span>
           @endif
         </div>
         <div class="mob-req-meta">
@@ -354,7 +377,7 @@
         Status: {{ ucfirst($r['status']) }}
       </div>
       {{-- Details grid --}}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem 1.5rem;">
+      <div class="req-detail-grid">
         @foreach([
           ['Reference #',   $r['ref']],
           ['Event Name',    $r['event']],
@@ -371,17 +394,49 @@
           <div style="font-size:.875rem;font-weight:600;color:#1E293B;">{{ $fd[1] ?: '—' }}</div>
         </div>
         @endforeach
-        @if($r['notes'])
+        @if($r['notes'] && $r['notes'] !== '—')
         <div style="grid-column:1/-1;padding:.75rem;background:#F8FAFC;border-radius:.5rem;border:1px solid #F1F5F9;">
-          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">Notes / Remarks</div>
+          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">Event Description</div>
           <div style="font-size:.875rem;color:#374151;line-height:1.65;">{{ $r['notes'] }}</div>
+        </div>
+        @endif
+        @if(!empty($r['admin_remarks']))
+        <div style="grid-column:1/-1;padding:.75rem;background:#ECFDF5;border-radius:.5rem;border:1px solid #A7F3D0;">
+          <div style="font-size:.65rem;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">MGSO Remarks</div>
+          <div style="font-size:.875rem;color:#065F46;">{{ $r['admin_remarks'] }}</div>
+        </div>
+        @endif
+        @if(!empty($r['rejection_reason']))
+        <div style="grid-column:1/-1;padding:.75rem;background:#FEF2F2;border-radius:.5rem;border:1px solid #FECACA;">
+          <div style="font-size:.65rem;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">Rejection Reason</div>
+          <div style="font-size:.875rem;color:#991B1B;">{{ $r['rejection_reason'] }}</div>
+        </div>
+        @endif
+        @if(!empty($r['cancellation_reason']))
+        <div style="grid-column:1/-1;padding:.75rem;background:#FEF2F2;border-radius:.5rem;border:1px solid #FECACA;">
+          <div style="font-size:.65rem;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">Organizer Cancellation Reason</div>
+          <div style="font-size:.875rem;color:#991B1B;">{{ $r['cancellation_reason'] }}</div>
+        </div>
+        @endif
+        @if(!empty($r['reschedule_reason']) || !empty($r['rescheduled_date']))
+        <div style="grid-column:1/-1;padding:.75rem;background:#FFFBEB;border-radius:.5rem;border:1px solid #FDE68A;">
+          <div style="font-size:.65rem;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">Organizer Move Schedule Details</div>
+          @if(!empty($r['rescheduled_date']))
+            <div style="font-size:.8125rem;font-weight:700;color:#92400E;margin-bottom:.25rem;">
+              Requested New Slot: {{ \Carbon\Carbon::parse($r['rescheduled_date'])->format('F d, Y') }}
+              ({{ date('g:i A', strtotime($r['rescheduled_start_time'])) }} – {{ date('g:i A', strtotime($r['rescheduled_end_time'])) }})
+            </div>
+          @endif
+          @if(!empty($r['reschedule_reason']))
+            <div style="font-size:.875rem;color:#78350F;">{{ $r['reschedule_reason'] }}</div>
+          @endif
         </div>
         @endif
       </div>
     </div>
     <div class="mfoot">
       @if(in_array($r['status'],['pending','review']))
-      <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}">
+      <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}" class="mfoot-form">
         @csrf @method('PATCH')
         <button type="submit" class="btn btn-sm" style="background:#059669;color:#fff;">
           <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>

@@ -4,6 +4,7 @@
 
 @section('content')
     @include('partials.hero')
+    @include('partials.mobile-preview')
     @include('partials.schedule')
     @include('partials.how-it-works')
     @include('partials.features')

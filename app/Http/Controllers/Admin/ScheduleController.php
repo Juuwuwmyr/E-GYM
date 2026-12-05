@@ -17,9 +17,10 @@ class ScheduleController extends Controller
         // Clamp navigation
         $date = \Carbon\Carbon::create($year, $month, 1);
 
-        // All schedules for this month from DB
+        // All active schedules for this month from DB
         $schedules = DB::table('gymnasium_schedules')
             ->whereNull('deleted_at')
+            ->whereIn('status', ['approved', 'reserved', 'completed'])
             ->whereYear('event_date', $year)
             ->whereMonth('event_date', $month)
             ->orderBy('event_date')

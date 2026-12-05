@@ -7,32 +7,34 @@
 /* ── Stat strip ── */
 .stat-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .875rem;
+  margin-bottom: 1.25rem;
 }
 .stat-pill {
+  min-width: 0;
   background: #fff;
-  border: 1px solid #E2E8F0;
-  border-radius: .875rem;
-  padding: 1.1rem 1.25rem;
+  border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem;
+  padding: 1rem 1.15rem;
   display: flex;
   align-items: center;
-  gap: .875rem;
+  gap: .8rem;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 4px 12px rgba(15,34,64,.02);
   transition: box-shadow .15s, transform .15s;
 }
-.stat-pill:hover { box-shadow: 0 4px 18px rgba(0,0,0,.07); transform: translateY(-1px); }
+.stat-pill:hover { box-shadow: 0 6px 18px rgba(15,34,64,.08); transform: translateY(-1px); }
 .stat-pill-ico {
-  width: 42px; height: 42px;
-  border-radius: .625rem;
+  width: 40px; height: 40px;
+  border-radius: .75rem;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
 .stat-pill-num {
-  font-size: 1.65rem; font-weight: 800; color: #0f2240; line-height: 1;
+  font-size: 1.5rem; font-weight: 800; color: #0f2240; line-height: 1;
 }
 .stat-pill-lbl {
-  font-size: .68rem; font-weight: 600; color: #94A3B8;
+  font-size: .66rem; font-weight: 700; color: #94A3B8;
   text-transform: uppercase; letter-spacing: .07em; margin-top: .2rem;
 }
 .stat-pill-badge {
@@ -42,30 +44,24 @@
   white-space: nowrap; flex-shrink: 0;
 }
 
-/* ── Mobile stat strip: horizontal scroll ── */
+/* ── Mobile stat strip: clean 2x2 grid ── */
 @media (max-width: 768px) {
   .stat-strip {
-    display: flex;
-    overflow-x: auto;
-    gap: .75rem;
-    padding-bottom: .5rem;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    /* hide scrollbar */
-    scrollbar-width: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
   }
-  .stat-strip::-webkit-scrollbar { display: none; }
   .stat-pill {
-    flex-shrink: 0;
-    min-width: 160px;
-    scroll-snap-align: start;
     flex-direction: column;
     align-items: flex-start;
-    gap: .5rem;
-    padding: 1rem;
+    gap: .45rem;
+    padding: .9rem;
   }
   .stat-pill-badge { margin-left: 0; }
-  .stat-pill-num { font-size: 1.9rem; }
+  .stat-pill-num { font-size: 1.55rem; }
+}
+@media (max-width: 360px) {
+  .stat-strip { gap: .5rem; }
+  .stat-pill { padding: .75rem; }
 }
 
 /* ── Recent requests card list (mobile) ── */
@@ -76,8 +72,8 @@
 }
 .req-card {
   background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  border-radius: .625rem;
+  border: 1px solid rgba(15,34,64,.07);
+  border-radius: .875rem;
   padding: .875rem 1rem;
 }
 .req-card-top {
@@ -89,10 +85,10 @@
   font-weight: 700; color: #6366F1;
 }
 .req-card-title {
-  font-size: .8125rem; font-weight: 700; color: #1E293B; line-height: 1.3;
+  font-size: .8125rem; font-weight: 700; color: #1E293B; line-height: 1.3; overflow-wrap: anywhere;
 }
 .req-card-purpose {
-  font-size: .7rem; color: #94A3B8; margin-top: .1rem;
+  font-size: .7rem; color: #94A3B8; margin-top: .1rem; overflow-wrap: anywhere;
 }
 .req-card-meta {
   display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
@@ -249,14 +245,17 @@
               <td data-label="Organizer" style="font-size:.8rem;color:#374151;">{{ $r['org'] }}</td>
               <td data-label="Date" style="font-size:.8rem;color:#374151;white-space:nowrap;">{{ $r['date'] }}</td>
               <td data-label="Status">
-                @if($r['status']==='pending')    <span class="bdg bp">Pending</span>
-                @elseif($r['status']==='approved')<span class="bdg ba">Approved</span>
-                @elseif($r['status']==='review')  <span class="bdg br">For Review</span>
-                @elseif($r['status']==='rejected')<span class="bdg brej">Rejected</span>
+                @if($r['status']==='pending')       <span class="bdg bp">Pending</span>
+                @elseif($r['status']==='approved')  <span class="bdg ba">Approved</span>
+                @elseif($r['status']==='review')    <span class="bdg br">For Review</span>
+                @elseif($r['status']==='rejected')  <span class="bdg brej">Rejected</span>
+                @elseif($r['status']==='cancelled') <span class="bdg bc2">Cancelled</span>
+                @elseif($r['status']==='rescheduled')<span class="bdg bp">Rescheduled</span>
+                @else <span class="bdg bc2">{{ ucfirst($r['status']) }}</span>
                 @endif
               </td>
               <td data-label="Action">
-                <a href="{{ route('admin.requests.index') }}" class="btn btn-ghost btn-xs">View</a>
+                <a href="{{ route('admin.requests.index') }}?q={{ urlencode($r['ref']) }}" class="btn btn-ghost btn-xs">View</a>
               </td>
             </tr>
             @endforeach
@@ -274,10 +273,13 @@
               <div class="req-card-title">{{ $r['event'] }}</div>
               <div class="req-card-purpose">{{ $r['purpose'] }}</div>
             </div>
-            @if($r['status']==='pending')    <span class="bdg bp">Pending</span>
-            @elseif($r['status']==='approved')<span class="bdg ba">Approved</span>
-            @elseif($r['status']==='review')  <span class="bdg br">Review</span>
-            @elseif($r['status']==='rejected')<span class="bdg brej">Rejected</span>
+            @if($r['status']==='pending')       <span class="bdg bp" style="flex-shrink:0;">Pending</span>
+            @elseif($r['status']==='approved')  <span class="bdg ba" style="flex-shrink:0;">Approved</span>
+            @elseif($r['status']==='review')    <span class="bdg br" style="flex-shrink:0;">Review</span>
+            @elseif($r['status']==='rejected')  <span class="bdg brej" style="flex-shrink:0;">Rejected</span>
+            @elseif($r['status']==='cancelled') <span class="bdg bc2" style="flex-shrink:0;">Cancelled</span>
+            @elseif($r['status']==='rescheduled')<span class="bdg bp" style="flex-shrink:0;">Rescheduled</span>
+            @else <span class="bdg bc2" style="flex-shrink:0;">{{ ucfirst($r['status']) }}</span>
             @endif
           </div>
           <div class="req-card-meta">
@@ -289,7 +291,7 @@
               <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75"/></svg>
               {{ $r['date'] }}
             </span>
-            <a href="{{ route('admin.requests.index') }}" class="btn btn-ghost btn-xs" style="margin-left:auto;">View →</a>
+            <a href="{{ route('admin.requests.index') }}?q={{ urlencode($r['ref']) }}" class="btn btn-ghost btn-xs" style="margin-left:auto;">View →</a>
           </div>
         </div>
         @empty

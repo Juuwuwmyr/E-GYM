@@ -4,50 +4,57 @@
 @section('content')
 
 <style>
-.acc-page { padding: 1.25rem 1.5rem; max-width: 1380px; margin: 0 auto; }
+.acc-page { padding: 1.35rem 1.5rem 2.5rem; max-width: 1380px; margin: 0 auto; }
 @media(max-width:860px){ .acc-page { padding: 1rem 1rem 6rem; } }
 
 /* Sticky toolbar */
 .acc-toolbar {
-  position: sticky; top: 56px; z-index: 40;
-  background: #F1F5F9;
+  position: sticky; top: 60px; z-index: 40;
+  background: #F4F6FA;
   padding: .75rem 0 .875rem;
-  margin-bottom: 1rem;
+  margin-bottom: .75rem;
   display: flex; align-items: center;
   justify-content: space-between; gap: .75rem;
   flex-wrap: wrap;
 }
+@media(max-width:860px){ .acc-toolbar { top: 56px; } }
 @media(max-width:600px){
   .acc-toolbar .btn { width: 100%; justify-content: center; }
 }
 
 /* Stat strip */
 .acc-stats {
-  display: flex; gap: .75rem; overflow-x: auto;
-  scrollbar-width: none; margin-bottom: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  margin-bottom: 1.25rem;
 }
-.acc-stats::-webkit-scrollbar { display: none; }
 .acc-stat {
-  flex-shrink: 0; min-width: 120px;
-  background: #fff; border: 1px solid #E2E8F0;
-  border-radius: .75rem; padding: .875rem 1rem;
+  min-width: 0;
+  background: #fff; border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem; padding: .9rem 1rem;
   display: flex; flex-direction: column; gap: .25rem;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 4px 12px rgba(15,34,64,.02);
+}
+@media(max-width:600px){
+  .acc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .acc-stat-num { font-size: 1.5rem; font-weight: 800; color: #0f2240; line-height: 1; }
 .acc-stat-lbl { font-size: .68rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: .07em; }
 
 /* Search bar */
 .acc-search {
-  background: #fff; border: 1px solid #E2E8F0;
-  border-radius: .75rem; padding: .75rem 1rem;
+  background: #fff; border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem; padding: .75rem 1rem;
   display: flex; align-items: center; gap: .625rem;
   margin-bottom: 1.25rem; flex-wrap: wrap;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04);
 }
 .sbox-acc {
   display: flex; align-items: center; gap: .5rem;
   background: #F8FAFC; border: 1px solid #E2E8F0;
-  border-radius: .5rem; padding: .48rem .875rem;
-  flex: 1; min-width: 180px;
+  border-radius: .625rem; padding: .48rem .875rem;
+  flex: 1; min-width: 0;
 }
 .sbox-acc input { background: transparent; border: none; outline: none; font-size: .8125rem; color: #374151; width: 100%; font-family: 'Inter', sans-serif; }
 .sbox-acc svg  { width: 14px; height: 14px; color: #94A3B8; flex-shrink: 0; }
@@ -59,8 +66,9 @@
   .acc-card-list  { display: flex; }
 }
 .acc-card {
-  background: #fff; border: 1px solid #E2E8F0;
-  border-radius: .75rem; overflow: hidden;
+  background: #fff; border: 1px solid rgba(15,34,64,.07);
+  border-radius: 1rem; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 6px 16px rgba(15,34,64,.025);
 }
 .acc-card-head {
   display: flex; align-items: center; gap: .875rem;
@@ -73,8 +81,8 @@
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.acc-card-name { font-size: .875rem; font-weight: 700; color: #1E293B; }
-.acc-card-email { font-size: .73rem; color: #94A3B8; margin-top: .1rem; }
+.acc-card-name { font-size: .875rem; font-weight: 700; color: #1E293B; overflow-wrap: anywhere; }
+.acc-card-email { font-size: .73rem; color: #94A3B8; margin-top: .1rem; overflow-wrap: anywhere; }
 .acc-card-meta {
   display: flex; align-items: center; gap: .5rem;
   padding: .625rem 1rem;
@@ -83,10 +91,10 @@
   flex-wrap: wrap;
 }
 .acc-card-actions {
-  display: flex; gap: .5rem; padding: .625rem 1rem;
+  display: flex; gap: .5rem; padding: .625rem 1rem; flex-wrap: wrap;
   border-top: 1px solid #F1F5F9;
 }
-.acc-card-actions .btn { flex: 1; justify-content: center; font-size: .75rem; }
+.acc-card-actions .btn { flex: 1; min-width: 82px; justify-content: center; font-size: .75rem; }
 
 /* Role badge colors */
 .role-admin { background: #EFF6FF; color: #1D4ED8; }

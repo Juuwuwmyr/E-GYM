@@ -43,8 +43,8 @@ class DashboardController extends Controller
             return DB::table('event_requests')
                 ->where('organizer_id', $id)
                 ->whereNull('deleted_at')
-                ->orderByDesc('created_at')
-                ->limit(10)
+                ->orderByDesc('updated_at')
+                ->limit(5)
                 ->get()
                 ->map(fn($r) => (array) $r)
                 ->toArray();
@@ -62,7 +62,7 @@ class DashboardController extends Controller
                 ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('start_time')
-                ->limit(6)
+                ->limit(5)
                 ->get()
                 ->map(fn($r) => (array) $r)
                 ->toArray();

@@ -35,30 +35,30 @@
   </div>
 
   <!-- Filters -->
-  <div class="card" style="padding:1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;">
-    <div class="sbox" style="flex:1;min-width:200px;">
+  <div class="card filterbar" style="padding:1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;">
+    <div class="sbox" style="flex:1;min-width:180px;">
       <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-      <form method="GET" action="{{ route('admin.logs.index') }}" style="flex:1;display:flex;gap:.5rem;">
-        <input name="q" value="{{ request('q') }}" placeholder="Search by user, action, description…" style="flex:1;background:transparent;border:none;outline:none;font-size:.8125rem;font-family:Inter,sans-serif;color:#374151;"/>
+      <form method="GET" action="{{ route('admin.logs.index') }}" style="flex:1;display:flex;gap:.5rem;min-width:0;">
+        <input name="q" value="{{ request('q') }}" placeholder="Search by user, action, description…" style="flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:.8125rem;font-family:Inter,sans-serif;color:#374151;"/>
         <button type="submit" class="btn btn-navy btn-xs">Search</button>
       </form>
     </div>
-    <form method="GET" action="{{ route('admin.logs.index') }}" style="display:flex;gap:.5rem;flex-wrap:wrap;">
+    <form method="GET" action="{{ route('admin.logs.index') }}" style="display:flex;gap:.5rem;flex-wrap:wrap;flex:1 1 auto;">
       <input type="hidden" name="q" value="{{ request('q') }}"/>
-      <select name="action" onchange="this.form.submit()" class="fi" style="width:auto;font-size:.8rem;padding:.38rem .65rem;">
+      <select name="action" onchange="this.form.submit()" class="fi" style="flex:1 1 130px;font-size:.8rem;padding:.42rem .65rem;">
         <option value="">All Actions</option>
         @foreach(['Login','Logout','Request Approved','Request Rejected','Request Created','Schedule Updated','Settings Changed','User Created'] as $a)
         <option value="{{ $a }}" {{ request('action')===$a?'selected':'' }}>{{ $a }}</option>
         @endforeach
       </select>
-      <select name="type" onchange="this.form.submit()" class="fi" style="width:auto;font-size:.8rem;padding:.38rem .65rem;">
+      <select name="type" onchange="this.form.submit()" class="fi" style="flex:1 1 115px;font-size:.8rem;padding:.42rem .65rem;">
         <option value="">All Types</option>
         <option value="success" {{ request('type')==='success'?'selected':'' }}>Success</option>
         <option value="warning" {{ request('type')==='warning'?'selected':'' }}>Warning</option>
         <option value="danger"  {{ request('type')==='danger'?'selected':'' }}>Error</option>
         <option value="info"    {{ request('type')==='info'?'selected':'' }}>Info</option>
       </select>
-      <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()" class="fi" style="width:auto;font-size:.8rem;padding:.38rem .65rem;"/>
+      <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()" class="fi" style="flex:1 1 140px;font-size:.8rem;padding:.42rem .65rem;"/>
     </form>
     @if(request()->hasAny(['q','action','type','date']))
       <a href="{{ route('admin.logs.index') }}" class="btn btn-ghost btn-sm">Clear</a>
@@ -108,7 +108,7 @@
         </tbody>
       </table>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:.875rem 1.25rem;border-top:1px solid #F1F5F9;background:#F8FAFC;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding:.875rem 1.25rem;border-top:1px solid #F1F5F9;background:#F8FAFC;">
       <span style="font-size:.78rem;color:#94A3B8;">Showing {{ count($logs) }} of 8,431 entries</span>
       <div style="display:flex;gap:.25rem;">
         <button class="btn btn-ghost btn-xs">‹ Prev</button>

@@ -29,33 +29,104 @@
     $calMonth = (int) now()->format('n');
 @endphp
 
+<style>
+.submit-mbox { max-width: 860px; }
+.submit-mob-tabs { display: none; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; flex-shrink: 0; }
+.submit-mob-tab {
+    flex: 1; padding: .65rem .75rem; font-size: .78rem; font-weight: 600; color: #64748B;
+    background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: .4rem; font-family: 'Inter', sans-serif;
+}
+.submit-mob-tab.active { color: #0f2240; font-weight: 700; border-bottom-color: #C6922A; background: #fff; }
+.submit-mob-badge {
+    font-size: .62rem; font-weight: 700; padding: .1rem .4rem; border-radius: 999px;
+    background: #FEF3C7; color: #92400E;
+}
+.submit-modal-grid {
+    display: grid; grid-template-columns: 1fr 300px;
+    flex: 1; min-height: 0; overflow: hidden;
+}
+.submit-form {
+    display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;
+}
+.submit-cal-pane {
+    background: #F8FAFC; border-left: 1px solid #E2E8F0;
+    display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
+}
+.submit-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: .875rem; }
+.submit-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: .875rem; }
+.submit-cal-link {
+    display: none; background: none; border: none; color: #C6922A; font-size: .72rem;
+    font-weight: 700; cursor: pointer; padding: 0; font-family: 'Inter', sans-serif;
+}
+.cal-day-cell {
+    text-align: center; font-size: .65rem; padding: .28rem .1rem;
+    border-radius: 3px; outline-offset: -1px; transition: opacity .1s;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.submit-cal-mob-action { display: none; }
+
+@media (max-width: 768px) {
+    .submit-mbox { max-width: 96vw; }
+    .submit-mob-tabs { display: flex; }
+    .submit-modal-grid { display: flex; flex-direction: column; }
+    .submit-cal-pane { border-left: none; flex: 1; }
+    .submit-mob-hidden { display: none !important; }
+    .submit-cal-link { display: inline-flex; align-items: center; gap: .25rem; }
+    .submit-head-hint { display: none; }
+    .cal-day-cell { font-size: .8rem; padding: .5rem .15rem; border-radius: .375rem; }
+    .submit-cal-mob-action.show { display: flex; }
+}
+@media (max-width: 640px) {
+    .submit-row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .submit-date-col { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+    .submit-mbox { max-width: 100%; }
+    .submit-row-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 380px) {
+    .submit-row-3 { grid-template-columns: 1fr; }
+}
+</style>
+
 <div id="submitModal" class="mback hidden">
-    <div class="mbox" style="max-width:860px;">
+    <div class="mbox submit-mbox">
 
         {{-- Header --}}
         <div class="mhead">
             <div>
                 <div style="font-size:.95rem;font-weight:800;color:#0f2240;">Submit Event Request</div>
-                <div style="font-size:.75rem;color:#94A3B8;margin-top:.15rem;">Pick an available date on the right, then fill in your details.</div>
+                <div class="submit-head-hint" style="font-size:.75rem;color:#94A3B8;margin-top:.15rem;">Pick an available date on the right, then fill in your details.</div>
             </div>
-            <button onclick="closeModal('submitModal')" style="background:none;border:none;cursor:pointer;color:#94A3B8;font-size:1.4rem;line-height:1;padding:.25rem;">&times;</button>
+            <button type="button" onclick="closeModal('submitModal')" style="background:none;border:none;cursor:pointer;color:#94A3B8;font-size:1.4rem;line-height:1;padding:.25rem;">&times;</button>
         </div>
 
-        {{-- Two-column body --}}
-        <div style="display:grid;grid-template-columns:1fr 300px;overflow:hidden;max-height:80vh;">
+        {{-- Mobile tab switcher --}}
+        <div class="submit-mob-tabs">
+            <button type="button" id="submitTabForm" class="submit-mob-tab active" onclick="switchSubmitTab('form')">
+                Event Details
+            </button>
+            <button type="button" id="submitTabCal" class="submit-mob-tab" onclick="switchSubmitTab('calendar')">
+                Availability Calendar
+                <span id="submitCalBadge" class="submit-mob-badge hidden"></span>
+            </button>
+        </div>
+
+        {{-- Two-column body (desktop) / tabbed (mobile) --}}
+        <div class="submit-modal-grid">
 
             {{-- ── LEFT: Form ── --}}
-            <form method="POST" action="{{ route('organizer.requests.store') }}"
-                  style="display:flex;flex-direction:column;overflow:hidden;">
+            <form method="POST" action="{{ route('organizer.requests.store') }}" id="submitFormPane" class="submit-form">
                 @csrf
-                <div class="mbody" style="padding:1.25rem 1.5rem;overflow-y:auto;flex:1;">
+                <div class="mbody" style="padding:1.25rem 1.5rem;overflow-y:auto;flex:1;min-height:0;">
 
                     <div style="margin-bottom:.875rem;">
                         <label class="fl">Event / Activity Name <span style="color:#EF4444;">*</span></label>
                         <input name="event_name" class="fi" required placeholder="e.g. Barangay Sports Assembly"/>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.875rem;">
+                    <div class="submit-row-2">
                         <div>
                             <label class="fl">Purpose / Type <span style="color:#EF4444;">*</span></label>
                             <select name="event_purpose" class="fi" required>
@@ -75,20 +146,25 @@
                         </div>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-bottom:.875rem;">
-                        <div>
-                            <label class="fl">Requested Date <span style="color:#EF4444;">*</span></label>
+                    <div class="submit-row-3">
+                        <div class="submit-date-col">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.3rem;">
+                                <label class="fl" style="margin-bottom:0;">Requested Date <span style="color:#EF4444;">*</span></label>
+                                <button type="button" class="submit-cal-link" onclick="switchSubmitTab('calendar')">
+                                    Check Calendar &rarr;
+                                </button>
+                            </div>
                             <input id="modal_event_date" name="event_date" type="date"
                                    class="fi" required min="{{ $minDate }}"
                                    onchange="onModalDateChange(this.value)"/>
                         </div>
                         <div>
                             <label class="fl">Start Time <span style="color:#EF4444;">*</span></label>
-                            <input name="start_time" type="time" class="fi" required/>
+                            <input name="start_time" type="time" class="fi" required value="{{ session('organizer_settings.default_start_time', '') }}"/>
                         </div>
                         <div>
                             <label class="fl">End Time <span style="color:#EF4444;">*</span></label>
-                            <input name="end_time" type="time" class="fi" required/>
+                            <input name="end_time" type="time" class="fi" required value="{{ session('organizer_settings.default_end_time', '') }}"/>
                         </div>
                     </div>
 
@@ -140,12 +216,12 @@
             </form>
 
             {{-- ── RIGHT: Calendar ── --}}
-            <div style="background:#F8FAFC;border-left:1px solid #E2E8F0;display:flex;flex-direction:column;overflow-y:auto;">
+            <div id="submitCalPane" class="submit-cal-pane submit-mob-hidden">
 
                 {{-- Cal nav --}}
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid #E2E8F0;position:sticky;top:0;background:#F8FAFC;z-index:1;">
                     <button type="button" onclick="calNav(-1)"
-                            style="background:none;border:1px solid #E2E8F0;border-radius:.375rem;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#374151;">
+                            style="background:none;border:1px solid #E2E8F0;border-radius:.375rem;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#374151;">
                         <svg style="width:12px;height:12px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
                     </button>
                     <div>
@@ -153,7 +229,7 @@
                         <div style="font-size:.62rem;color:#94A3B8;text-align:center;margin-top:.1rem;">Gymnasium Availability</div>
                     </div>
                     <button type="button" onclick="calNav(1)"
-                            style="background:none;border:1px solid #E2E8F0;border-radius:.375rem;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#374151;">
+                            style="background:none;border:1px solid #E2E8F0;border-radius:.375rem;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#374151;">
                         <svg style="width:12px;height:12px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
                     </button>
                 </div>
@@ -174,8 +250,16 @@
                 {{-- Calendar grid (rendered by JS) --}}
                 <div id="calGrid" style="padding:.75rem .875rem;"></div>
 
+                {{-- Mobile selection action banner --}}
+                <div id="calMobAction" class="submit-cal-mob-action" style="margin:0 .875rem .75rem;padding:.65rem .875rem;border-radius:.5rem;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;">
+                    <div id="calMobActionText" style="font-size:.78rem;font-weight:600;"></div>
+                    <button type="button" class="btn btn-navy btn-xs" onclick="switchSubmitTab('form')">
+                        Continue to Details &rarr;
+                    </button>
+                </div>
+
                 {{-- Booked events list (rendered by JS) --}}
-                <div id="calEventsList" style="padding:0 .875rem .875rem;"></div>
+                <div id="calEventsList" style="padding:0 .875rem 1rem;"></div>
 
             </div>
         </div>
@@ -253,14 +337,13 @@ function renderCalendar() {
             : (past ? 'Past date' : 'Available — click to select');
 
         html += '<div'
+            + ' class="cal-day-cell"'
             + ' title="' + title.replace(/"/g,"'") + '"'
             + ((!past) ? ' onclick="calPickDate(\'' + ds + '\')"' : '')
             + ' style="'
-            + 'text-align:center;font-size:.65rem;font-weight:' + fw + ';'
-            + 'padding:.28rem .1rem;border-radius:3px;'
+            + 'font-weight:' + fw + ';'
             + 'background:' + bg + ';color:' + color + ';'
             + 'cursor:' + cursor + ';outline:' + outline + ';'
-            + 'outline-offset:-1px;transition:opacity .1s;'
             + '">' + day + '</div>';
     }
 
@@ -308,6 +391,48 @@ function calNav(dir) {
     renderCalendar();
 }
 
+function switchSubmitTab(tab) {
+    var formPane = document.getElementById('submitFormPane');
+    var calPane  = document.getElementById('submitCalPane');
+    var tabForm  = document.getElementById('submitTabForm');
+    var tabCal   = document.getElementById('submitTabCal');
+    if (!formPane || !calPane) return;
+
+    var isCal = tab === 'calendar';
+    formPane.classList.toggle('submit-mob-hidden', isCal);
+    calPane.classList.toggle('submit-mob-hidden', !isCal);
+    tabForm && tabForm.classList.toggle('active', !isCal);
+    tabCal  && tabCal.classList.toggle('active', isCal);
+}
+
+function updateCalMobAction(ds) {
+    var box   = document.getElementById('calMobAction');
+    var text  = document.getElementById('calMobActionText');
+    var badge = document.getElementById('submitCalBadge');
+    if (!ds) return;
+
+    var d = new Date(ds + 'T00:00:00');
+    var shortLabel = d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+    if (badge) {
+        badge.textContent = shortLabel;
+        badge.classList.remove('hidden');
+    }
+    if (!box || !text) return;
+
+    if (BOOKED[ds]) {
+        box.style.background = '#FEE2E2';
+        box.style.border = '1px solid #FECACA';
+        box.style.color = '#991B1B';
+        text.textContent = shortLabel + ' has existing bookings';
+    } else {
+        box.style.background = '#D1FAE5';
+        box.style.border = '1px solid #A7F3D0';
+        box.style.color = '#065F46';
+        text.textContent = shortLabel + ' is available';
+    }
+    box.classList.add('show');
+}
+
 function calPickDate(ds) {
     if (ds < MIN_DATE) return;
     CAL_SELECTED = ds;
@@ -332,6 +457,7 @@ function onModalDateChange(ds) {
     calYear  = parseInt(parts[0]);
     calMonth = parseInt(parts[1]);
     renderCalendar();
+    updateCalMobAction(ds);
 
     // Show conflict / available notice
     var conflict  = document.getElementById('conflictNotice');
@@ -353,8 +479,33 @@ function onModalDateChange(ds) {
 document.addEventListener('DOMContentLoaded', function() { renderCalendar(); });
 // Also init when modal opens (in case DOMContentLoaded already fired)
 var _origOpen = window.openModal;
-window.openModal = function(id) {
+window.openModal = function(id, tab) {
     _origOpen && _origOpen(id);
-    if (id === 'submitModal') renderCalendar();
+    if (id === 'submitModal') {
+        renderCalendar();
+        switchSubmitTab(tab === 'calendar' ? 'calendar' : 'form');
+    }
 };
+
+function openSubmitWithPrefill(data) {
+    data = data || {};
+    var form = document.getElementById('submitFormPane');
+    if (form) {
+        var setVal = function(name, val) {
+            var el = form.querySelector('[name="' + name + '"]');
+            if (el && val !== undefined && val !== null) el.value = val;
+        };
+        if (data.event_name !== undefined)         setVal('event_name', data.event_name);
+        if (data.event_purpose !== undefined)      setVal('event_purpose', data.event_purpose);
+        if (data.expected_attendees !== undefined) setVal('expected_attendees', data.expected_attendees);
+        if (data.start_time !== undefined)         setVal('start_time', data.start_time);
+        if (data.end_time !== undefined)           setVal('end_time', data.end_time);
+        if (data.event_description !== undefined)  setVal('event_description', data.event_description);
+        if (data.event_date !== undefined) {
+            setVal('event_date', data.event_date);
+            onModalDateChange(data.event_date);
+        }
+    }
+    openModal('submitModal', 'form');
+}
 </script>

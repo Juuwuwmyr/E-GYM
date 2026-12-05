@@ -11,7 +11,9 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Organizer\AuthController as OrganizerAuthController;
 use App\Http\Controllers\Organizer\DashboardController as OrganizerDashboardController;
+use App\Http\Controllers\Organizer\ProfileController as OrganizerProfileController;
 use App\Http\Controllers\Organizer\RequestController as OrganizerRequestController;
+use App\Http\Controllers\Organizer\ScheduleController as OrganizerScheduleController;
 
 // ── Public ────────────────────────────────────────────────────
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -28,9 +30,15 @@ Route::prefix('portal')->name('organizer.')->group(function () {
 // ── Organizer Portal (protected) ──────────────────────────────
 Route::prefix('portal')->name('organizer.')->middleware('organizer.auth')->group(function () {
     Route::get('/',         [OrganizerDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/schedule', [OrganizerScheduleController::class, 'index'])->name('schedule.index');
+    Route::post('/schedule/check', [OrganizerScheduleController::class, 'check'])->name('schedule.check');
     Route::get('/requests', [OrganizerRequestController::class, 'index'])->name('requests.index');
     Route::post('/requests',[OrganizerRequestController::class, 'store'])->name('requests.store');
     Route::patch('/requests/{id}/cancel', [OrganizerRequestController::class, 'cancel'])->name('requests.cancel');
+    Route::patch('/requests/{id}/reschedule', [OrganizerRequestController::class, 'reschedule'])->name('requests.reschedule');
+    Route::post('/profile',  [OrganizerProfileController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/password', [OrganizerProfileController::class, 'updatePassword'])->name('password.update');
+    Route::post('/settings', [OrganizerProfileController::class, 'updateSettings'])->name('settings.update');
 });
 
 // ── Admin Auth (no middleware — these are the login/logout routes) ──

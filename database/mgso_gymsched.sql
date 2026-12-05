@@ -115,6 +115,7 @@ CREATE TABLE `event_requests` (
   `reviewed_at`            TIMESTAMP       NULL DEFAULT NULL,
   `rejection_reason`       TEXT            NULL DEFAULT NULL,
   `cancellation_reason`    TEXT            NULL DEFAULT NULL,
+  `reschedule_reason`      TEXT            NULL DEFAULT NULL,
   `admin_remarks`          TEXT            NULL DEFAULT NULL,
   `rescheduled_to`         BIGINT UNSIGNED NULL DEFAULT NULL,
   `rescheduled_date`       DATE            NULL DEFAULT NULL,
