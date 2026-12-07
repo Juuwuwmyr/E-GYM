@@ -46,9 +46,16 @@
                         $bookedDays = [];
                         foreach ($schedules as $s) {
                             try {
-                                $d = \Carbon\Carbon::createFromFormat('M d', $s['date']);
-                                if ((int)$d->format('n') === $calMonth && (int)$d->format('Y') === $calYear) {
-                                    $bookedDays[] = (int)$d->format('j');
+                                if (!empty($s['raw_date'])) {
+                                    $rowObj = (object) ['event_date' => $s['raw_date'], 'end_date' => $s['raw_end_date'] ?? null];
+                                    foreach (\App\Support\DateRangeHelper::expandRowDaysInMonth($rowObj, $calYear, $calMonth) as $dayNum) {
+                                        $bookedDays[] = $dayNum;
+                                    }
+                                } else {
+                                    $d = \Carbon\Carbon::createFromFormat('M d', $s['date']);
+                                    if ((int)$d->format('n') === $calMonth && (int)$d->format('Y') === $calYear) {
+                                        $bookedDays[] = (int)$d->format('j');
+                                    }
                                 }
                             } catch (\Throwable) {}
                         }

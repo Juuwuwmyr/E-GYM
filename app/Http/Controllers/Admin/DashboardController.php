@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\DateRangeHelper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -31,21 +32,25 @@ class DashboardController extends Controller
         ];
 
         // ── Recent requests (latest 8) ────────────────────────────────
+        $recentCols = [
+            'r.id',
+            'r.reference_number as ref',
+            'r.event_name as event',
+            'r.event_purpose as purpose',
+            'r.event_date',
+            'r.status',
+            'r.created_at',
+            'u.name as org',
+        ];
+        if (DateRangeHelper::hasEndDateColumn('event_requests')) {
+            $recentCols[] = 'r.end_date';
+        }
         $recent = DB::table('event_requests as r')
             ->leftJoin('users as u', 'r.organizer_id', '=', 'u.id')
             ->whereNull('r.deleted_at')
             ->orderByDesc('r.created_at')
             ->limit(8)
-            ->select(
-                'r.id',
-                'r.reference_number as ref',
-                'r.event_name as event',
-                'r.event_purpose as purpose',
-                'r.event_date',
-                'r.status',
-                'r.created_at',
-                'u.name as org'
-            )
+            ->select($recentCols)
             ->get()
             ->map(fn($r) => [
                 'id'      => $r->id ?? 0,
@@ -53,7 +58,7 @@ class DashboardController extends Controller
                 'event'   => $r->event ?? '—',
                 'purpose' => $r->purpose ?? '—',
                 'org'     => $r->org ?? '—',
-                'date'    => isset($r->event_date) ? \Carbon\Carbon::parse($r->event_date)->format('M d, Y') : '—',
+                'date'    => isset($r->event_date) ? DateRangeHelper::formatDateRange($r->event_date, $r->end_date ?? null) : '—',
                 'status'  => $r->status ?? 'pending',
             ])
             ->toArray();
@@ -62,11 +67,10 @@ class DashboardController extends Controller
         $upQ = DB::table('gymnasium_schedules')
             ->whereNull('deleted_at')
             ->whereIn('status', ['approved', 'reserved'])
-            ->where('event_date', '>=', now()->toDateString())
-            ->where('event_date', '<=', now()->addDays(30)->toDateString())
             ->orderBy('event_date')
             ->orderBy('start_time')
             ->limit(6);
+        DateRangeHelper::applyActiveOrFuture($upQ, now()->toDateString(), now()->addDays(30)->toDateString());
         if ($hasSchedArch) {
             $upQ->whereNull('archived_at');
         }

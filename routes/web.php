@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LiveSyncController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventRequestController;
@@ -36,6 +37,7 @@ Route::prefix('portal')->name('organizer.')->middleware('organizer.auth')->group
     Route::post('/schedule/check', [OrganizerScheduleController::class, 'check'])->middleware('throttle:30,1')->name('schedule.check');
     Route::get('/requests', [OrganizerRequestController::class, 'index'])->name('requests.index');
     Route::post('/requests',[OrganizerRequestController::class, 'store'])->middleware('throttle:15,1')->name('requests.store');
+    Route::patch('/requests/{id}', [OrganizerRequestController::class, 'update'])->middleware('throttle:20,1')->name('requests.update');
     Route::patch('/requests/{id}/cancel', [OrganizerRequestController::class, 'cancel'])->middleware('throttle:15,1')->name('requests.cancel');
     Route::patch('/requests/{id}/reschedule', [OrganizerRequestController::class, 'reschedule'])->middleware('throttle:15,1')->name('requests.reschedule');
     Route::patch('/requests/{id}/archive', [OrganizerRequestController::class, 'archive'])->middleware('throttle:20,1')->name('requests.archive');
@@ -43,6 +45,9 @@ Route::prefix('portal')->name('organizer.')->middleware('organizer.auth')->group
     Route::post('/profile',  [OrganizerProfileController::class, 'updateProfile'])->name('profile.update');
     Route::post('/password', [OrganizerProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password.update');
     Route::post('/settings', [OrganizerProfileController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/push/subscribe',   [PushSubscriptionController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+    Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('push.unsubscribe');
+    Route::post('/push/test',        [PushSubscriptionController::class, 'test'])->middleware('throttle:6,1')->name('push.test');
 });
 
 // ── Admin Auth (no middleware — these are the login/logout routes) ──
@@ -76,6 +81,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::prefix('schedule')->name('schedule.')->group(function () {
         Route::get('/',               [ScheduleController::class, 'index'])->name('index');
         Route::post('/',              [ScheduleController::class, 'store'])->name('store');
+        Route::patch('/{id}',         [ScheduleController::class, 'update'])->name('update');
         Route::post('/check',         [ScheduleController::class, 'check'])->middleware('throttle:30,1')->name('check');
         Route::patch('/{id}/archive', [ScheduleController::class, 'archive'])->name('archive');
         Route::patch('/{id}/restore', [ScheduleController::class, 'restore'])->name('restore');
@@ -103,6 +109,13 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
         Route::patch('/{id}/toggle-active',   [AccountController::class, 'toggleActive'])->name('toggle');
         Route::patch('/{id}/reset-password',  [AccountController::class, 'resetPassword'])->middleware('throttle:10,1')->name('reset-password');
         Route::delete('/{id}',                [AccountController::class, 'destroy'])->name('destroy');
+    });
+
+    // Mobile Web Push subscriptions
+    Route::prefix('push')->name('push.')->group(function () {
+        Route::post('/subscribe',   [PushSubscriptionController::class, 'subscribe'])->middleware('throttle:20,1')->name('subscribe');
+        Route::post('/unsubscribe', [PushSubscriptionController::class, 'unsubscribe'])->middleware('throttle:20,1')->name('unsubscribe');
+        Route::post('/test',        [PushSubscriptionController::class, 'test'])->middleware('throttle:6,1')->name('test');
     });
 
 });

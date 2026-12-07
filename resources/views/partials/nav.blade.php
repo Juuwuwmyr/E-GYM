@@ -23,6 +23,12 @@
 
             {{-- Actions --}}
             <div class="hidden md:flex items-center gap-2 flex-shrink-0">
+                <button type="button" data-pwa-install-trigger data-pwa-display="inline-flex" style="display:none;" class="btn-outline-navy text-xs py-2 px-3 border-amber-400/70 text-amber-700 hover:bg-amber-50" title="Install MGSO-GymSched App">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                    </svg>
+                    Install App
+                </button>
                 <button type="button" onclick="toggleSiteTheme()" class="theme-toggle-btn p-2 rounded-xl border border-slate-200/80 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer" title="Toggle Light / Dark Mode" aria-label="Toggle Light / Dark Mode">
                     <svg class="w-4 h-4 theme-ico-moon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/></svg>
                     <svg class="w-4 h-4 theme-ico-sun hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
@@ -59,9 +65,17 @@
                 <a href="{{ url('/#how-it-works') }}" class="block px-3 py-2.5 text-sm font-medium text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-900">How It Works</a>
                 <a href="{{ url('/#features') }}"     class="block px-3 py-2.5 text-sm font-medium text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-900">Features</a>
                 <a href="{{ url('/#about') }}"        class="block px-3 py-2.5 text-sm font-medium text-slate-600 rounded-xl hover:bg-slate-50 hover:text-slate-900">About</a>
-                <div class="mt-2 pt-2.5 border-t border-slate-100 flex gap-2">
-                    <button type="button" onclick="openAuthModal('register')" class="btn-outline-navy flex-1 text-xs py-2.5">Register</button>
-                    <button type="button" onclick="openAuthModal('login')"    class="btn-navy flex-1 text-xs py-2.5">Sign In</button>
+                <div class="mt-2 pt-2.5 border-t border-slate-100 flex flex-col gap-2">
+                    <div class="flex gap-2">
+                        <button type="button" onclick="openAuthModal('register')" class="btn-outline-navy flex-1 text-xs py-2.5">Register</button>
+                        <button type="button" onclick="openAuthModal('login')"    class="btn-navy flex-1 text-xs py-2.5">Sign In</button>
+                    </div>
+                    <button type="button" data-pwa-install-trigger data-pwa-display="flex" style="display:none;" class="btn-gold w-full text-xs py-2.5 items-center justify-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                        </svg>
+                        Install App on Phone
+                    </button>
                 </div>
             </div>
         </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
+use App\Support\AuthValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -20,25 +21,18 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $validated = $request->validate([
-            'email'    => 'required|email|max:255',
-            'password' => 'required|string|max:255',
-        ]);
+        $validated = AuthValidation::validateLogin($request, 'login');
+        $email = $validated['email'];
 
-        $email = isset($validated['email']) ? strtolower(trim($validated['email'])) : '';
-
-        $user = DB::table('users')
-            ->where('email', $email)
-            ->whereNull('deleted_at')
-            ->first();
-
-        if (!isset($user) || !isset($user->password) || !Hash::check($validated['password'], $user->password)) {
-            return back()->withInput(['email' => $email])->with('error', 'Invalid email or password.');
+        $auth = AuthValidation::attemptAccountLookup($email, $validated['password']);
+        if (!$auth['ok']) {
+            return back()
+                ->withInput(['email' => $email, '_auth_form' => 'login'])
+                ->withErrors([$auth['field'] => $auth['message']])
+                ->with('auth_tab', 'login');
         }
 
-        if (empty($user->is_active)) {
-            return back()->withInput(['email' => $email])->with('error', 'Your account has been deactivated. Contact MGSO for assistance.');
-        }
+        $user = $auth['user'];
 
         DB::table('users')->where('id', $user->id)->update([
             'last_login_at' => now(),
@@ -57,7 +51,7 @@ class AuthController extends Controller
                 'admin_role'      => $user->role,
             ]);
             return redirect()->route('admin.dashboard')
-                ->with('success', "Welcome back, {$user->name}!");
+                ->with('success', 'Login successful. Welcome back!');
         }
 
         // Organizer -> regenerate session to prevent session fixation
@@ -69,26 +63,16 @@ class AuthController extends Controller
             'organizer_email' => $user->email,
         ]);
 
-        $firstName = explode(' ', trim((string) $user->name))[0] ?: 'Organizer';
-
         return redirect()->route('organizer.dashboard')
-            ->with('success', 'Welcome back, ' . $firstName . '!');
+            ->with('success', 'Login successful. Welcome back!');
     }
 
     public function register(Request $request)
     {
-        $validated = $request->validate([
-            'first_name'   => 'required|string|max:100',
-            'last_name'    => 'required|string|max:100',
-            'email'        => 'required|email|max:255|unique:users,email',
-            'phone'        => 'nullable|string|max:30',
-            'organization' => 'required|string|max:255',
-            'position'     => 'nullable|string|max:120',
-            'password'     => 'required|string|min:8|max:255|confirmed',
-        ]);
+        $validated = AuthValidation::validateRegister($request);
 
         $name  = trim(($validated['first_name'] ?? '') . ' ' . ($validated['last_name'] ?? ''));
-        $email = strtolower(trim($validated['email']));
+        $email = $validated['email'];
 
         $id = DB::table('users')->insertGetId([
             'name'       => $name,
@@ -108,8 +92,10 @@ class AuthController extends Controller
             'organizer_email' => $email,
         ]);
 
+        $firstName = explode(' ', trim($name))[0] ?: 'Organizer';
+
         return redirect()->route('organizer.dashboard')
-            ->with('success', 'Account created! You can now submit event requests.');
+            ->with('success', "Account created successfully! Welcome, {$firstName}!");
     }
 
     public function logout(Request $request)

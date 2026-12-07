@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
+use App\Support\DateRangeHelper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -64,10 +65,10 @@ class DashboardController extends Controller
             $q = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved'])
-                ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('start_time')
                 ->limit(5);
+            DateRangeHelper::applyActiveOrFuture($q, now()->toDateString());
             if (Schema::hasColumn('gymnasium_schedules', 'archived_at')) {
                 $q->whereNull('archived_at');
             }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\DateRangeHelper;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,16 +23,15 @@ class ScheduleController extends Controller
             $year = (int) now()->format('Y');
         }
 
-        $date          = \Carbon\Carbon::create($year, $month, 1);
+        $date          = Carbon::create($year, $month, 1);
         $hasArchivedAt = Schema::hasColumn('gymnasium_schedules', 'archived_at');
 
         $schedQuery = DB::table('gymnasium_schedules')
             ->whereNull('deleted_at')
             ->whereIn('status', ['approved', 'reserved', 'completed'])
-            ->whereYear('event_date', $year)
-            ->whereMonth('event_date', $month)
             ->orderBy('event_date')
             ->orderBy('start_time');
+        DateRangeHelper::applyMonthOverlap($schedQuery, $year, $month);
         if ($hasArchivedAt) {
             $schedQuery->whereNull('archived_at');
         }
@@ -38,23 +39,24 @@ class ScheduleController extends Controller
 
         $calEvents = [];
         foreach ($schedules as $s) {
-            if (!isset($s->event_date)) {
-                continue;
+            foreach (DateRangeHelper::expandRowDaysInMonth($s, $year, $month) as $day) {
+                if (!isset($calEvents[$day])) {
+                    $calEvents[$day] = [];
+                }
+                $calEvents[$day][] = $s;
             }
-            $day = (int) \Carbon\Carbon::parse($s->event_date)->format('j');
-            if (!isset($calEvents[$day])) {
-                $calEvents[$day] = [];
-            }
-            $calEvents[$day][] = $s;
         }
 
         $upcomingQuery = DB::table('gymnasium_schedules')
             ->whereNull('deleted_at')
             ->whereIn('status', ['approved', 'reserved'])
-            ->where('event_date', '>=', now()->toDateString())
-            ->where('event_date', '<=', now()->addDays(30)->toDateString())
             ->orderBy('event_date')
             ->orderBy('start_time');
+        DateRangeHelper::applyActiveOrFuture(
+            $upcomingQuery,
+            now()->toDateString(),
+            now()->addDays(30)->toDateString()
+        );
         if ($hasArchivedAt) {
             $upcomingQuery->whereNull('archived_at');
         }
@@ -82,29 +84,58 @@ class ScheduleController extends Controller
             'archived'  => $hasArchivedAt ? DB::table('gymnasium_schedules')->whereNull('deleted_at')->whereNotNull('archived_at')->count() : 0,
         ];
 
+        $occupiedDates = DateRangeHelper::occupiedDatesMap(
+            $date->copy()->subMonth()->startOfMonth()->toDateString(),
+            $date->copy()->addMonths(12)->endOfMonth()->toDateString()
+        );
+
         return view('admin.schedule.index', compact(
-            'calEvents', 'schedules', 'upcoming', 'archivedSchedules', 'stats', 'year', 'month', 'date'
+            'calEvents', 'schedules', 'upcoming', 'archivedSchedules', 'occupiedDates', 'stats', 'year', 'month', 'date'
         ));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'  => 'required|string|max:255',
-            'org'    => 'nullable|string|max:255',
-            'date'   => 'required|date',
-            'start'  => 'required|string|max:20',
-            'end'    => 'required|string|max:20|after:start',
-            'status' => 'nullable|in:approved,reserved,completed',
-            'notes'  => 'nullable|string|max:1000',
+            'title'     => 'required|string|max:255',
+            'org'       => 'nullable|string|max:255',
+            'date_from' => 'required|date',
+            'date_to'   => 'required|date|after_or_equal:date_from',
+            'start'     => 'required|string|max:20',
+            'end'       => 'required|string|max:20|after:start',
+            'status'    => 'nullable|in:approved,reserved,completed',
+            'notes'     => 'nullable|string|max:1000',
         ], [
-            'end.after' => 'End time must be after start time.',
+            'date_to.after_or_equal' => 'End date must be on or after start date.',
+            'end.after'              => 'End time must be after start time.',
         ]);
 
-        DB::table('gymnasium_schedules')->insert([
+        $from    = Carbon::parse($validated['date_from']);
+        $to      = Carbon::parse($validated['date_to']);
+        $isRange = $to->gt($from);
+        $hasEnd  = DateRangeHelper::hasEndDateColumn('gymnasium_schedules');
+
+        if ($isRange && !$hasEnd) {
+            $msg = 'Multi-day schedules require the end_date column. Please run php artisan migrate.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->withInput()->with('error', $msg);
+        }
+
+        $occupied = DateRangeHelper::findOccupiedSchedule($from->toDateString(), $to->toDateString());
+        if ($occupied) {
+            $rangeLbl = DateRangeHelper::formatDateRange($occupied->event_date, $occupied->end_date ?? null);
+            $msg = "Cannot add schedule: \"{$occupied->event_title}\" already exists on {$rangeLbl}.";
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->withInput()->with('error', $msg);
+        }
+
+        // Always insert ONE single row (with end_date when multi-day)
+        $insert = [
             'event_title'    => trim($validated['title']),
-            'organizer_name' => isset($validated['org']) ? trim($validated['org']) : null,
-            'event_date'     => $validated['date'],
+            'organizer_name' => isset($validated['org']) && trim($validated['org']) !== '' ? trim($validated['org']) : null,
+            'event_date'     => $from->toDateString(),
             'start_time'     => $validated['start'],
             'end_time'       => $validated['end'],
             'status'         => $validated['status'] ?? 'approved',
@@ -112,19 +143,123 @@ class ScheduleController extends Controller
             'created_by'     => session('admin_id'),
             'created_at'     => now(),
             'updated_at'     => now(),
-        ]);
+        ];
 
-        $targetDate = \Carbon\Carbon::parse($validated['date']);
-        $successMsg = '"' . trim($validated['title']) . '" added to the schedule.';
+        if ($hasEnd) {
+            $insert['end_date'] = $isRange ? $to->toDateString() : null;
+        }
+
+        DB::table('gymnasium_schedules')->insert($insert);
+
+        $daysCount = $from->diffInDays($to) + 1;
+        $label = $isRange
+            ? '"' . trim($validated['title']) . '" added (' . DateRangeHelper::formatDateRange($from->toDateString(), $to->toDateString()) . ', ' . $daysCount . ' days).'
+            : '"' . trim($validated['title']) . '" added to the schedule.';
 
         if ($request->expectsJson()) {
-            return response()->json(['ok' => true, 'message' => $successMsg]);
+            return response()->json(['ok' => true, 'message' => $label]);
         }
 
         return redirect()->route('admin.schedule.index', [
-            'year'  => $targetDate->format('Y'),
-            'month' => $targetDate->format('n'),
-        ])->with('success', $successMsg);
+            'year'  => $from->format('Y'),
+            'month' => $from->format('n'),
+        ])->with('success', $label);
+    }
+
+    public function update(Request $request, string $id)
+    {
+        if (!ctype_digit($id)) {
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => 'Invalid schedule ID.'], 422)
+                : redirect()->route('admin.schedule.index')->with('error', 'Invalid schedule ID.');
+        }
+
+        $validated = $request->validate([
+            'title'     => 'required|string|max:255',
+            'org'       => 'nullable|string|max:255',
+            'date_from' => 'required|date',
+            'date_to'   => 'required|date|after_or_equal:date_from',
+            'start'     => 'required|string|max:20',
+            'end'       => 'required|string|max:20|after:start',
+            'status'    => 'nullable|in:approved,reserved,completed',
+            'notes'     => 'nullable|string|max:1000',
+        ], [
+            'date_to.after_or_equal' => 'End date must be on or after start date.',
+            'end.after'              => 'End time must be after start time.',
+        ]);
+
+        $s = DB::table('gymnasium_schedules')
+            ->where('id', (int) $id)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!isset($s) || !isset($s->id)) {
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => 'Schedule entry not found.'], 404)
+                : redirect()->route('admin.schedule.index')->with('error', 'Schedule entry not found.');
+        }
+
+        if (!empty($s->event_request_id)) {
+            $msg = 'Events from organizer requests cannot be edited by admin.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 403)
+                : redirect()->route('admin.schedule.index')->with('error', $msg);
+        }
+
+        $from    = Carbon::parse($validated['date_from']);
+        $to      = Carbon::parse($validated['date_to']);
+        $isRange = $to->gt($from);
+        $hasEnd  = DateRangeHelper::hasEndDateColumn('gymnasium_schedules');
+
+        if ($isRange && !$hasEnd) {
+            $msg = 'Multi-day schedules require the end_date column. Please run php artisan migrate.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->withInput()->with('error', $msg);
+        }
+
+        $newStatus = $validated['status'] ?? $s->status;
+        if (in_array($newStatus, ['approved', 'reserved'], true)) {
+            $occupied = DateRangeHelper::findOccupiedSchedule($from->toDateString(), $to->toDateString(), null, (int) $id);
+            if ($occupied) {
+                $rangeLbl = DateRangeHelper::formatDateRange($occupied->event_date, $occupied->end_date ?? null);
+                $msg = "Cannot update schedule: \"{$occupied->event_title}\" already occupies {$rangeLbl}.";
+                return $request->expectsJson()
+                    ? response()->json(['ok' => false, 'message' => $msg], 422)
+                    : back()->withInput()->with('error', $msg);
+            }
+        }
+
+        $cleanTitle = trim($validated['title']);
+        $endDateVal = $isRange ? $to->toDateString() : null;
+
+        DB::transaction(function () use ($s, $validated, $from, $endDateVal, $hasEnd, $newStatus, $cleanTitle) {
+            $schedUpdate = [
+                'event_title'    => $cleanTitle,
+                'organizer_name' => isset($validated['org']) && trim($validated['org']) !== '' ? trim($validated['org']) : null,
+                'event_date'     => $from->toDateString(),
+                'start_time'     => $validated['start'],
+                'end_time'       => $validated['end'],
+                'status'         => $newStatus,
+                'notes'          => isset($validated['notes']) && trim($validated['notes']) !== '' ? trim($validated['notes']) : null,
+                'updated_at'     => now(),
+            ];
+            if ($hasEnd) {
+                $schedUpdate['end_date'] = $endDateVal;
+            }
+
+            DB::table('gymnasium_schedules')->where('id', (int) $s->id)->update($schedUpdate);
+        });
+
+        $label = '"' . $cleanTitle . '" updated successfully.';
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true, 'message' => $label]);
+        }
+
+        return redirect()->route('admin.schedule.index', [
+            'year'  => $from->format('Y'),
+            'month' => $from->format('n'),
+        ])->with('success', $label);
     }
 
     public function destroy(Request $request, string $id)
@@ -233,25 +368,34 @@ class ScheduleController extends Controller
     public function check(Request $request)
     {
         $validated = $request->validate([
-            'check_date' => 'required|date',
-            'start_time' => 'required|string|max:20',
-            'end_time'   => 'required|string|max:20|after:start_time',
+            'check_date'    => 'required|date',
+            'check_date_to' => 'nullable|date|after_or_equal:check_date',
+            'start_time'    => 'required|string|max:20',
+            'end_time'      => 'required|string|max:20|after:start_time',
         ], [
             'end_time.after' => 'End time must be after start time.',
         ]);
 
-        $conflicts = DB::table('gymnasium_schedules')
+        $fromDate = $validated['check_date'];
+        $toDate   = $validated['check_date_to'] ?? $fromDate;
+
+        $q = DB::table('gymnasium_schedules')
             ->whereNull('deleted_at')
-            ->where('event_date', $validated['check_date'])
             ->whereIn('status', ['approved', 'reserved'])
             ->where(function ($q) use ($validated) {
                 $q->where('start_time', '<', $validated['end_time'])
                   ->where('end_time', '>', $validated['start_time']);
-            })
-            ->get();
+            });
 
-        $targetDate = \Carbon\Carbon::parse($validated['check_date']);
-        $dateLabel  = $targetDate->format('F d, Y');
+        if (Schema::hasColumn('gymnasium_schedules', 'archived_at')) {
+            $q->whereNull('archived_at');
+        }
+
+        DateRangeHelper::applyDateOverlap($q, $fromDate, $toDate);
+        $conflicts = $q->get();
+
+        $targetDate = Carbon::parse($fromDate);
+        $dateLabel  = DateRangeHelper::formatDateRange($fromDate, $toDate !== $fromDate ? $toDate : null, 'F d, Y');
         $available  = $conflicts->isEmpty();
 
         if ($available) {

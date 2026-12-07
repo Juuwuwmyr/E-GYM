@@ -3,6 +3,16 @@
 @section('breadcrumb','Settings')
 @section('content')
 <div class="pgbody">
+<style>
+  .settings-grid-2 { padding:1.25rem; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  .settings-grid-3 { padding:1.25rem; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+  .settings-grid-2 > div, .settings-grid-3 > div { min-width:0; }
+  .settings-toggle-row { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:1rem 1.25rem; border-bottom:1px solid #F8FAFC; }
+  @media(max-width:768px){
+    .settings-grid-2, .settings-grid-3 { grid-template-columns:minmax(0,1fr); padding:1rem; }
+    .settings-toggle-row { padding:.875rem 1rem; }
+  }
+</style>
 
   <div style="margin-bottom:1.5rem;">
     <h1 class="pgtitle">System Settings</h1>
@@ -10,9 +20,9 @@
   </div>
 
   <!-- Tabs -->
-  <div class="tbbar" style="margin-bottom:1.25rem;width:fit-content;">
+  <div class="tbbar" style="margin-bottom:1.25rem;width:fit-content;max-width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;">
     @foreach(['general'=>'General','office'=>'Office Info','notifications'=>'Notifications','booking'=>'Booking Rules','security'=>'Security'] as $k=>$lbl)
-    <button class="tbbtn {{ $activeTab===$k?'active':'' }}" data-tabgroup="settings" data-tabid="{{ $k }}" onclick="switchTab('settings','{{ $k }}')">{{ $lbl }}</button>
+    <button class="tbbtn {{ $activeTab===$k?'active':'' }}" data-tabgroup="settings" data-tabid="{{ $k }}" onclick="switchTab('settings','{{ $k }}')" style="white-space:nowrap;flex-shrink:0;">{{ $lbl }}</button>
     @endforeach
   </div>
 
@@ -23,7 +33,7 @@
     <div data-tabpanel="settings" data-tabid="general" {{ $activeTab!=='general'?'class=hidden':'' }}>
       <div class="card" style="margin-bottom:1rem;">
         <div class="ch"><div class="ct">General Settings</div><div class="cs">Basic system configuration.</div></div>
-        <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="settings-grid-2">
           <div>
             <label class="fl">System Name</label>
             <input name="system_name" class="fi" value="{{ $settings['system_name'] }}"/>
@@ -57,7 +67,7 @@
             ['public_schedule','Public Schedule Visibility','Make the gymnasium schedule visible to public.',true],
             ['maintenance','Maintenance Mode','Disable public access while under maintenance.',false],
           ] as $t)
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid #F8FAFC;">
+          <div class="settings-toggle-row">
             <div>
               <div style="font-size:.8125rem;font-weight:600;color:#1E293B;">{{ $t[1] }}</div>
               <div style="font-size:.73rem;color:#94A3B8;margin-top:.15rem;">{{ $t[2] }}</div>
@@ -76,7 +86,7 @@
     <div data-tabpanel="settings" data-tabid="office" {{ $activeTab!=='office'?'class=hidden':'' }}>
       <div class="card" style="margin-bottom:1rem;">
         <div class="ch"><div class="ct">Office Information</div><div class="cs">Details about the managing office and facility.</div></div>
-        <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="settings-grid-2">
           @foreach([
             ['facility_name','Facility Name',$settings['facility_name'],'text'],
             ['office_name','Managing Office',$settings['office_name'],'text'],
@@ -98,7 +108,7 @@
     <div data-tabpanel="settings" data-tabid="notifications" {{ $activeTab!=='notifications'?'class=hidden':'' }}>
       <div class="card" style="margin-bottom:1rem;">
         <div class="ch"><div class="ct">Notification Settings</div><div class="cs">Configure automated email notifications.</div></div>
-        <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.5rem;">
+        <div class="settings-grid-2" style="margin-bottom:.5rem;">
           <div>
             <label class="fl">Notification Email</label>
             <input name="notif_email" type="email" class="fi" value="{{ $settings['notif_email'] }}"/>
@@ -116,7 +126,7 @@
             ['notif_daily_summary','Daily Summary Report','Send a daily digest of pending requests to admin.',false],
             ['notif_reminder','Event Reminder (3 days before)','Send a reminder to organizers 3 days before their event.',true],
           ] as $t)
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid #F8FAFC;">
+          <div class="settings-toggle-row">
             <div>
               <div style="font-size:.8125rem;font-weight:600;color:#1E293B;">{{ $t[1] }}</div>
               <div style="font-size:.73rem;color:#94A3B8;margin-top:.15rem;">{{ $t[2] }}</div>
@@ -135,7 +145,7 @@
     <div data-tabpanel="settings" data-tabid="booking" {{ $activeTab!=='booking'?'class=hidden':'' }}>
       <div class="card" style="margin-bottom:1rem;">
         <div class="ch"><div class="ct">Booking Rules</div><div class="cs">Control how event requests are submitted and processed.</div></div>
-        <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+        <div class="settings-grid-3">
           @foreach([
             ['min_advance','Min. Advance Booking (days)',$settings['min_advance'],'Minimum days before an event that a request can be submitted.'],
             ['max_advance','Max. Advance Booking (days)',$settings['max_advance'],'How far in advance a request can be submitted.'],
@@ -158,7 +168,7 @@
     <div data-tabpanel="settings" data-tabid="security" {{ $activeTab!=='security'?'class=hidden':'' }}>
       <div class="card" style="margin-bottom:1rem;">
         <div class="ch"><div class="ct">Security Settings</div><div class="cs">Password policy and session management.</div></div>
-        <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:.5rem;">
+        <div class="settings-grid-2" style="margin-bottom:.5rem;">
           <div>
             <label class="fl">Session Timeout (minutes)</label>
             <input name="session_timeout" type="number" class="fi" value="{{ $settings['session_timeout'] }}"/>
@@ -183,7 +193,7 @@
             ['log_all_actions','Log All Admin Actions','Record every admin action to the activity log.',true],
             ['two_factor','Two-Factor Authentication','Require 2FA for admin logins (future feature).',false],
           ] as $t)
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid #F8FAFC;">
+          <div class="settings-toggle-row">
             <div>
               <div style="font-size:.8125rem;font-weight:600;color:#1E293B;">{{ $t[1] }}</div>
               <div style="font-size:.73rem;color:#94A3B8;margin-top:.15rem;">{{ $t[2] }}</div>
@@ -200,7 +210,7 @@
       <!-- Change Password -->
       <div class="card">
         <div class="ch"><div class="ct">Change Admin Password</div></div>
-        <div style="padding:1.25rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="settings-grid-2">
           <div style="grid-column:1/-1;">
             <label class="fl">Current Password</label>
             <input type="password" name="current_password" class="fi" placeholder="Enter current password"/>
@@ -218,7 +228,7 @@
     </div>
 
     <!-- Save bar -->
-    <div style="display:flex;justify-content:flex-end;gap:.75rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #E2E8F0;">
+    <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #E2E8F0;">
       <a href="{{ route('admin.dashboard') }}" class="btn btn-ghost">Discard Changes</a>
       <button type="submit" name="tab" value="{{ $activeTab }}" class="btn btn-navy">
         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

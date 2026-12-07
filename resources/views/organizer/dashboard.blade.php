@@ -90,8 +90,9 @@
   gap: 1.15rem;
   align-items: start;
 }
+.org-dash-grid > div { min-width: 0; }
 @media(max-width: 960px) {
-  .org-dash-grid { grid-template-columns: 1fr; }
+  .org-dash-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .org-card-head {
@@ -132,6 +133,7 @@
 }
 @media(max-width: 380px) { .qa-grid { grid-template-columns: 1fr; } }
 .qa-btn {
+  min-width: 0; overflow: hidden;
   display: flex; align-items: center; gap: .65rem;
   padding: .85rem .9rem; border-radius: .875rem;
   text-decoration: none; border: 1px solid rgba(15,34,64,.06);
@@ -140,12 +142,13 @@
 }
 .qa-btn:hover { box-shadow: 0 4px 14px rgba(15,34,64,.08); transform: translateY(-1px); }
 .qa-btn:active { transform: scale(.97); }
+.qa-btn > div:last-child { min-width: 0; }
 .qa-ico {
   width: 36px; height: 36px; border-radius: .625rem;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.qa-lbl { font-size: .79rem; font-weight: 700; color: #0f2240; line-height: 1.25; }
-.qa-sub { font-size: .67rem; color: #64748B; margin-top: .1rem; }
+.qa-lbl { font-size: .79rem; font-weight: 700; color: #0f2240; line-height: 1.25; overflow-wrap: anywhere; }
+.qa-sub { font-size: .67rem; color: #64748B; margin-top: .1rem; overflow-wrap: anywhere; }
 
 /* Upcoming schedule preview */
 .sched-prev-row {
@@ -170,7 +173,7 @@
 
   {{-- App Hero Summary Card --}}
   <div class="app-hero">
-    <div style="position:relative;z-index:1;">
+    <div style="position:relative;z-index:1;min-width:0;max-width:100%;">
       <div class="app-hero-kicker">
         <span style="width:6px;height:6px;border-radius:50%;background:#10B981;display:inline-block;"></span>
         MGSO-GymSched &middot; {{ now()->format('M d, Y') }}

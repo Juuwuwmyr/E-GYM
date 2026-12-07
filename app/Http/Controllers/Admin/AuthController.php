@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\AuthValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -19,31 +20,20 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $validated = $request->validate([
-            'email'    => 'required|email|max:255',
-            'password' => 'required|string|min:6|max:255',
-        ]);
+        $validated = AuthValidation::validateLogin($request, 'login');
+        $email = $validated['email'];
 
-        $email = isset($validated['email']) ? strtolower(trim($validated['email'])) : '';
-
-        $user = DB::table('users')
-            ->where('email', $email)
-            ->whereIn('role', ['admin', 'staff'])
-            ->whereNull('deleted_at')
-            ->first();
-
-        if (!isset($user) || !isset($user->password) || !Hash::check($validated['password'], $user->password)) {
-            $this->logFailed($request, $email);
+        $auth = AuthValidation::attemptAccountLookup($email, $validated['password'], ['admin']);
+        if (!$auth['ok']) {
+            if ($auth['reason'] !== 'inactive') {
+                $this->logFailed($request, $email);
+            }
             return back()
                 ->withInput(['email' => $email])
-                ->withErrors(['email' => 'Invalid email or password.']);
+                ->withErrors([$auth['field'] => $auth['message']]);
         }
 
-        if (empty($user->is_active)) {
-            return back()
-                ->withInput(['email' => $email])
-                ->withErrors(['email' => 'Your account has been deactivated. Please contact the system administrator.']);
-        }
+        $user = $auth['user'];
 
         DB::table('users')->where('id', $user->id)->update([
             'last_login_at' => now(),
@@ -64,7 +54,7 @@ class AuthController extends Controller
             "User {$user->name} logged in successfully.", 'info', $request);
 
         return redirect()->route('admin.dashboard')
-            ->with('success', "Welcome back, {$user->name}!");
+            ->with('success', 'Login successful. Welcome back!');
     }
 
     public function logout(Request $request)

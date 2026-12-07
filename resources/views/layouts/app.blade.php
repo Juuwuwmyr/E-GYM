@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="MGSO-GymSched — Gymnasium Event Request and Scheduling Management System for Mena G. Valencia Gymnasium." />
     <title>@yield('title', 'MGSO-GymSched') — Mena G. Valencia Gymnasium</title>
+    @include('partials.pwa-head')
     <script>
         (function () {
             try {
@@ -153,12 +154,21 @@
         html[data-theme="dark"] #cta > div > div, html[data-theme="dark"] footer { background:#1F1F1F !important; border-top:1px solid rgba(255,255,255,0.08); }
         html[data-theme="dark"] #authModal input { background:#161616 !important; color:#ECECEC !important; border-color:#383838 !important; }
         html[data-theme="dark"] #authModal input:focus { border-color:#0E70C0 !important; }
+        html[data-theme="dark"] #authModal input.auth-input-invalid { border-color:#EF4444 !important; }
         html[data-theme="dark"] #mob-menu a:hover { background:#2A2A2A !important; }
     </style>
 </head>
 <body>
 
 @include('partials.nav')
+
+@if(session('success'))
+<div id="siteFlashToast" class="fixed top-20 right-4 z-50 max-w-sm bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2.5">
+    <span>{{ session('success') }}</span>
+    <button type="button" onclick="this.parentElement.remove()" class="text-white/80 hover:text-white font-bold text-sm leading-none">&times;</button>
+</div>
+<script>setTimeout(function(){ var t=document.getElementById('siteFlashToast'); if(t) t.remove(); }, 4500);</script>
+@endif
 
 <main>@yield('content')</main>
 
@@ -202,5 +212,6 @@
     };
     syncSiteThemeIcons();
 </script>
+@include('partials.pwa-scripts', ['pwaRole' => 'guest'])
 </body>
 </html>

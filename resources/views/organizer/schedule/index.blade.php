@@ -13,16 +13,14 @@
 @media(max-width:860px){ .osched-page { padding: 1rem 1rem 8rem; } }
 
 .osched-toolbar {
-  position: sticky; top: 60px; z-index: 40;
-  background: #F4F6FA;
-  padding: .625rem 0 .875rem;
-  margin-bottom: .75rem;
+  position: static;
+  padding: .25rem 0 .875rem;
+  margin-bottom: .5rem;
   display: flex; align-items: center;
   justify-content: space-between; gap: .75rem;
   flex-wrap: wrap;
 }
 @media(max-width:860px){
-  .osched-toolbar { top: 56px; }
   .osched-toolbar-btn { display: none !important; }
 }
 
@@ -222,7 +220,12 @@
               <span class="bdg {{ $s->status==='approved' ? 'ba' : 'br' }}" style="flex-shrink:0;">{{ ucfirst($s->status) }}</span>
             </div>
             <div class="upev-meta">
-              {{ \Carbon\Carbon::parse($s->event_date)->format('D') }} &middot; {{ date('g:i A', strtotime($s->start_time)) }} – {{ date('g:i A', strtotime($s->end_time)) }}
+              @if(!empty($s->end_date) && $s->end_date !== $s->event_date)
+                {{ \App\Support\DateRangeHelper::formatDateRange($s->event_date, $s->end_date, 'M d') }}
+              @else
+                {{ \Carbon\Carbon::parse($s->event_date)->format('D') }}
+              @endif
+              &middot; {{ date('g:i A', strtotime($s->start_time)) }} – {{ date('g:i A', strtotime($s->end_time)) }}
               @if(!empty($s->organizer_name))
                 &middot; {{ $s->organizer_name }}
               @endif
@@ -340,13 +343,23 @@
       </div>
       @endforeach
     </div>
-    <div class="mfoot">
-      <button type="button" onclick="closeModal('day_{{ $dateStr }}')" class="btn btn-ghost btn-sm">Close</button>
-      @if($dateStr >= $minDate)
-      <button type="button" onclick="closeModal('day_{{ $dateStr }}');openSubmitWithPrefill({ event_date: '{{ $dateStr }}' })" class="btn btn-gold btn-sm">
-        Request This Date
-      </button>
-      @endif
+    <div class="mfoot" style="justify-content:space-between;">
+      @php
+        $dayHasActive = collect($dayEvts)->contains(fn($e) => in_array($e->status ?? '', ['approved', 'reserved'], true));
+      @endphp
+      <div>
+        @if($dayHasActive)
+          <span style="font-size:.72rem;font-weight:700;color:#991B1B;background:#FEE2E2;padding:.3rem .65rem;border-radius:999px;">Date Already Booked</span>
+        @endif
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <button type="button" onclick="closeModal('day_{{ $dateStr }}')" class="btn btn-ghost btn-sm">Close</button>
+        @if($dateStr >= $minDate && !$dayHasActive)
+        <button type="button" onclick="closeModal('day_{{ $dateStr }}');openSubmitWithPrefill({ event_date: '{{ $dateStr }}' })" class="btn btn-gold btn-sm">
+          Request This Date
+        </button>
+        @endif
+      </div>
     </div>
   </div>
 </div>

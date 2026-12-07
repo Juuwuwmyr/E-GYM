@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
+use App\Support\DateRangeHelper;
+use App\Support\RescheduleHelper;
+use App\Support\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -23,6 +26,8 @@ class RequestController extends Controller
         $hasOrgArchive   = Schema::hasColumn('event_requests', 'archived_by_organizer_at');
 
         try {
+            RescheduleHelper::healOrphanedReschedules((int) $organizerId);
+
             $query = DB::table('event_requests')
                 ->where('organizer_id', (int) $organizerId)
                 ->whereNull('deleted_at')
@@ -94,13 +99,28 @@ class RequestController extends Controller
             'event_purpose'      => 'required|string|max:255',
             'event_description'  => 'nullable|string|max:2000',
             'event_date'         => 'required|date|after_or_equal:' . now()->addDays(3)->toDateString(),
+            'end_date'           => 'nullable|date|after_or_equal:event_date',
             'start_time'         => 'required|string|max:20',
             'end_time'           => 'required|string|max:20|after:start_time',
             'expected_attendees' => 'nullable|integer|min:1|max:50000',
         ], [
             'event_date.after_or_equal' => 'Request must be submitted at least 3 days before the event date.',
+            'end_date.after_or_equal'   => 'End date must be on or after start date.',
             'end_time.after'            => 'End time must be after start time.',
         ]);
+
+        $endDate = isset($validated['end_date']) && $validated['end_date'] > $validated['event_date']
+            ? $validated['end_date']
+            : null;
+
+        $occupied = DateRangeHelper::findOccupiedSchedule($validated['event_date'], $endDate);
+        if ($occupied) {
+            $rangeLbl = DateRangeHelper::formatDateRange($occupied->event_date, $occupied->end_date ?? null);
+            $msg = "That date is already booked (\"{$occupied->event_title}\" on {$rangeLbl}). Please choose an available date.";
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->withInput()->with('error', $msg);
+        }
 
         $count     = DB::table('event_requests')->count() + 1;
         $refNumber = 'REQ-' . now()->format('Y') . '-' . str_pad($count, 3, '0', STR_PAD_LEFT);
@@ -109,16 +129,7 @@ class RequestController extends Controller
             $refNumber = 'REQ-' . now()->format('Y') . '-' . str_pad($count, 3, '0', STR_PAD_LEFT);
         }
 
-        $conflict = DB::table('gymnasium_schedules')
-            ->where('event_date', $validated['event_date'])
-            ->whereIn('status', ['approved', 'reserved'])
-            ->whereNull('deleted_at')
-            ->where(function ($q) use ($validated) {
-                $q->where('start_time', '<', $validated['end_time'])
-                  ->where('end_time', '>', $validated['start_time']);
-            })->exists();
-
-        DB::table('event_requests')->insert([
+        $insertRow = [
             'reference_number'   => $refNumber,
             'organizer_id'       => (int) $organizerId,
             'event_name'         => trim($validated['event_name']),
@@ -131,17 +142,109 @@ class RequestController extends Controller
             'status'             => 'pending',
             'created_at'         => now(),
             'updated_at'         => now(),
-        ]);
+        ];
+        if (DateRangeHelper::hasEndDateColumn('event_requests')) {
+            $insertRow['end_date'] = $endDate;
+        }
+        DB::table('event_requests')->insert($insertRow);
 
-        $message = $conflict
-            ? "Request {$refNumber} submitted. A possible schedule conflict was detected — MGSO will review."
-            : "Request {$refNumber} submitted successfully! MGSO will review your request.";
+        try {
+            $orgName = session('organizer_name') ?: 'An organizer';
+            $dateLbl = DateRangeHelper::formatDateRange($validated['event_date'], $endDate);
+            WebPushService::sendToAdmins([
+                'title' => 'New Event Request',
+                'body'  => "{$orgName} submitted {$refNumber} ({$insertRow['event_name']}) for {$dateLbl}.",
+                'url'   => route('admin.requests.index', ['status' => 'pending'], false),
+                'tag'   => 'req-' . $refNumber . '-new',
+            ]);
+        } catch (\Throwable) {}
+
+        $message = "Request {$refNumber} submitted successfully! MGSO will review your request.";
 
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $message]);
         }
 
         return redirect()->route('organizer.requests.index')->with('success', $message);
+    }
+
+    public function update(Request $request, string $id)
+    {
+        if (!ctype_digit($id)) {
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => 'Invalid request ID.'], 422)
+                : back()->with('error', 'Invalid request ID.');
+        }
+
+        $organizerId = session('organizer_id');
+        if (!isset($organizerId) || !is_numeric($organizerId)) {
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => 'Session expired.'], 401)
+                : redirect()->route('organizer.login')->with('error', 'Please login to continue.');
+        }
+
+        $validated = $request->validate([
+            'event_name'         => 'required|string|max:255',
+            'event_purpose'      => 'required|string|max:255',
+            'expected_attendees' => 'nullable|integer|min:1|max:50000',
+            'event_description'  => 'nullable|string|max:2000',
+        ]);
+
+        $req = DB::table('event_requests')
+            ->where('id', (int) $id)
+            ->where('organizer_id', (int) $organizerId)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!isset($req) || !isset($req->id)) {
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => 'Request not found.'], 404)
+                : back()->with('error', 'Request not found.');
+        }
+
+        if (!in_array($req->status, ['pending', 'review', 'approved'], true)) {
+            $msg = 'Only pending, under-review, or approved requests can be edited.';
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->with('error', $msg);
+        }
+
+        $cleanName = trim($validated['event_name']);
+
+        DB::transaction(function () use ($id, $validated, $cleanName) {
+            DB::table('event_requests')
+                ->where('id', (int) $id)
+                ->update([
+                    'event_name'         => $cleanName,
+                    'event_purpose'      => trim($validated['event_purpose']),
+                    'expected_attendees' => $validated['expected_attendees'] ?? null,
+                    'event_description'  => isset($validated['event_description']) ? trim($validated['event_description']) : null,
+                    'updated_at'         => now(),
+                ]);
+
+            DB::table('gymnasium_schedules')
+                ->where('event_request_id', (int) $id)
+                ->whereNull('deleted_at')
+                ->update([
+                    'event_title' => $cleanName,
+                    'updated_at'  => now(),
+                ]);
+        });
+
+        $msg = "Event details updated for {$req->reference_number}.";
+        try {
+            $orgName = session('organizer_name') ?: 'An organizer';
+            WebPushService::sendToAdmins([
+                'title' => 'Event Details Updated',
+                'body'  => "{$orgName} updated {$req->reference_number} ({$cleanName}).",
+                'url'   => route('admin.requests.index', ['q' => $req->reference_number], false),
+                'tag'   => 'req-' . $req->id . '-updated',
+            ]);
+        } catch (\Throwable) {}
+
+        return $request->expectsJson()
+            ? response()->json(['ok' => true, 'message' => $msg])
+            : back()->with('success', $msg);
     }
 
     public function cancel(Request $request, string $id)
@@ -189,14 +292,33 @@ class RequestController extends Controller
             return back()->with('error', $msg);
         }
 
-        DB::transaction(function () use ($id, $validated) {
+        DB::transaction(function () use ($id, $req, $validated) {
+            $cancelUpdate = [
+                'status'              => 'cancelled',
+                'cancellation_reason' => trim($validated['cancellation_reason']),
+                'updated_at'          => now(),
+            ];
+
+            if (!empty($req->rescheduled_to)) {
+                $cancelUpdate['rescheduled_to']         = null;
+                $cancelUpdate['rescheduled_date']       = null;
+                $cancelUpdate['rescheduled_start_time'] = null;
+                $cancelUpdate['rescheduled_end_time']   = null;
+
+                DB::table('event_requests')
+                    ->where('id', (int) $req->rescheduled_to)
+                    ->whereIn('status', ['pending', 'review'])
+                    ->whereNull('deleted_at')
+                    ->update([
+                        'status'              => 'cancelled',
+                        'cancellation_reason' => 'Original event request was cancelled.',
+                        'updated_at'          => now(),
+                    ]);
+            }
+
             DB::table('event_requests')
                 ->where('id', (int) $id)
-                ->update([
-                    'status'              => 'cancelled',
-                    'cancellation_reason' => trim($validated['cancellation_reason']),
-                    'updated_at'          => now(),
-                ]);
+                ->update($cancelUpdate);
 
             DB::table('gymnasium_schedules')
                 ->where('event_request_id', (int) $id)
@@ -205,9 +327,21 @@ class RequestController extends Controller
                     'status'     => 'cancelled',
                     'updated_at' => now(),
                 ]);
+
+            RescheduleHelper::restoreOriginalOnFailure((int) $id);
         });
 
         $successMsg = "Request {$req->reference_number} has been cancelled.";
+        try {
+            $orgName = session('organizer_name') ?: 'An organizer';
+            WebPushService::sendToAdmins([
+                'title' => 'Event Request Cancelled',
+                'body'  => "{$orgName} cancelled {$req->reference_number} ({$req->event_name}).",
+                'url'   => route('admin.requests.index', ['q' => $req->reference_number], false),
+                'tag'   => 'req-' . $req->id . '-cancelled',
+            ]);
+        } catch (\Throwable) {}
+
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $successMsg]);
         }
@@ -265,16 +399,30 @@ class RequestController extends Controller
             return back()->with('error', $msg);
         }
 
-        $conflict = DB::table('gymnasium_schedules')
-            ->where('event_date', $validated['rescheduled_date'])
-            ->whereIn('status', ['approved', 'reserved'])
-            ->whereNull('deleted_at')
-            ->where(function ($q) use ($id) {
-                $q->whereNull('event_request_id')->orWhere('event_request_id', '!=', (int) $id);
-            })
-            ->where('start_time', '<', $validated['rescheduled_end_time'])
-            ->where('end_time', '>', $validated['rescheduled_start_time'])
-            ->exists();
+        if (!empty($req->rescheduled_to)) {
+            $activeChild = DB::table('event_requests')
+                ->where('id', (int) $req->rescheduled_to)
+                ->whereIn('status', ['pending', 'review'])
+                ->whereNull('deleted_at')
+                ->first(['reference_number']);
+
+            if ($activeChild) {
+                $msg = "A move request ({$activeChild->reference_number}) for this schedule is already pending MGSO review.";
+                if ($request->expectsJson()) {
+                    return response()->json(['ok' => false, 'message' => $msg], 422);
+                }
+                return back()->with('error', $msg);
+            }
+        }
+
+        $occupied = DateRangeHelper::findOccupiedSchedule($validated['rescheduled_date'], null, (int) $id);
+        if ($occupied) {
+            $rangeLbl = DateRangeHelper::formatDateRange($occupied->event_date, $occupied->end_date ?? null);
+            $msg = "Cannot move schedule to {$validated['rescheduled_date']}: \"{$occupied->event_title}\" already exists on {$rangeLbl}.";
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : back()->withInput()->with('error', $msg);
+        }
 
         $hasReschedReason = Schema::hasColumn('event_requests', 'reschedule_reason');
 
@@ -315,7 +463,6 @@ class RequestController extends Controller
             $newId = DB::table('event_requests')->insertGetId($newInsert);
 
             $oldUpdate = [
-                'status'                 => 'rescheduled',
                 'rescheduled_to'         => $newId,
                 'rescheduled_date'       => $validated['rescheduled_date'],
                 'rescheduled_start_time' => $validated['rescheduled_start_time'],
@@ -329,20 +476,19 @@ class RequestController extends Controller
 
             DB::table('event_requests')->where('id', (int) $id)->update($oldUpdate);
 
-            DB::table('gymnasium_schedules')
-                ->where('event_request_id', (int) $id)
-                ->whereNull('deleted_at')
-                ->update([
-                    'status'     => 'cancelled',
-                    'updated_at' => now(),
-                ]);
-
             return $newRef;
         });
 
-        $msg = $conflict
-            ? "Schedule moved from {$req->reference_number} to {$newRef}. A possible conflict was detected — MGSO will review."
-            : "Schedule moved! New request {$newRef} submitted for MGSO review.";
+        $msg = "Move request {$newRef} submitted for MGSO review. Your original schedule ({$req->reference_number}) remains active until approved.";
+        try {
+            $orgName = session('organizer_name') ?: 'An organizer';
+            WebPushService::sendToAdmins([
+                'title' => 'Reschedule Requested',
+                'body'  => "{$orgName} requested to reschedule {$req->reference_number} ({$req->event_name}) to {$validated['rescheduled_date']}.",
+                'url'   => route('admin.requests.index', ['status' => 'pending'], false),
+                'tag'   => 'req-' . $newRef . '-reschedule',
+            ]);
+        } catch (\Throwable) {}
 
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $msg]);

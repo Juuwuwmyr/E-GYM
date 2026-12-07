@@ -16,7 +16,6 @@ class AccountController extends Controller
         $role = $request->filled('role') ? trim((string) $request->input('role')) : null;
 
         $query = DB::table('users')
-            ->whereIn('role', ['admin', 'staff'])
             ->whereNull('deleted_at')
             ->orderByDesc('created_at');
 
@@ -27,17 +26,17 @@ class AccountController extends Controller
             });
         }
 
-        if (isset($role) && in_array($role, ['admin', 'staff'], true)) {
+        if (isset($role) && in_array($role, ['admin', 'organizer'], true)) {
             $query->where('role', $role);
         }
 
         $accounts = $query->get();
 
         $counts = [
-            'total'  => DB::table('users')->whereIn('role', ['admin', 'staff'])->whereNull('deleted_at')->count(),
-            'admin'  => DB::table('users')->where('role', 'admin')->whereNull('deleted_at')->count(),
-            'staff'  => DB::table('users')->where('role', 'staff')->whereNull('deleted_at')->count(),
-            'active' => DB::table('users')->whereIn('role', ['admin', 'staff'])->whereNull('deleted_at')->where('is_active', true)->count(),
+            'total'     => DB::table('users')->whereNull('deleted_at')->count(),
+            'admin'     => DB::table('users')->where('role', 'admin')->whereNull('deleted_at')->count(),
+            'organizer' => DB::table('users')->where('role', 'organizer')->whereNull('deleted_at')->count(),
+            'active'    => DB::table('users')->whereNull('deleted_at')->where('is_active', true)->count(),
         ];
 
         return view('admin.accounts.index', compact('accounts', 'counts'));
@@ -48,7 +47,7 @@ class AccountController extends Controller
         $data = $request->validate([
             'name'     => 'required|string|max:100',
             'email'    => 'required|email|max:255|unique:users,email',
-            'role'     => 'required|in:admin,staff',
+            'role'     => 'required|in:admin,organizer',
             'password' => 'required|string|min:8|max:255|confirmed',
         ]);
 
@@ -73,7 +72,6 @@ class AccountController extends Controller
 
         $user = DB::table('users')
             ->where('id', (int) $id)
-            ->whereIn('role', ['admin', 'staff'])
             ->whereNull('deleted_at')
             ->first();
 
@@ -84,7 +82,7 @@ class AccountController extends Controller
         $data = $request->validate([
             'name'  => 'required|string|max:100',
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore((int) $id)],
-            'role'  => 'required|in:admin,staff',
+            'role'  => 'required|in:admin,organizer',
         ]);
 
         $newRole = ((int) session('admin_id') === (int) $id) ? $user->role : $data['role'];
@@ -113,7 +111,6 @@ class AccountController extends Controller
 
         $user = DB::table('users')
             ->where('id', (int) $id)
-            ->whereIn('role', ['admin', 'staff'])
             ->whereNull('deleted_at')
             ->first();
 
@@ -138,7 +135,6 @@ class AccountController extends Controller
 
         $user = DB::table('users')
             ->where('id', (int) $id)
-            ->whereIn('role', ['admin', 'staff'])
             ->whereNull('deleted_at')
             ->first();
 
@@ -170,7 +166,6 @@ class AccountController extends Controller
 
         $user = DB::table('users')
             ->where('id', (int) $id)
-            ->whereIn('role', ['admin', 'staff'])
             ->whereNull('deleted_at')
             ->first();
 

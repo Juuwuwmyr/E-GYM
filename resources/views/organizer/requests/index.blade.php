@@ -6,18 +6,16 @@
 .req-page { padding: 1.35rem 1.5rem 2.5rem; max-width: 1380px; margin: 0 auto; }
 @media(max-width:860px){ .req-page { padding: 1rem 1rem 8rem; } }
 
-/* Sticky toolbar */
+/* Header toolbar (natural scroll flow — avoids covering buttons while scrolling) */
 .req-toolbar {
-  position: sticky; top: 60px; z-index: 40;
-  background: #F4F6FA;
-  padding: .625rem 0 .75rem;
-  margin-bottom: .75rem;
+  position: static;
+  padding: .25rem 0 .75rem;
+  margin-bottom: .5rem;
   display: flex; align-items: center;
   justify-content: space-between; gap: .75rem;
   flex-wrap: wrap;
 }
 @media(max-width:860px){
-  .req-toolbar { top: 56px; }
   .req-toolbar-btn { display: none !important; }
 }
 
@@ -181,7 +179,7 @@
             <div style="font-weight:600;font-size:.8rem;color:#1E293B;max-width:220px;">{{ $r['event_name'] }}</div>
             <div style="font-size:.7rem;color:#94A3B8;">{{ $r['event_purpose'] ?? '—' }}</div>
           </td>
-          <td data-label="Date" style="font-size:.8rem;white-space:nowrap;">{{ \Carbon\Carbon::parse($r['event_date'])->format('M d, Y') }}</td>
+          <td data-label="Date" style="font-size:.8rem;white-space:nowrap;">{{ \App\Support\DateRangeHelper::formatDateRange($r['event_date'], $r['end_date'] ?? null) }}</td>
           <td data-label="Time" style="font-size:.78rem;color:#64748B;white-space:nowrap;">{{ date('g:i A', strtotime($r['start_time'])) }} – {{ date('g:i A', strtotime($r['end_time'])) }}</td>
           <td data-label="Attendees" style="font-size:.8rem;text-align:center;">{{ $r['expected_attendees'] ?? '—' }}</td>
           <td data-label="Status">
@@ -195,13 +193,20 @@
           <td data-label="Actions">
             <div style="display:flex;gap:.3rem;flex-wrap:wrap;">
               <button onclick="openModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-xs">View</button>
+              @if(in_array($r['status'],['pending','review','approved']))
+                <button type="button" onclick='openOrgEditModal(@json($r))' class="btn btn-ghost btn-xs">Edit</button>
+              @endif
               @if($r['status']==='approved')
                 <button type="button" onclick='openPrintSlip(@json($r))' class="btn btn-navy btn-xs">Pass</button>
               @else
                 <button type="button" onclick='openSubmitWithPrefill(@json($clonePayload))' class="btn btn-ghost btn-xs" title="Copy into a new request">Clone</button>
               @endif
               @if(in_array($r['status'],['pending','review','approved']))
-                <button type="button" onclick='openRescheduleModal(@json($r))' class="btn btn-gold btn-xs">Move</button>
+                @if(!empty($r['rescheduled_to']))
+                  <span class="btn btn-xs" style="background:#FEF3C7;color:#92400E;cursor:default;">Move Pending</span>
+                @else
+                  <button type="button" onclick='openRescheduleModal(@json($r))' class="btn btn-gold btn-xs">Move</button>
+                @endif
                 <button type="button" onclick='openCancelModal(@json($r))' class="btn btn-red btn-xs">Cancel</button>
               @endif
               @php
@@ -262,7 +267,7 @@
       <div class="req-card-meta">
         <div>
           <div class="req-card-meta-lbl">Date</div>
-          <div class="req-card-meta-val">{{ \Carbon\Carbon::parse($r['event_date'])->format('M d, Y') }}</div>
+          <div class="req-card-meta-val">{{ \App\Support\DateRangeHelper::formatDateRange($r['event_date'], $r['end_date'] ?? null) }}</div>
         </div>
         <div>
           <div class="req-card-meta-lbl">Time</div>
@@ -279,13 +284,20 @@
       </div>
       <div class="req-card-foot">
         <button onclick="openModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-xs">Details</button>
+        @if(in_array($r['status'],['pending','review','approved']))
+          <button type="button" onclick='openOrgEditModal(@json($r))' class="btn btn-ghost btn-xs">Edit</button>
+        @endif
         @if($r['status']==='approved')
           <button type="button" onclick='openPrintSlip(@json($r))' class="btn btn-navy btn-xs">Event Pass</button>
         @else
           <button type="button" onclick='openSubmitWithPrefill(@json($clonePayload))' class="btn btn-ghost btn-xs">Request Again</button>
         @endif
         @if(in_array($r['status'],['pending','review','approved']))
-          <button type="button" onclick='openRescheduleModal(@json($r))' class="btn btn-gold btn-xs">Move Schedule</button>
+          @if(!empty($r['rescheduled_to']))
+            <span class="btn btn-xs" style="background:#FEF3C7;color:#92400E;cursor:default;">Move Pending</span>
+          @else
+            <button type="button" onclick='openRescheduleModal(@json($r))' class="btn btn-gold btn-xs">Move Schedule</button>
+          @endif
           <button type="button" onclick='openCancelModal(@json($r))' class="btn btn-red btn-xs">Cancel</button>
         @endif
         @php
@@ -365,7 +377,7 @@
           ['Reference #',$r['reference_number']],
           ['Event Name',$r['event_name']],
           ['Purpose',$r['event_purpose']??'—'],
-          ['Date',\Carbon\Carbon::parse($r['event_date'])->format('F d, Y')],
+          ['Date',\App\Support\DateRangeHelper::formatDateRange($r['event_date'], $r['end_date'] ?? null, 'F d, Y')],
           ['Time',date('g:i A',strtotime($r['start_time'])).' – '.date('g:i A',strtotime($r['end_time']))],
           ['Attendees',$r['expected_attendees']??'—'],
           ['Submitted',\Carbon\Carbon::parse($r['created_at'])->format('M d, Y')],
@@ -404,8 +416,12 @@
           <div style="font-size:.65rem;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.35rem;">Reschedule Details</div>
           @if(!empty($r['rescheduled_date']))
             <div style="font-size:.8125rem;font-weight:700;color:#92400E;margin-bottom:.25rem;">
-              Moved to {{ \Carbon\Carbon::parse($r['rescheduled_date'])->format('F d, Y') }}
+              {{ ($r['status'] !== 'rescheduled' && !empty($r['rescheduled_to'])) ? 'Pending move to' : 'Moved to' }}
+              {{ \Carbon\Carbon::parse($r['rescheduled_date'])->format('F d, Y') }}
               ({{ date('g:i A', strtotime($r['rescheduled_start_time'])) }} – {{ date('g:i A', strtotime($r['rescheduled_end_time'])) }})
+              @if($r['status'] !== 'rescheduled' && !empty($r['rescheduled_to']))
+                <span style="display:block;font-weight:500;font-size:.74rem;margin-top:.15rem;">Your original schedule remains active while MGSO reviews this move request.</span>
+              @endif
             </div>
           @endif
           @if(!empty($r['reschedule_reason']))
@@ -422,7 +438,12 @@
         <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openSubmitWithPrefill(@json($clonePayload))' class="btn btn-gold btn-sm">Request Again</button>
       @endif
       @if(in_array($r['status'],['pending','review','approved']))
-        <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openRescheduleModal(@json($r))' class="btn btn-gold btn-sm">Move Schedule</button>
+        <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openOrgEditModal(@json($r))' class="btn btn-ghost btn-sm">Edit Event</button>
+        @if(!empty($r['rescheduled_to']))
+          <span class="btn btn-sm" style="background:#FEF3C7;color:#92400E;cursor:default;">Move Pending</span>
+        @else
+          <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openRescheduleModal(@json($r))' class="btn btn-gold btn-sm">Move Schedule</button>
+        @endif
         <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openCancelModal(@json($r))' class="btn btn-red btn-sm">Cancel Request</button>
       @endif
       @php
@@ -565,12 +586,63 @@
                     placeholder="Please describe why you need to move this event schedule…"></textarea>
         </div>
         <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:.5rem;padding:.6rem .85rem;font-size:.74rem;color:#92400E;">
-          Moving an event creates a replacement request for the new schedule and submits it for MGSO review.
+          Moving an event creates a replacement request for the new schedule and submits it for MGSO review. Your original schedule stays active unless the move is approved.
         </div>
       </div>
       <div class="mfoot">
         <button type="button" onclick="closeModal('rescheduleModal')" class="btn btn-ghost btn-sm">Cancel</button>
-        <button type="submit" class="btn btn-gold btn-sm">Move Schedule</button>
+        <button type="submit" id="reschedSubmitBtn" class="btn btn-gold btn-sm">Move Schedule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{{-- Edit Event Details Modal (updates request & synced calendar title) --}}
+<div id="editOrgReqModal" class="mback hidden">
+  <div class="mbox" style="max-width:500px;">
+    <div class="mhead">
+      <div>
+        <div style="font-size:.95rem;font-weight:800;color:#0f2240;">Edit Event Details</div>
+        <div id="orgEditSub" style="font-size:.73rem;color:#64748B;margin-top:.1rem;"></div>
+      </div>
+      <button type="button" onclick="closeModal('editOrgReqModal')" style="background:#F1F5F9;border:none;cursor:pointer;width:28px;height:28px;border-radius:.375rem;font-size:1.1rem;color:#64748B;display:flex;align-items:center;justify-content:center;">&times;</button>
+    </div>
+    <form id="orgEditForm" method="POST" action="">
+      @csrf @method('PATCH')
+      <div class="mbody">
+        <div style="margin-bottom:.875rem;">
+          <label class="fl">Event / Activity Name <span style="color:#EF4444;">*</span></label>
+          <input name="event_name" id="orgEditName" class="fi" required maxlength="255"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.875rem;">
+          <div>
+            <label class="fl">Purpose / Type <span style="color:#EF4444;">*</span></label>
+            <select name="event_purpose" id="orgEditPurpose" class="fi" required>
+              <option>Sports Event</option>
+              <option>Civic/Community Event</option>
+              <option>Government Training</option>
+              <option>Academic Event</option>
+              <option>Cultural Program</option>
+              <option>Health Program</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="fl">Expected Attendees</label>
+            <input type="number" name="expected_attendees" id="orgEditAttendees" min="1" max="50000" class="fi"/>
+          </div>
+        </div>
+        <div style="margin-bottom:.875rem;">
+          <label class="fl">Description / Notes</label>
+          <textarea name="event_description" id="orgEditDesc" class="fi" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:.5rem;padding:.6rem .85rem;font-size:.74rem;color:#1E40AF;">
+          Editing the event name will automatically update the gymnasium calendar if this event is already approved.
+        </div>
+      </div>
+      <div class="mfoot">
+        <button type="button" onclick="closeModal('editOrgReqModal')" class="btn btn-ghost btn-sm">Cancel</button>
+        <button type="submit" class="btn btn-navy btn-sm">Save Changes</button>
       </div>
     </form>
   </div>
@@ -579,6 +651,26 @@
 @include('organizer.partials.submit-modal')
 
 <script>
+function openOrgEditModal(r) {
+    document.getElementById('orgEditForm').action = "{{ url('/portal/requests') }}/" + r.id;
+    document.getElementById('orgEditSub').textContent = (r.reference_number || '') + ' — ' + (r.event_name || '');
+    document.getElementById('orgEditName').value = r.event_name || '';
+    var purpSel = document.getElementById('orgEditPurpose');
+    if (purpSel) {
+        var matched = false;
+        for (var i = 0; i < purpSel.options.length; i++) {
+            if (purpSel.options[i].value === (r.event_purpose || '') || purpSel.options[i].text === (r.event_purpose || '')) {
+                purpSel.selectedIndex = i;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) { purpSel.value = 'Other'; }
+    }
+    document.getElementById('orgEditAttendees').value = r.expected_attendees || '';
+    document.getElementById('orgEditDesc').value = r.event_description || '';
+    openModal('editOrgReqModal');
+}
 function openCancelModal(r) {
     document.getElementById('cancelForm').action = "{{ url('/portal/requests') }}/" + r.id + "/cancel";
     document.getElementById('cancelSub').textContent = (r.reference_number || '') + ' — ' + (r.event_name || '');
@@ -594,11 +686,14 @@ function openRescheduleModal(r) {
     document.getElementById('reschedEndInput').value   = (r.end_time || '').substring(0, 5);
     document.getElementById('reschedReasonInput').value = '';
     document.getElementById('reschedConflictBox').style.display = 'none';
+    var btn = document.getElementById('reschedSubmitBtn');
+    if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
     openModal('rescheduleModal');
 }
 
 function checkReschedConflict(ds) {
     var box = document.getElementById('reschedConflictBox');
+    var btn = document.getElementById('reschedSubmitBtn');
     if (!box || !ds) return;
     if (typeof BOOKED !== 'undefined' && BOOKED[ds]) {
         var events = BOOKED[ds].map(function(e){ return e.title + ' (' + e.time + ')'; }).join('; ');
@@ -606,13 +701,15 @@ function checkReschedConflict(ds) {
         box.style.background = '#FEE2E2';
         box.style.border = '1px solid #FECACA';
         box.style.color = '#991B1B';
-        box.innerHTML = '<strong>Existing booking on this date:</strong> ' + events;
+        box.innerHTML = '<strong>Date unavailable — existing schedule:</strong> ' + events;
+        if (btn) { btn.disabled = true; btn.style.opacity = '.5'; btn.style.cursor = 'not-allowed'; }
     } else {
         box.style.display = 'block';
         box.style.background = '#D1FAE5';
         box.style.border = '1px solid #A7F3D0';
         box.style.color = '#065F46';
         box.textContent = 'This date is currently open on the gymnasium calendar.';
+        if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
     }
 }
 function copyRef(ref, btn) {
@@ -640,7 +737,13 @@ function openPrintSlip(r) {
     document.getElementById('slipEvent').textContent = r.event_name || '';
     document.getElementById('slipPurpose').textContent = r.event_purpose || '—';
     var d = new Date((r.event_date || '') + 'T00:00:00');
-    document.getElementById('slipDate').textContent = isNaN(d) ? (r.event_date || '') : d.toLocaleDateString('en-PH', { year:'numeric', month:'long', day:'numeric' });
+    var startStr = isNaN(d) ? (r.event_date || '') : d.toLocaleDateString('en-PH', { year:'numeric', month:'long', day:'numeric' });
+    if (r.end_date && r.end_date !== r.event_date) {
+        var ed = new Date(r.end_date + 'T00:00:00');
+        var endStr = isNaN(ed) ? r.end_date : ed.toLocaleDateString('en-PH', { year:'numeric', month:'long', day:'numeric' });
+        startStr = startStr + ' – ' + endStr;
+    }
+    document.getElementById('slipDate').textContent = startStr;
     document.getElementById('slipTime').textContent = fmtTime12(r.start_time) + ' – ' + fmtTime12(r.end_time);
     var rw = document.getElementById('slipRemarksWrap');
     var rt = document.getElementById('slipRemarks');

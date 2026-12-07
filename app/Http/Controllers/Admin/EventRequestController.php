@@ -3,17 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\DateRangeHelper;
+use App\Support\RescheduleHelper;
+use App\Support\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class EventRequestController extends Controller
 {
     public function index(Request $request)
     {
         try {
+            RescheduleHelper::healOrphanedReschedules();
+
             $hasReschedReason = Schema::hasColumn('event_requests', 'reschedule_reason');
             $hasArchivedAt    = Schema::hasColumn('event_requests', 'archived_at');
+            $hasEndDate       = DateRangeHelper::hasEndDateColumn('event_requests');
 
             $select = [
                 'r.id', 'r.reference_number as ref', 'r.event_name as event',
@@ -27,6 +34,9 @@ class EventRequestController extends Controller
                 DB::raw("COALESCE(u.name, '—') as org"),
                 'et.name as event_type',
             ];
+            if ($hasEndDate) {
+                $select[] = 'r.end_date';
+            }
             if ($hasReschedReason) {
                 $select[] = 'r.reschedule_reason';
             }
@@ -66,7 +76,7 @@ class EventRequestController extends Controller
             }
 
             $requests = $query->get()->map(function ($r) {
-                $dateLabel = isset($r->date) ? \Carbon\Carbon::parse($r->date)->format('M d, Y') : '—';
+                $dateLabel = isset($r->date) ? DateRangeHelper::formatDateRange($r->date, $r->end_date ?? null) : '—';
                 $timeLabel = (isset($r->start_time) && isset($r->end_time))
                     ? date('g:i A', strtotime($r->start_time)) . ' – ' . date('g:i A', strtotime($r->end_time))
                     : '—';
@@ -80,6 +90,11 @@ class EventRequestController extends Controller
                     'org'                    => $r->org ?? '—',
                     'contact'                => $r->contact ?? '—',
                     'date'                   => $dateLabel,
+                    'raw_date'               => $r->date ?? '',
+                    'raw_end_date'           => isset($r->end_date) ? $r->end_date : '',
+                    'raw_start_time'         => isset($r->start_time) ? substr($r->start_time, 0, 5) : '',
+                    'raw_end_time'           => isset($r->end_time) ? substr($r->end_time, 0, 5) : '',
+                    'raw_attendance'         => is_numeric($r->attendance ?? null) ? (int) $r->attendance : '',
                     'time'                   => $timeLabel,
                     'submitted'              => $submittedLabel,
                     'status'                 => $r->status ?? 'pending',
@@ -146,6 +161,19 @@ class EventRequestController extends Controller
             return redirect()->route('admin.requests.index')->with('error', $msg);
         }
 
+        $occupied = DateRangeHelper::findOccupiedSchedule(
+            $req->event_date,
+            isset($req->end_date) ? $req->end_date : null,
+            (int) $req->id
+        );
+        if ($occupied) {
+            $rangeLbl = DateRangeHelper::formatDateRange($occupied->event_date, $occupied->end_date ?? null);
+            $msg = "Cannot approve {$req->reference_number}: \"{$occupied->event_title}\" already occupies {$rangeLbl}.";
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $msg], 422)
+                : redirect()->route('admin.requests.index')->with('error', $msg);
+        }
+
         DB::transaction(function () use ($req, $validated) {
             DB::table('event_requests')->where('id', (int) $req->id)->update([
                 'status'        => 'approved',
@@ -161,7 +189,7 @@ class EventRequestController extends Controller
                 ->exists();
 
             if (!$alreadyScheduled) {
-                DB::table('gymnasium_schedules')->insert([
+                $schedRow = [
                     'event_request_id' => $req->id,
                     'event_title'      => $req->event_name,
                     'organizer_name'   => DB::table('users')->where('id', $req->organizer_id)->value('name'),
@@ -173,11 +201,28 @@ class EventRequestController extends Controller
                     'created_by'       => session('admin_id'),
                     'created_at'       => now(),
                     'updated_at'       => now(),
-                ]);
+                ];
+                if (DateRangeHelper::hasEndDateColumn('gymnasium_schedules') && isset($req->end_date)) {
+                    $schedRow['end_date'] = $req->end_date;
+                }
+                DB::table('gymnasium_schedules')->insert($schedRow);
             }
+
+            RescheduleHelper::finalizeOriginalOnApproval((int) $req->id);
         });
 
         $successMsg = "{$req->reference_number} approved and added to the gymnasium schedule.";
+        if (!empty($req->organizer_id)) {
+            try {
+                WebPushService::sendToUser((int) $req->organizer_id, 'organizer', [
+                    'title' => 'Event Request Approved',
+                    'body'  => "{$req->reference_number} ({$req->event_name}) has been approved and added to the schedule.",
+                    'url'   => route('organizer.requests.index', ['q' => $req->reference_number], false),
+                    'tag'   => 'req-' . $req->id . '-approved',
+                ]);
+            } catch (\Throwable) {}
+        }
+
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $successMsg]);
         }
@@ -216,16 +261,32 @@ class EventRequestController extends Controller
             return redirect()->route('admin.requests.index')->with('error', $msg);
         }
 
-        DB::table('event_requests')->where('id', (int) $id)->update([
-            'status'           => 'rejected',
-            'reviewed_by'      => session('admin_id'),
-            'reviewed_at'      => now(),
-            'rejection_reason' => trim($validated['reason']),
-            'admin_remarks'    => $validated['remarks'] ?? null,
-            'updated_at'       => now(),
-        ]);
+        DB::transaction(function () use ($id, $validated, $req) {
+            DB::table('event_requests')->where('id', (int) $id)->update([
+                'status'           => 'rejected',
+                'reviewed_by'      => session('admin_id'),
+                'reviewed_at'      => now(),
+                'rejection_reason' => trim($validated['reason']),
+                'admin_remarks'    => $validated['remarks'] ?? null,
+                'updated_at'       => now(),
+            ]);
+
+            RescheduleHelper::restoreOriginalOnFailure((int) $req->id);
+        });
 
         $successMsg = "{$req->reference_number} has been rejected.";
+        if (!empty($req->organizer_id)) {
+            try {
+                $reasonSnippet = Str::limit(trim((string) $validated['reason']), 90);
+                WebPushService::sendToUser((int) $req->organizer_id, 'organizer', [
+                    'title' => 'Event Request Rejected',
+                    'body'  => "{$req->reference_number} ({$req->event_name}) was rejected: {$reasonSnippet}",
+                    'url'   => route('organizer.requests.index', ['q' => $req->reference_number], false),
+                    'tag'   => 'req-' . $req->id . '-rejected',
+                ]);
+            } catch (\Throwable) {}
+        }
+
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $successMsg]);
         }

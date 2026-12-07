@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
+use App\Support\DateRangeHelper;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,10 +31,9 @@ class ScheduleController extends Controller
             $monthQ = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved', 'completed'])
-                ->whereYear('event_date', $year)
-                ->whereMonth('event_date', $month)
                 ->orderBy('event_date')
                 ->orderBy('start_time');
+            DateRangeHelper::applyMonthOverlap($monthQ, $year, $month);
             if ($hasArch) {
                 $monthQ->whereNull('archived_at');
             }
@@ -41,17 +41,18 @@ class ScheduleController extends Controller
 
             $calEvents = [];
             foreach ($monthSchedules as $s) {
-                $day = (int) Carbon::parse($s->event_date)->format('j');
-                $calEvents[$day][] = $s;
+                foreach (DateRangeHelper::expandRowDaysInMonth($s, $year, $month) as $day) {
+                    $calEvents[$day][] = $s;
+                }
             }
 
             $upQ = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved'])
-                ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('start_time')
                 ->limit(12);
+            DateRangeHelper::applyActiveOrFuture($upQ, now()->toDateString());
             if ($hasArch) {
                 $upQ->whereNull('archived_at');
             }
@@ -82,14 +83,18 @@ class ScheduleController extends Controller
             'end_time.after' => 'End time must be after start time.',
         ]);
 
-        $conflicts = DB::table('gymnasium_schedules')
+        $confQ = DB::table('gymnasium_schedules')
             ->whereNull('deleted_at')
-            ->where('event_date', $request->check_date)
             ->whereIn('status', ['approved', 'reserved'])
             ->where('start_time', '<', $request->end_time)
             ->where('end_time', '>', $request->start_time)
-            ->orderBy('start_time')
-            ->get();
+            ->orderBy('event_date')
+            ->orderBy('start_time');
+        DateRangeHelper::applyDateOverlap($confQ, $request->check_date);
+        if (Schema::hasColumn('gymnasium_schedules', 'archived_at')) {
+            $confQ->whereNull('archived_at');
+        }
+        $conflicts = $confQ->get();
 
         $dateLabel = Carbon::parse($request->check_date)->format('F d, Y');
         $timeLabel = date('g:i A', strtotime($request->start_time)) . ' – ' . date('g:i A', strtotime($request->end_time));

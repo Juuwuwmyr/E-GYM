@@ -52,6 +52,12 @@
                         </svg>
                         Check Schedule
                     </a>
+                    <button type="button" data-pwa-install-trigger data-pwa-display="inline-flex" style="display:none;" class="btn-navy px-5 py-3 text-sm">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                        </svg>
+                        Install App
+                    </button>
                 </div>
 
                 <div class="flex flex-wrap gap-x-6 gap-y-2.5">
@@ -98,7 +104,11 @@
 </section>
 
 {{-- ═══════════════════ UNIFIED AUTH MODAL ═══════════════════ --}}
-<div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);">
+@php
+    $modalHasError = $errors->any() || session('error');
+    $activeModalTab = (session('auth_tab') === 'register' || old('_auth_form') === 'register' || $errors->hasAny(['first_name', 'last_name', 'organization', 'password_confirmation', 'phone', 'position', 'terms'])) ? 'register' : 'login';
+@endphp
+<div id="authModal" class="{{ $modalHasError ? '' : 'hidden' }} fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);">
     <div class="bg-white rounded-3xl w-full overflow-hidden border border-slate-200/70" style="max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(15,23,42,0.28);">
 
         {{-- Modal Header --}}
@@ -121,38 +131,60 @@
             <div class="flex bg-slate-100 rounded-xl p-1 gap-1">
                 <button type="button" id="tab-login" onclick="switchAuthTab('login')"
                         class="flex-1 py-2 text-xs rounded-lg transition-all"
-                        style="font-weight:700;background:#fff;color:#0f2240;box-shadow:0 2px 6px rgba(15,34,64,0.08);">
+                        style="font-weight:{{ $activeModalTab === 'login' ? '700' : '600' }};background:{{ $activeModalTab === 'login' ? '#fff' : 'transparent' }};color:{{ $activeModalTab === 'login' ? '#0f2240' : '#64748B' }};box-shadow:{{ $activeModalTab === 'login' ? '0 2px 6px rgba(15,34,64,0.08)' : 'none' }};">
                     Sign In
                 </button>
                 <button type="button" id="tab-register" onclick="switchAuthTab('register')"
                         class="flex-1 py-2 text-xs rounded-lg transition-all"
-                        style="font-weight:600;background:transparent;color:#64748B;">
+                        style="font-weight:{{ $activeModalTab === 'register' ? '700' : '600' }};background:{{ $activeModalTab === 'register' ? '#fff' : 'transparent' }};color:{{ $activeModalTab === 'register' ? '#0f2240' : '#64748B' }};box-shadow:{{ $activeModalTab === 'register' ? '0 2px 6px rgba(15,34,64,0.08)' : 'none' }};">
                     Create Account
                 </button>
             </div>
         </div>
 
+        {{-- Server Error Summary inside Modal --}}
+        @if(session('error'))
+        <div class="mx-6 mt-3 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700">
+            {{ session('error') }}
+        </div>
+        @endif
+        @if($errors->any())
+        <div class="mx-6 mt-3 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700">
+            {{ $errors->first() }}
+        </div>
+        @endif
+
         {{-- ── LOGIN PANEL ── --}}
-        <div id="panel-login">
-            <form method="POST" action="{{ route('organizer.login.submit') }}" class="px-6 py-5 auth-loading-form">
+        <div id="panel-login" class="{{ $activeModalTab === 'register' ? 'hidden' : '' }}">
+            <form method="POST" action="{{ route('organizer.login.submit') }}" class="px-6 py-5 auth-loading-form" data-auth-validate="login" novalidate>
                 @csrf
+                <input type="hidden" name="_auth_form" value="login"/>
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email Address</label>
-                    <input type="email" name="email" placeholder="your@email.com" required
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                    <input type="email" name="email" placeholder="your@email.com" required autocomplete="email"
+                           value="{{ $activeModalTab === 'login' ? old('email') : '' }}"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'login' && $errors->has('email') ? 'auth-input-invalid' : '' }}"/>
+                    <p class="auth-field-error {{ $activeModalTab === 'login' && $errors->has('email') ? 'is-visible' : '' }}" data-error-for="email">@if($activeModalTab === 'login' && $errors->has('email')){{ $errors->first('email') }}@endif</p>
                 </div>
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
-                    <input type="password" name="password" placeholder="••••••••" required
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                    <div class="auth-pwd-wrap">
+                        <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'login' && $errors->has('password') ? 'auth-input-invalid' : '' }}"/>
+                        <button type="button" class="auth-eye-btn" data-auth-toggle-pwd title="Show/hide password" aria-label="Show or hide password">
+                            <svg data-eye-open width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <svg data-eye-close class="hidden" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>
+                        </button>
+                    </div>
+                    <p class="auth-field-error {{ $activeModalTab === 'login' && $errors->has('password') ? 'is-visible' : '' }}" data-error-for="password">@if($activeModalTab === 'login' && $errors->has('password')){{ $errors->first('password') }}@endif</p>
                 </div>
                 <div class="flex items-center gap-2 mb-5">
-                    <input type="checkbox" id="remember" name="remember" class="rounded" style="accent-color:#0f2240;"/>
+                    <input type="checkbox" id="remember" name="remember" class="rounded" style="accent-color:#0f2240;" {{ $activeModalTab === 'login' && old('remember') ? 'checked' : '' }}/>
                     <label for="remember" class="text-xs text-slate-500">Keep me signed in</label>
                 </div>
-                <button type="submit" class="btn-navy w-full py-3 text-sm auth-submit-btn" data-loading-text="Signing in…">
-                    <span class="auth-btn-label">Sign In to Portal</span>
-                    <span class="auth-btn-spin hidden items-center justify-center gap-2">
+                <button type="submit" data-auth-submit class="btn-navy w-full py-3 text-sm auth-submit-btn" data-loading-text="Signing in…">
+                    <span data-auth-btn-label>Sign In to Portal</span>
+                    <span data-auth-btn-spin class="hidden items-center justify-center gap-2" style="display:none;">
                         <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
                             <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -168,57 +200,92 @@
         </div>
 
         {{-- ── REGISTER PANEL ── --}}
-        <div id="panel-register" class="hidden">
-            <form method="POST" action="{{ route('organizer.register') }}" class="px-6 py-5 auth-loading-form">
+        <div id="panel-register" class="{{ $activeModalTab === 'register' ? '' : 'hidden' }}">
+            <form method="POST" action="{{ route('organizer.register') }}" class="px-6 py-5 auth-loading-form" data-auth-validate="register" novalidate>
                 @csrf
+                <input type="hidden" name="_auth_form" value="register"/>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">First Name <span class="text-red-400">*</span></label>
-                        <input type="text" name="first_name" placeholder="Juan" required
-                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                        <input type="text" name="first_name" placeholder="Juan" required autocomplete="given-name"
+                               value="{{ $activeModalTab === 'register' ? old('first_name') : '' }}"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'register' && $errors->has('first_name') ? 'auth-input-invalid' : '' }}"/>
+                        <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('first_name') ? 'is-visible' : '' }}" data-error-for="first_name">@if($activeModalTab === 'register' && $errors->has('first_name')){{ $errors->first('first_name') }}@endif</p>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Last Name <span class="text-red-400">*</span></label>
-                        <input type="text" name="last_name" placeholder="dela Cruz" required
-                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                        <input type="text" name="last_name" placeholder="dela Cruz" required autocomplete="family-name"
+                               value="{{ $activeModalTab === 'register' ? old('last_name') : '' }}"
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'register' && $errors->has('last_name') ? 'auth-input-invalid' : '' }}"/>
+                        <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('last_name') ? 'is-visible' : '' }}" data-error-for="last_name">@if($activeModalTab === 'register' && $errors->has('last_name')){{ $errors->first('last_name') }}@endif</p>
                     </div>
                 </div>
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email Address <span class="text-red-400">*</span></label>
-                    <input type="email" name="email" placeholder="your@email.com" required
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                    <input type="email" name="email" placeholder="your@email.com" required autocomplete="email"
+                           value="{{ $activeModalTab === 'register' ? old('email') : '' }}"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'register' && $errors->has('email') ? 'auth-input-invalid' : '' }}"/>
+                    <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('email') ? 'is-visible' : '' }}" data-error-for="email">@if($activeModalTab === 'register' && $errors->has('email')){{ $errors->first('email') }}@endif</p>
                 </div>
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Contact Number</label>
-                    <input type="text" name="phone" placeholder="09XX-XXX-XXXX"
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                    <input type="text" name="phone" placeholder="09XX-XXX-XXXX" autocomplete="tel"
+                           value="{{ $activeModalTab === 'register' ? old('phone') : '' }}"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'register' && $errors->has('phone') ? 'auth-input-invalid' : '' }}"/>
+                    <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('phone') ? 'is-visible' : '' }}" data-error-for="phone">@if($activeModalTab === 'register' && $errors->has('phone')){{ $errors->first('phone') }}@endif</p>
                 </div>
                 <div class="mb-3">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Organization / Office <span class="text-red-400">*</span></label>
-                    <input type="text" name="organization" placeholder="e.g. Barangay Council, DILG Office" required
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                    <input type="text" name="organization" placeholder="e.g. Barangay Council, DILG Office" required autocomplete="organization"
+                           value="{{ $activeModalTab === 'register' ? old('organization') : '' }}"
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'register' && $errors->has('organization') ? 'auth-input-invalid' : '' }}"/>
+                    <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('organization') ? 'is-visible' : '' }}" data-error-for="organization">@if($activeModalTab === 'register' && $errors->has('organization')){{ $errors->first('organization') }}@endif</p>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password <span class="text-red-400">*</span></label>
-                        <input type="password" name="password" placeholder="Min. 8 chars" required
-                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                        <div class="auth-pwd-wrap">
+                            <input type="password" name="password" placeholder="Min. 8 chars" required autocomplete="new-password"
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'register' && $errors->has('password') ? 'auth-input-invalid' : '' }}"/>
+                            <button type="button" class="auth-eye-btn" data-auth-toggle-pwd title="Show/hide password" aria-label="Show or hide password">
+                                <svg data-eye-open width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <svg data-eye-close class="hidden" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>
+                            </button>
+                        </div>
+                        <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('password') ? 'is-visible' : '' }}" data-error-for="password">@if($activeModalTab === 'register' && $errors->has('password')){{ $errors->first('password') }}@endif</p>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Confirm <span class="text-red-400">*</span></label>
-                        <input type="password" name="password_confirmation" placeholder="Repeat password" required
-                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400"/>
+                        <div class="auth-pwd-wrap">
+                            <input type="password" name="password_confirmation" placeholder="Repeat password" required autocomplete="new-password"
+                                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-800 outline-none focus:bg-white focus:border-slate-900 transition-all placeholder-slate-400 {{ $activeModalTab === 'register' && $errors->has('password_confirmation') ? 'auth-input-invalid' : '' }}"/>
+                            <button type="button" class="auth-eye-btn" data-auth-toggle-pwd title="Show/hide password" aria-label="Show or hide password">
+                                <svg data-eye-open width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <svg data-eye-close class="hidden" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/></svg>
+                            </button>
+                        </div>
+                        <p class="auth-match-hint" data-pwd-match></p>
+                        <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('password_confirmation') ? 'is-visible' : '' }}" data-error-for="password_confirmation">@if($activeModalTab === 'register' && $errors->has('password_confirmation')){{ $errors->first('password_confirmation') }}@endif</p>
                     </div>
                 </div>
-                <div class="flex items-start gap-2 mb-5">
-                    <input type="checkbox" id="terms" name="terms" class="mt-0.5 rounded flex-shrink-0" style="accent-color:#0f2240;" required/>
-                    <label for="terms" class="text-xs text-slate-500 leading-relaxed">
-                        I understand that event requests are subject to MGSO schedule verification and approval.
-                    </label>
+                <div class="auth-pwd-rules mb-3" data-pwd-rules>
+                    <span class="auth-rule-chip" data-rule="len">8+ chars</span>
+                    <span class="auth-rule-chip" data-rule="upper">Uppercase</span>
+                    <span class="auth-rule-chip" data-rule="lower">Lowercase</span>
+                    <span class="auth-rule-chip" data-rule="num">Number</span>
                 </div>
-                <button type="submit" class="btn-gold w-full py-3 text-sm auth-submit-btn" data-loading-text="Creating account…">
-                    <span class="auth-btn-label">Create Organizer Account</span>
-                    <span class="auth-btn-spin hidden items-center justify-center gap-2">
+                <div class="mb-5">
+                    <div class="flex items-start gap-2">
+                        <input type="checkbox" id="terms" name="terms" value="1" class="mt-0.5 rounded flex-shrink-0" style="accent-color:#0f2240;" {{ $activeModalTab === 'register' && old('terms') ? 'checked' : '' }} required/>
+                        <label for="terms" class="text-xs text-slate-500 leading-relaxed">
+                            I understand that event requests are subject to MGSO schedule verification and approval.
+                        </label>
+                    </div>
+                    <p class="auth-field-error {{ $activeModalTab === 'register' && $errors->has('terms') ? 'is-visible' : '' }}" data-error-for="terms">@if($activeModalTab === 'register' && $errors->has('terms')){{ $errors->first('terms') }}@endif</p>
+                </div>
+                <button type="submit" data-auth-submit class="btn-gold w-full py-3 text-sm auth-submit-btn" data-loading-text="Creating account…">
+                    <span data-auth-btn-label>Create Organizer Account</span>
+                    <span data-auth-btn-spin class="hidden items-center justify-center gap-2" style="display:none;">
                         <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
                             <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -265,28 +332,5 @@ document.getElementById('authModal').addEventListener('click', function(e) {
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeAuthModal();
 });
-document.querySelectorAll('.auth-loading-form').forEach(function(form) {
-    form.addEventListener('submit', function() {
-        var btn = form.querySelector('.auth-submit-btn');
-        if (!btn) return;
-        var lbl = btn.querySelector('.auth-btn-label');
-        var spn = btn.querySelector('.auth-btn-spin');
-        btn.disabled = true;
-        btn.style.opacity = '0.85';
-        btn.style.cursor = 'wait';
-        if (lbl) lbl.classList.add('hidden');
-        if (spn) { spn.classList.remove('hidden'); spn.classList.add('inline-flex'); }
-    });
-});
-window.addEventListener('pageshow', function() {
-    document.querySelectorAll('.auth-submit-btn').forEach(function(btn) {
-        btn.disabled = false;
-        btn.style.opacity = '';
-        btn.style.cursor = '';
-        var lbl = btn.querySelector('.auth-btn-label');
-        var spn = btn.querySelector('.auth-btn-spin');
-        if (lbl) lbl.classList.remove('hidden');
-        if (spn) { spn.classList.add('hidden'); spn.classList.remove('inline-flex'); }
-    });
-});
 </script>
+@include('partials.auth-client-validation')

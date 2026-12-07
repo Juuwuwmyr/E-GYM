@@ -37,23 +37,22 @@ class Admin extends Authenticatable
         ];
     }
 
-    // Scope to only admin/staff roles
+    // Scope to admin role
     protected static function booted(): void
     {
         static::addGlobalScope('admin_roles', function ($query) {
-            $query->whereIn('role', ['admin', 'staff']);
+            $query->where('role', 'admin');
         });
     }
 
-    public function isAdmin(): bool  { return $this->role === 'admin'; }
-    public function isStaff(): bool  { return $this->role === 'staff'; }
+    public function isAdmin(): bool { return $this->role === 'admin'; }
 
     public function getFullRoleLabelAttribute(): string
     {
         return match($this->role) {
-            'admin' => 'Administrator',
-            'staff' => 'MGSO Staff',
-            default => 'Personnel',
+            'admin'     => 'Administrator',
+            'organizer' => 'Organizer',
+            default     => 'User',
         };
     }
 }

@@ -107,6 +107,7 @@ class LiveSyncController extends Controller
             $latestEvent = null;
             if (isset($latestRow) && isset($latestRow->id)) {
                 $latestEvent = [
+                    'id'     => (int) $latestRow->id,
                     'key'    => $latestRow->id . ':' . $latestRow->status . ':' . (string) $latestRow->updated_at,
                     'ref'    => (string) $latestRow->reference_number,
                     'event'  => Str::limit((string) $latestRow->event_name, 40),
@@ -220,6 +221,7 @@ class LiveSyncController extends Controller
             $latestEvent = null;
             if (isset($latestRow) && isset($latestRow->id)) {
                 $latestEvent = [
+                    'id'     => (int) $latestRow->id,
                     'key'    => $latestRow->id . ':' . $latestRow->status . ':' . (string) $latestRow->updated_at,
                     'ref'    => (string) $latestRow->reference_number,
                     'event'  => Str::limit((string) $latestRow->event_name, 40),

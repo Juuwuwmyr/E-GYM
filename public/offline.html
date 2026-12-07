@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="theme-color" content="#0f2240"/>
+    <title>Offline — MGSO-GymSched</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f2240 0%,#16305a 100%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.25rem;}
+        .box{max-width:380px;width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:1.25rem;padding:2rem 1.5rem;text-align:center;backdrop-filter:blur(10px);}
+        img{width:64px;height:64px;border-radius:1rem;margin:0 auto 1rem;display:block;border:2px solid #C6922A;padding:4px;background:#0f2240;}
+        h1{font-size:1.15rem;font-weight:800;margin-bottom:.5rem;}
+        p{font-size:.86rem;color:rgba(255,255,255,.78);line-height:1.5;margin-bottom:1.35rem;}
+        button{background:#C6922A;color:#fff;border:none;border-radius:.75rem;padding:.7rem 1.35rem;font-size:.875rem;font-weight:700;cursor:pointer;width:100%;}
+    </style>
+</head>
+<body>
+    <div class="box">
+        <img src="/images/icons/icon-192.png" alt="MGSO-GymSched"/>
+        <h1>You are currently offline</h1>
+        <p>Please check your internet connection to view live gymnasium schedules and notifications.</p>
+        <button type="button" onclick="window.location.reload()">Try Again</button>
+    </div>
+</body>
+</html>

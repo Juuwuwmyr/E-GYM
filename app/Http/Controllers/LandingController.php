@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\DateRangeHelper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -58,10 +59,10 @@ class LandingController extends Controller
             $q = DB::table('gymnasium_schedules')
                 ->whereNull('deleted_at')
                 ->whereIn('status', ['approved', 'reserved'])
-                ->where('event_date', '>=', now()->toDateString())
                 ->orderBy('event_date')
                 ->orderBy('start_time')
                 ->limit(8);
+            DateRangeHelper::applyActiveOrFuture($q, now()->toDateString());
             if (Schema::hasColumn('gymnasium_schedules', 'archived_at')) {
                 $q->whereNull('archived_at');
             }
@@ -72,8 +73,10 @@ class LandingController extends Controller
             }
 
             return $rows->map(fn($r) => [
-                'date'   => isset($r->event_date) ? \Carbon\Carbon::parse($r->event_date)->format('M d') : '—',
-                'day'    => isset($r->event_date) ? \Carbon\Carbon::parse($r->event_date)->format('D') : '',
+                'date'         => isset($r->event_date) ? DateRangeHelper::formatDateRange($r->event_date, $r->end_date ?? null, 'M d') : '—',
+                'raw_date'     => $r->event_date ?? null,
+                'raw_end_date' => $r->end_date ?? null,
+                'day'          => isset($r->event_date) ? \Carbon\Carbon::parse($r->event_date)->format('D') : '',
                 'time'   => (isset($r->start_time) && isset($r->end_time))
                     ? date('g:i A', strtotime($r->start_time)) . ' – ' . date('g:i A', strtotime($r->end_time))
                     : '—',

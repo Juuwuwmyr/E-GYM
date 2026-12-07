@@ -4,101 +4,666 @@
 @section('content')
 
 <style>
-.acc-page { padding: 1.35rem 1.5rem 2.5rem; max-width: 1380px; margin: 0 auto; }
-@media(max-width:860px){ .acc-page { padding: 1rem 1rem 6rem; } }
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACCOUNTS PAGE - MODERN CLEAN DESIGN
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Sticky toolbar */
+/* Page container */
+.acc-page {
+  padding: 1.5rem 2rem 3rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+@media (max-width: 1024px) { .acc-page { padding: 1.25rem 1.5rem 2.5rem; } }
+@media (max-width: 768px)  { .acc-page { padding: 1rem 1rem 6rem; } }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TOOLBAR / HEADER
+   ═══════════════════════════════════════════════════════════════════════════ */
 .acc-toolbar {
-  position: sticky; top: 60px; z-index: 40;
-  background: #F4F6FA;
-  padding: .75rem 0 .875rem;
+  position: static;
+  padding: .25rem 0 1rem;
   margin-bottom: .75rem;
-  display: flex; align-items: center;
-  justify-content: space-between; gap: .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   flex-wrap: wrap;
 }
-@media(max-width:860px){ .acc-toolbar { top: 56px; } }
-@media(max-width:600px){
+@media (max-width: 600px) {
+  .acc-toolbar { flex-direction: column; align-items: stretch; }
   .acc-toolbar .btn { width: 100%; justify-content: center; }
 }
 
-/* Stat strip */
+.acc-toolbar-title h1 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f2240;
+  margin: 0;
+  line-height: 1.3;
+}
+.acc-toolbar-title p {
+  font-size: .8rem;
+  color: #64748B;
+  margin: .2rem 0 0;
+}
+
+/* Add Account Button */
+.btn-add-account {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem 1.25rem;
+  background: linear-gradient(135deg, #0f2240 0%, #1a365d 100%);
+  color: #fff;
+  border: none;
+  border-radius: .75rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+  box-shadow: 0 2px 8px rgba(15, 34, 64, .25);
+}
+.btn-add-account:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(15, 34, 64, .35);
+}
+.btn-add-account:active {
+  transform: translateY(0);
+}
+.btn-add-account svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STATS CARDS
+   ═══════════════════════════════════════════════════════════════════════════ */
 .acc-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .75rem;
-  margin-bottom: 1.25rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
+@media (max-width: 900px) {
+  .acc-stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .acc-stats { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+}
+
 .acc-stat {
-  min-width: 0;
-  background: #fff; border: 1px solid rgba(15,34,64,.07);
-  border-radius: 1rem; padding: .9rem 1rem;
-  display: flex; flex-direction: column; gap: .25rem;
-  box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 4px 12px rgba(15,34,64,.02);
+  position: relative;
+  background: #fff;
+  border: 1px solid rgba(15, 34, 64, .06);
+  border-radius: 1rem;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  box-shadow: 0 1px 3px rgba(15, 34, 64, .04), 0 8px 24px rgba(15, 34, 64, .03);
+  transition: transform .2s ease, box-shadow .2s ease;
+  overflow: hidden;
 }
-@media(max-width:600px){
-  .acc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.acc-stat::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--stat-color, #0f2240), transparent);
+  opacity: .6;
 }
-.acc-stat-num { font-size: 1.5rem; font-weight: 800; color: #0f2240; line-height: 1; }
-.acc-stat-lbl { font-size: .68rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: .07em; }
+.acc-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 34, 64, .08), 0 12px 32px rgba(15, 34, 64, .05);
+}
 
-/* Search bar */
+.acc-stat-num {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--stat-color, #0f2240);
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+.acc-stat-lbl {
+  font-size: .7rem;
+  font-weight: 700;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+/* Stat color variants */
+.acc-stat--total { --stat-color: #0f2240; }
+.acc-stat--admin { --stat-color: #3B82F6; }
+.acc-stat--staff { --stat-color: #10B981; }
+.acc-stat--active { --stat-color: #8B5CF6; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SEARCH & FILTER BAR
+   ═══════════════════════════════════════════════════════════════════════════ */
 .acc-search {
-  background: #fff; border: 1px solid rgba(15,34,64,.07);
-  border-radius: 1rem; padding: .75rem 1rem;
-  display: flex; align-items: center; gap: .625rem;
-  margin-bottom: 1.25rem; flex-wrap: wrap;
-  box-shadow: 0 1px 3px rgba(15,34,64,.04);
+  background: #fff;
+  border: 1px solid rgba(15, 34, 64, .06);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(15, 34, 64, .04), 0 8px 24px rgba(15, 34, 64, .03);
+  flex-wrap: wrap;
 }
-.sbox-acc {
-  display: flex; align-items: center; gap: .5rem;
-  background: #F8FAFC; border: 1px solid #E2E8F0;
-  border-radius: .625rem; padding: .48rem .875rem;
-  flex: 1; min-width: 0;
-}
-.sbox-acc input { background: transparent; border: none; outline: none; font-size: .8125rem; color: #374151; width: 100%; font-family: 'Inter', sans-serif; }
-.sbox-acc svg  { width: 14px; height: 14px; color: #94A3B8; flex-shrink: 0; }
 
-/* Account cards (mobile) */
-.acc-card-list { display: none; flex-direction: column; gap: .75rem; }
-@media(max-width:768px){
+.sbox-acc {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  background: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: .75rem;
+  padding: .6rem 1rem;
+  flex: 1;
+  min-width: 200px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.sbox-acc:focus-within {
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+}
+.sbox-acc input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: .875rem;
+  color: #1E293B;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+}
+.sbox-acc input::placeholder {
+  color: #94A3B8;
+}
+.sbox-acc svg {
+  width: 16px;
+  height: 16px;
+  color: #94A3B8;
+  flex-shrink: 0;
+}
+
+/* Clear search button */
+.search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: #E2E8F0;
+  border-radius: 50%;
+  color: #64748B;
+  text-decoration: none;
+  transition: background .15s ease;
+}
+.search-clear:hover {
+  background: #CBD5E1;
+  color: #475569;
+}
+
+/* Role filter dropdown */
+.acc-filter-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .sbox-acc { min-width: 0; width: 100%; flex: 1 1 100%; }
+  .acc-filter-wrap, .acc-filter-select { width: 100%; }
+}
+.acc-filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: .6rem 2.5rem .6rem 1rem;
+  border: 1.5px solid #E2E8F0;
+  border-radius: .75rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: #374151;
+  background: #F8FAFC;
+  cursor: pointer;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  min-width: 130px;
+}
+.acc-filter-select:hover {
+  border-color: #CBD5E1;
+}
+.acc-filter-select:focus {
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .12);
+}
+.acc-filter-icon {
+  position: absolute;
+  right: .75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  color: #64748B;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TABLE STYLING (DESKTOP)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.acc-table-wrap {
+  background: #fff;
+  border: 1px solid rgba(15, 34, 64, .06);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 34, 64, .04), 0 8px 24px rgba(15, 34, 64, .03);
+}
+
+.acc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.acc-table thead {
+  background: linear-gradient(to bottom, #F8FAFC, #F1F5F9);
+}
+.acc-table thead th {
+  padding: .875rem 1rem;
+  font-size: .7rem;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-align: left;
+  border-bottom: 1px solid #E2E8F0;
+}
+.acc-table thead th:first-child { padding-left: 1.5rem; }
+.acc-table thead th:last-child { padding-right: 1.5rem; text-align: right; }
+
+.acc-table tbody tr {
+  transition: background .15s ease;
+}
+.acc-table tbody tr:hover {
+  background: #FAFBFC;
+}
+.acc-table tbody tr:not(:last-child) td {
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.acc-table tbody td {
+  padding: 1rem;
+  font-size: .8125rem;
+  color: #475569;
+  vertical-align: middle;
+}
+.acc-table tbody td:first-child { padding-left: 1.5rem; }
+.acc-table tbody td:last-child { padding-right: 1.5rem; }
+
+/* User cell with avatar */
+.acc-user-cell {
+  display: flex;
+  align-items: center;
+  gap: .875rem;
+}
+.acc-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0f2240 0%, #1a365d 100%);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(15, 34, 64, .15);
+}
+.acc-avatar--admin {
+  background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+}
+.acc-avatar--staff {
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+}
+
+.acc-user-info {
+  min-width: 0;
+}
+.acc-user-name {
+  font-size: .875rem;
+  font-weight: 700;
+  color: #1E293B;
+  line-height: 1.3;
+}
+.acc-user-you {
+  display: inline-block;
+  font-size: .65rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  padding: .15rem .4rem;
+  border-radius: .25rem;
+  margin-left: .35rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+/* Email column */
+.acc-email {
+  color: #64748B;
+  font-size: .8125rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ROLE BADGES
+   ═══════════════════════════════════════════════════════════════════════════ */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .4rem .75rem;
+  border-radius: 2rem;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+.role-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.role-admin {
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+  color: #1D4ED8;
+  border: 1px solid rgba(29, 78, 216, .15);
+}
+.role-staff {
+  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+  color: #059669;
+  border: 1px solid rgba(5, 150, 105, .15);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   STATUS INDICATORS
+   ═══════════════════════════════════════════════════════════════════════════ */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .65rem;
+  border-radius: 2rem;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+}
+.status-on {
+  background: #10B981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, .2);
+}
+.status-on::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, .3);
+  animation: pulse 2s ease-in-out infinite;
+}
+.status-off {
+  background: #CBD5E1;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0; }
+}
+
+.status-active {
+  color: #059669;
+  background: #ECFDF5;
+}
+.status-inactive {
+  color: #64748B;
+  background: #F1F5F9;
+}
+
+/* Last login */
+.acc-last-login {
+  font-size: .8rem;
+  color: #94A3B8;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ACTION BUTTONS
+   ═══════════════════════════════════════════════════════════════════════════ */
+.acc-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+
+.acc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  padding: .4rem .65rem;
+  border: none;
+  border-radius: .5rem;
+  font-size: .7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s ease;
+  font-family: 'Inter', sans-serif;
+}
+.acc-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Button variants */
+.acc-btn--edit {
+  background: #F1F5F9;
+  color: #475569;
+}
+.acc-btn--edit:hover {
+  background: #E2E8F0;
+  color: #1E293B;
+}
+
+.acc-btn--activate {
+  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+  color: #059669;
+  border: 1px solid rgba(5, 150, 105, .15);
+}
+.acc-btn--activate:hover {
+  background: #D1FAE5;
+  box-shadow: 0 2px 6px rgba(5, 150, 105, .2);
+}
+
+.acc-btn--deactivate {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  color: #B45309;
+  border: 1px solid rgba(180, 83, 9, .15);
+}
+.acc-btn--deactivate:hover {
+  background: #FDE68A;
+  box-shadow: 0 2px 6px rgba(180, 83, 9, .2);
+}
+
+.acc-btn--reset {
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+  color: #1D4ED8;
+  border: 1px solid rgba(29, 78, 216, .15);
+}
+.acc-btn--reset:hover {
+  background: #DBEAFE;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, .2);
+}
+
+.acc-btn--delete {
+  background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+  color: #DC2626;
+  border: 1px solid rgba(220, 38, 38, .15);
+}
+.acc-btn--delete:hover {
+  background: #FECACA;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, .2);
+}
+
+/* Table footer */
+.acc-table-footer {
+  padding: .875rem 1.5rem;
+  border-top: 1px solid #F1F5F9;
+  background: #FAFBFC;
+  font-size: .8rem;
+  color: #64748B;
+}
+
+/* Empty state */
+.acc-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #94A3B8;
+}
+.acc-empty svg {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  opacity: .5;
+}
+.acc-empty-text {
+  font-size: .9rem;
+  font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOBILE CARDS
+   ═══════════════════════════════════════════════════════════════════════════ */
+.acc-card-list {
+  display: none;
+  flex-direction: column;
+  gap: 1rem;
+}
+@media (max-width: 768px) {
   .acc-table-wrap { display: none; }
   .acc-card-list  { display: flex; }
 }
+
 .acc-card {
-  background: #fff; border: 1px solid rgba(15,34,64,.07);
-  border-radius: 1rem; overflow: hidden;
-  box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 6px 16px rgba(15,34,64,.025);
+  background: #fff;
+  border: 1px solid rgba(15, 34, 64, .06);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 34, 64, .04), 0 8px 24px rgba(15, 34, 64, .03);
+  transition: transform .2s ease, box-shadow .2s ease;
 }
+.acc-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 34, 64, .08);
+}
+
 .acc-card-head {
-  display: flex; align-items: center; gap: .875rem;
-  padding: .875rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
 }
-.acc-avatar {
-  width: 42px; height: 42px; border-radius: 50%;
-  background: #0f2240; color: #fff;
-  font-size: .875rem; font-weight: 800;
-  display: flex; align-items: center; justify-content: center;
+
+.acc-card-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0f2240 0%, #1a365d 100%);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(15, 34, 64, .2);
+}
+
+.acc-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.acc-card-name {
+  font-size: .9375rem;
+  font-weight: 700;
+  color: #1E293B;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.acc-card-email {
+  font-size: .8rem;
+  color: #64748B;
+  margin-top: .15rem;
+  overflow-wrap: anywhere;
+}
+
+.acc-card-status {
   flex-shrink: 0;
 }
-.acc-card-name { font-size: .875rem; font-weight: 700; color: #1E293B; overflow-wrap: anywhere; }
-.acc-card-email { font-size: .73rem; color: #94A3B8; margin-top: .1rem; overflow-wrap: anywhere; }
+
 .acc-card-meta {
-  display: flex; align-items: center; gap: .5rem;
-  padding: .625rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem 1.25rem;
   border-top: 1px solid #F1F5F9;
-  background: #F8FAFC;
+  background: #FAFBFC;
   flex-wrap: wrap;
 }
+
+.acc-card-login {
+  font-size: .75rem;
+  color: #94A3B8;
+}
+
 .acc-card-actions {
-  display: flex; gap: .5rem; padding: .625rem 1rem; flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .5rem;
+  padding: .875rem 1.25rem;
   border-top: 1px solid #F1F5F9;
 }
-.acc-card-actions .btn { flex: 1; min-width: 82px; justify-content: center; font-size: .75rem; }
+.acc-card-actions .acc-btn {
+  justify-content: center;
+  padding: .55rem .75rem;
+  font-size: .75rem;
+}
+.acc-card-actions .acc-btn--full {
+  grid-column: span 2;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODAL DIALOGS
+   ═══════════════════════════════════════════════════════════════════════════ */
+.acc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15x: 1; min-width: 82px; justify-content: center; font-size: .75rem; }
 
 /* Role badge colors */
-.role-admin { background: #EFF6FF; color: #1D4ED8; }
-.role-staff  { background: #F0FDF4; color: #15803D; }
+.role-admin     { background: #EFF6FF; color: #1D4ED8; }
+.role-organizer { background: #F0FDF4; color: #15803D; }
 
 /* Status dot */
 .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
@@ -112,7 +677,7 @@
   <div class="acc-toolbar">
     <div>
       <h1 class="pgtitle" style="font-size:1.1rem;">User Accounts</h1>
-      <p class="pgsub" style="font-size:.75rem;">Manage admin and staff accounts.</p>
+      <p class="pgsub" style="font-size:.75rem;">Manage administrator and organizer accounts.</p>
     </div>
     <button onclick="openModal('addAccount')" class="btn btn-navy btn-sm">
       <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -120,23 +685,25 @@
     </button>
   </div>
 
-  {{-- Stats --}}
-  <div class="acc-stats">
-    <div class="acc-stat">
-      <div class="acc-stat-num">{{ $counts['total'] }}</div>
-      <div class="acc-stat-lbl">Total</div>
-    </div>
-    <div class="acc-stat">
-      <div class="acc-stat-num" style="color:#1D4ED8;">{{ $counts['admin'] }}</div>
-      <div class="acc-stat-lbl">Admins</div>
-    </div>
-    <div class="acc-stat">
-      <div class="acc-stat-num" style="color:#15803D;">{{ $counts['staff'] }}</div>
-      <div class="acc-stat-lbl">Staff</div>
-    </div>
-    <div class="acc-stat">
-      <div class="acc-stat-num" style="color:#10B981;">{{ $counts['active'] }}</div>
-      <div class="acc-stat-lbl">Active</div>
+  {{-- Stats — horizontal scrollable row --}}
+  <div style="overflow-x:auto;margin-bottom:1.5rem;padding-bottom:.25rem;">
+    <div style="display:flex;gap:.75rem;min-width:max-content;">
+      @foreach([
+        ['Total',      $counts['total'],     '#6366F1'],
+        ['Admins',     $counts['admin'],     '#3B82F6'],
+        ['Organizers', $counts['organizer'], '#10B981'],
+        ['Active',     $counts['active'],    '#8B5CF6'],
+      ] as [$label, $val, $color])
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:.75rem;padding:.875rem 1.25rem;min-width:130px;display:flex;align-items:center;gap:.75rem;">
+        <div style="width:32px;height:32px;border-radius:.5rem;background:{{ $color }}15;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <div style="width:9px;height:9px;border-radius:50%;background:{{ $color }};"></div>
+        </div>
+        <div>
+          <div style="font-size:1.4rem;font-weight:800;color:{{ $color }};line-height:1;">{{ $val }}</div>
+          <div style="font-size:.7rem;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-top:.1rem;">{{ $label }}</div>
+        </div>
+      </div>
+      @endforeach
     </div>
   </div>
 
@@ -156,7 +723,7 @@
               style="appearance:none;-webkit-appearance:none;padding:.48rem 2.1rem .48rem .8rem;border:1px solid #E2E8F0;border-radius:.5rem;font-size:.8rem;font-weight:500;color:#374151;background:#F8FAFC;cursor:pointer;outline:none;font-family:'Inter',sans-serif;">
         <option value="">All Roles</option>
         <option value="admin" {{ request('role')==='admin'?'selected':'' }}>Admin</option>
-        <option value="staff" {{ request('role')==='staff'?'selected':'' }}>Staff</option>
+        <option value="organizer" {{ request('role')==='organizer'?'selected':'' }}>Organizer</option>
       </select>
       <svg style="position:absolute;right:.5rem;top:50%;transform:translateY(-50%);pointer-events:none;width:12px;height:12px;color:#64748B;"
            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -196,8 +763,8 @@
             </td>
             <td style="font-size:.8rem;color:#374151;">{{ $a->email }}</td>
             <td>
-              <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-staff' }}" style="font-size:.68rem;">
-                {{ $a->role === 'admin' ? 'Administrator' : 'MGSO Staff' }}
+              <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-organizer' }}" style="font-size:.68rem;">
+                {{ $a->role === 'admin' ? 'Administrator' : ($a->role === 'organizer' ? 'Organizer' : ucfirst($a->role)) }}
               </span>
             </td>
             <td>
@@ -264,8 +831,8 @@
         </span>
       </div>
       <div class="acc-card-meta">
-        <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-staff' }}" style="font-size:.68rem;">
-          {{ $a->role === 'admin' ? 'Administrator' : 'MGSO Staff' }}
+        <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-organizer' }}" style="font-size:.68rem;">
+          {{ $a->role === 'admin' ? 'Administrator' : ($a->role === 'organizer' ? 'Organizer' : ucfirst($a->role)) }}
         </span>
         <span style="font-size:.72rem;color:#94A3B8;margin-left:auto;">
           Last login: {{ $a->last_login_at ? \Carbon\Carbon::parse($a->last_login_at)->diffForHumans() : 'Never' }}
@@ -307,7 +874,7 @@
     <div class="mhead">
       <div>
         <div style="font-size:.95rem;font-weight:800;color:#0f2240;">Add New Account</div>
-        <div style="font-size:.73rem;color:#94A3B8;margin-top:.1rem;">Create an admin or staff account</div>
+        <div style="font-size:.73rem;color:#94A3B8;margin-top:.1rem;">Create an administrator or organizer account</div>
       </div>
       <button onclick="closeModal('addAccount')" style="background:#F1F5F9;border:none;cursor:pointer;width:28px;height:28px;border-radius:.375rem;font-size:1.1rem;color:#64748B;display:flex;align-items:center;justify-content:center;">&times;</button>
     </div>
@@ -327,7 +894,7 @@
           <select name="role" class="fi" required>
             <option value="">Select role…</option>
             <option value="admin">Administrator — Full access</option>
-            <option value="staff">MGSO Staff — Limited access</option>
+            <option value="organizer">Organizer — Event portal access</option>
           </select>
         </div>
         <div>
@@ -373,8 +940,8 @@
         <div>
           <label class="fl">Role</label>
           <select name="role" class="fi" {{ $a->id==session('admin_id') ? 'disabled' : '' }}>
-            <option value="admin"  {{ $a->role==='admin' ? 'selected' : '' }}>Administrator</option>
-            <option value="staff"  {{ $a->role==='staff' ? 'selected' : '' }}>MGSO Staff</option>
+            <option value="admin" {{ $a->role==='admin' ? 'selected' : '' }}>Administrator</option>
+            <option value="organizer" {{ $a->role==='organizer' ? 'selected' : '' }}>Organizer</option>
           </select>
           @if($a->id==session('admin_id'))
             <input type="hidden" name="role" value="{{ $a->role }}"/>

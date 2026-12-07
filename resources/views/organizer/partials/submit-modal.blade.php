@@ -1,27 +1,9 @@
 @php
-    // Pull ALL future booked dates from gymnasium_schedules
-    $bookedDates = [];
-    try {
-        $rows = \Illuminate\Support\Facades\DB::table('gymnasium_schedules')
-            ->whereNull('deleted_at')
-            ->whereIn('status', ['approved', 'reserved'])
-            ->where('event_date', '>=', now()->toDateString())
-            ->where('event_date', '<=', now()->addMonths(6)->toDateString())
-            ->select('event_date', 'event_title', 'start_time', 'end_time')
-            ->orderBy('event_date')
-            ->get();
-
-        foreach ($rows as $row) {
-            $d = $row->event_date;
-            if (!isset($bookedDates[$d])) $bookedDates[$d] = [];
-            $bookedDates[$d][] = [
-                'title' => $row->event_title,
-                'time'  => date('g:i A', strtotime($row->start_time))
-                         . ' – '
-                         . date('g:i A', strtotime($row->end_time)),
-            ];
-        }
-    } catch (\Throwable) {}
+    // Pull ALL future booked dates from gymnasium_schedules (expanding 1-row date ranges)
+    $bookedDates = \App\Support\DateRangeHelper::occupiedDatesMap(
+        now()->toDateString(),
+        now()->addMonths(6)->toDateString()
+    );
 
     $minDate  = now()->addDays(3)->format('Y-m-d');
     $today    = now()->format('Y-m-d');
@@ -146,10 +128,10 @@
                         </div>
                     </div>
 
-                    <div class="submit-row-3">
+                    <div class="submit-row-2">
                         <div class="submit-date-col">
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.3rem;">
-                                <label class="fl" style="margin-bottom:0;">Requested Date <span style="color:#EF4444;">*</span></label>
+                                <label class="fl" style="margin-bottom:0;">Start Date <span style="color:#EF4444;">*</span></label>
                                 <button type="button" class="submit-cal-link" onclick="switchSubmitTab('calendar')">
                                     Check Calendar &rarr;
                                 </button>
@@ -158,6 +140,15 @@
                                    class="fi" required min="{{ $minDate }}"
                                    onchange="onModalDateChange(this.value)"/>
                         </div>
+                        <div>
+                            <label class="fl">End Date <span style="font-weight:400;color:#94A3B8;">(optional)</span></label>
+                            <input id="modal_end_date" name="end_date" type="date"
+                                   class="fi" min="{{ $minDate }}"
+                                   onchange="checkModalRangeConflict()"/>
+                        </div>
+                    </div>
+
+                    <div class="submit-row-2">
                         <div>
                             <label class="fl">Start Time <span style="color:#EF4444;">*</span></label>
                             <input name="start_time" type="time" class="fi" required value="{{ session('organizer_settings.default_start_time', '') }}"/>
@@ -175,7 +166,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
                         </svg>
                         <div>
-                            <strong>Schedule conflict detected.</strong>
+                            <strong>This date is already occupied.</strong>
                             <div id="conflictDetail" style="margin-top:.2rem;font-weight:400;"></div>
                         </div>
                     </div>
@@ -206,7 +197,7 @@
 
                 <div class="mfoot">
                     <button type="button" onclick="closeModal('submitModal')" class="btn btn-ghost btn-sm">Cancel</button>
-                    <button type="submit" class="btn btn-gold btn-sm">
+                    <button type="submit" id="submitReqBtn" class="btn btn-gold btn-sm">
                         <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
                         </svg>
@@ -325,7 +316,7 @@ function renderCalendar() {
         } else if (past) {
             bg = 'transparent'; color = '#CBD5E1'; cursor = 'not-allowed';
         } else if (booked) {
-            bg = '#FEE2E2'; color = '#991B1B'; cursor = 'pointer';
+            bg = '#FEE2E2'; color = '#991B1B'; cursor = 'not-allowed';
         } else {
             bg = '#D1FAE5'; color = '#065F46'; cursor = 'pointer';
         }
@@ -333,13 +324,13 @@ function renderCalendar() {
         if (isToday && !selThis) outline = '2px solid #C6922A';
 
         var title = booked
-            ? '⚠ Booked: ' + Object.values(BOOKED[ds]).map(function(e){ return e.title; }).join(', ')
+            ? 'Unavailable (Booked): ' + Object.values(BOOKED[ds]).map(function(e){ return e.title; }).join(', ')
             : (past ? 'Past date' : 'Available — click to select');
 
         html += '<div'
             + ' class="cal-day-cell"'
             + ' title="' + title.replace(/"/g,"'") + '"'
-            + ((!past) ? ' onclick="calPickDate(\'' + ds + '\')"' : '')
+            + ((!past && !booked) ? ' onclick="calPickDate(\'' + ds + '\')"' : '')
             + ' style="'
             + 'font-weight:' + fw + ';'
             + 'background:' + bg + ';color:' + color + ';'
@@ -368,7 +359,7 @@ function renderEventsList() {
             hasEvents = true;
             var d = new Date(ds + 'T00:00:00');
             var label = d.toLocaleDateString('en-PH', {month:'short', day:'numeric', weekday:'short'});
-            html += '<div style="margin-bottom:.35rem;padding:.4rem .6rem;background:#fff;border:1px solid #E2E8F0;border-radius:.375rem;cursor:pointer;" onclick="calPickDate(\'' + ds + '\')">';
+            html += '<div style="margin-bottom:.35rem;padding:.4rem .6rem;background:#fff;border:1px solid #E2E8F0;border-radius:.375rem;cursor:default;">';
             html += '<div style="font-size:.68rem;font-weight:700;color:#374151;">' + label + '</div>';
             BOOKED[ds].forEach(function(ev) {
                 html += '<div style="font-size:.63rem;color:#EF4444;margin-top:.1rem;">• ' + ev.title + ' <span style="color:#94A3B8;">(' + ev.time + ')</span></div>';
@@ -434,7 +425,7 @@ function updateCalMobAction(ds) {
 }
 
 function calPickDate(ds) {
-    if (ds < MIN_DATE) return;
+    if (ds < MIN_DATE || BOOKED[ds]) return;
     CAL_SELECTED = ds;
 
     // Fill the date input
@@ -452,26 +443,59 @@ function onModalDateChange(ds) {
 
     CAL_SELECTED = ds;
 
+    var endEl = document.getElementById('modal_end_date');
+    if (endEl) {
+        endEl.min = ds;
+        if (endEl.value && endEl.value < ds) {
+            endEl.value = ds;
+        }
+    }
+
     // Sync calendar to that month
     var parts = ds.split('-');
     calYear  = parseInt(parts[0]);
     calMonth = parseInt(parts[1]);
     renderCalendar();
     updateCalMobAction(ds);
+    checkModalRangeConflict();
+}
 
-    // Show conflict / available notice
+function checkModalRangeConflict() {
+    var startEl = document.getElementById('modal_event_date');
+    var endEl   = document.getElementById('modal_end_date');
+    var ds      = startEl ? startEl.value : '';
+    if (!ds) return;
+
+    var endDs = (endEl && endEl.value && endEl.value >= ds) ? endEl.value : ds;
     var conflict  = document.getElementById('conflictNotice');
     var available = document.getElementById('availableNotice');
     var detail    = document.getElementById('conflictDetail');
 
-    if (BOOKED[ds]) {
-        var events = BOOKED[ds].map(function(e){ return e.title + ' (' + e.time + ')'; }).join('; ');
-        if (detail) detail.textContent = 'Existing: ' + events;
+    var hits = [];
+    var cur  = new Date(ds + 'T00:00:00');
+    var last = new Date(endDs + 'T00:00:00');
+    var guard = 0;
+    while (cur <= last && guard < 90) {
+        var key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
+        if (BOOKED[key]) {
+            BOOKED[key].forEach(function(e) {
+                hits.push((endDs !== ds ? key + ': ' : '') + e.title + ' (' + e.time + ')');
+            });
+        }
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+    }
+
+    var submitBtn = document.getElementById('submitReqBtn');
+    if (hits.length > 0) {
+        if (detail) detail.textContent = 'Existing schedule: ' + hits.join('; ') + ' — Please pick an available date.';
         conflict.style.display  = 'flex';
         available.style.display = 'none';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.style.opacity = '.5'; submitBtn.style.cursor = 'not-allowed'; }
     } else {
         conflict.style.display  = 'none';
         available.style.display = 'flex';
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.style.opacity = ''; submitBtn.style.cursor = ''; }
     }
 }
 
@@ -503,6 +527,7 @@ function openSubmitWithPrefill(data) {
         if (data.start_time !== undefined)         setVal('start_time', data.start_time);
         if (data.end_time !== undefined)           setVal('end_time', data.end_time);
         if (data.event_description !== undefined)  setVal('event_description', data.event_description);
+        if (data.end_date !== undefined) setVal('end_date', data.end_date);
         if (data.event_date !== undefined) {
             setVal('event_date', data.event_date);
             onModalDateChange(data.event_date);
