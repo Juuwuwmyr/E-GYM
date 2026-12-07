@@ -96,7 +96,7 @@ class PushSubscriptionController extends Controller
         if (!WebPushService::isConfigured()) {
             return response()->json([
                 'ok'      => false,
-                'message' => 'VAPID keys are not configured yet. Run php artisan pwa:vapid-keys on the server.',
+                'message' => 'Push notifications are not enabled on the server yet.',
             ], 422);
         }
 

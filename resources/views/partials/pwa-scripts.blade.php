@@ -101,17 +101,6 @@ html[data-theme="dark"] .pwa-ios-card {
         display: none;
     }
 }
-html[data-theme="dark"] .pwa-notif-controls {
-    background: #1B1B1B !important;
-    border-top-color: #2E2E2E !important;
-}
-html[data-theme="dark"] .pwa-notif-controls [data-pwa-install-row] {
-    border-top-color: #333 !important;
-}
-html[data-theme="dark"] .pwa-notif-controls [data-pwa-disable-push] {
-    border-color: #3B3B3B !important;
-    color: #A3A3A3 !important;
-}
 </style>
 
 <div id="pwaIosInstallModal" role="dialog" aria-modal="true" aria-labelledby="pwaIosTitle">
@@ -255,78 +244,7 @@ html[data-theme="dark"] .pwa-notif-controls [data-pwa-disable-push] {
 
     function syncControlUi(sub) {
         syncInstallTriggers();
-
-        var hasPush = ('Notification' in window) && ('serviceWorker' in navigator) && ('PushManager' in window);
         var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
-        var standalone = isAppInstalledMode();
-
-        document.querySelectorAll('[data-pwa-controls]').forEach(function (box) {
-            var statusEl = box.querySelector('[data-pwa-push-status]');
-            var enableBtn = box.querySelector('[data-pwa-enable-push]');
-            var testBtn = box.querySelector('[data-pwa-test-push]');
-            var disableBtn = box.querySelector('[data-pwa-disable-push]');
-            var iosHint = box.querySelector('[data-pwa-ios-hint]');
-
-            if (iosHint) {
-                iosHint.style.display = (isIos && !standalone) ? 'block' : 'none';
-            }
-
-            if (!hasPush) {
-                if (statusEl) statusEl.textContent = (isIos && !standalone) ? 'Install to Home Screen for Alerts' : 'Push unsupported on this browser';
-                if (enableBtn) enableBtn.style.display = 'none';
-                if (testBtn) testBtn.style.display = 'none';
-                if (disableBtn) disableBtn.style.display = 'none';
-                return;
-            }
-
-            if (!VAPID_PUBLIC) {
-                if (!('Notification' in window)) {
-                    if (statusEl) statusEl.textContent = 'Notifications unsupported';
-                    if (enableBtn) enableBtn.style.display = 'none';
-                    if (testBtn) testBtn.style.display = 'none';
-                    if (disableBtn) disableBtn.style.display = 'none';
-                    return;
-                }
-                if (perm === 'denied') {
-                    if (statusEl) { statusEl.textContent = 'Alerts blocked in browser settings'; statusEl.style.color = '#DC2626'; }
-                    if (enableBtn) enableBtn.style.display = 'none';
-                    if (testBtn) testBtn.style.display = 'none';
-                    if (disableBtn) disableBtn.style.display = 'none';
-                } else if (perm === 'granted') {
-                    if (statusEl) { statusEl.textContent = 'Phone Alerts: Active (Live)'; statusEl.style.color = '#059669'; }
-                    if (enableBtn) enableBtn.style.display = 'none';
-                    if (testBtn) testBtn.style.display = 'inline-block';
-                    if (disableBtn) disableBtn.style.display = 'none';
-                } else {
-                    if (statusEl) { statusEl.textContent = 'Phone Alerts: Off'; statusEl.style.color = '#64748B'; }
-                    if (enableBtn) enableBtn.style.display = 'inline-block';
-                    if (testBtn) testBtn.style.display = 'none';
-                    if (disableBtn) disableBtn.style.display = 'none';
-                }
-                return;
-            }
-
-            if (perm === 'denied') {
-                if (statusEl) { statusEl.textContent = 'Alerts blocked in browser settings'; statusEl.style.color = '#DC2626'; }
-                if (enableBtn) enableBtn.style.display = 'none';
-                if (testBtn) testBtn.style.display = 'none';
-                if (disableBtn) disableBtn.style.display = 'none';
-                return;
-            }
-
-            if (sub && perm === 'granted') {
-                if (statusEl) { statusEl.textContent = 'Phone Alerts: Active'; statusEl.style.color = '#059669'; }
-                if (enableBtn) enableBtn.style.display = 'none';
-                if (testBtn) testBtn.style.display = 'inline-block';
-                if (disableBtn) disableBtn.style.display = 'inline-block';
-            } else {
-                if (statusEl) { statusEl.textContent = 'Phone Alerts: Off'; statusEl.style.color = '#64748B'; }
-                if (enableBtn) enableBtn.style.display = 'inline-block';
-                if (testBtn) testBtn.style.display = 'none';
-                if (disableBtn) disableBtn.style.display = 'none';
-            }
-        });
-
         updateFloatingPrompt(sub, perm);
     }
 
@@ -429,7 +347,7 @@ html[data-theme="dark"] .pwa-notif-controls [data-pwa-disable-push] {
             }
             if (!VAPID_PUBLIC || !('serviceWorker' in navigator) || !('PushManager' in window)) {
                 syncControlUi(null);
-                notifyUser('Browser alerts enabled! (Run php artisan pwa:vapid-keys on EC2 for closed-browser push.)');
+                notifyUser('Notifications enabled!');
                 return null;
             }
             return navigator.serviceWorker.ready.then(function (reg) {
@@ -541,24 +459,56 @@ html[data-theme="dark"] .pwa-notif-controls [data-pwa-disable-push] {
                 return;
             }
             return reg.pushManager.getSubscription().then(function (sub) {
-                syncControlUi(sub);
-                if (sub && SUBSCRIBE_URL && Notification.permission === 'granted') {
-                    var syncKey = 'mgso_push_synced_' + PWA_ROLE + '_' + PWA_USER_ID;
-                    var lastSync = 0;
-                    try { lastSync = parseInt(sessionStorage.getItem(syncKey) || '0', 10); } catch (e) {}
-                    if (Date.now() - lastSync > 3600000) {
-                        var json = sub.toJSON();
-                        postJson(SUBSCRIBE_URL, {
-                            endpoint: sub.endpoint,
-                            keys: json.keys || {},
-                            contentEncoding: (PushManager.supportedContentEncodings && PushManager.supportedContentEncodings[0]) || 'aes128gcm'
-                        }).then(function (r) {
-                            if (r.ok) {
-                                try { sessionStorage.setItem(syncKey, String(Date.now())); } catch (e) {}
-                            }
-                        }).catch(function () {});
-                    }
+                var perm = ('Notification' in window) ? Notification.permission : 'default';
+
+                if (VAPID_PUBLIC && SUBSCRIBE_URL && perm === 'granted') {
+                    var prevKey = '';
+                    try { prevKey = localStorage.getItem('mgso_vapid_pub') || ''; } catch (e) {}
+
+                    var ensureSub = function () {
+                        if (sub && prevKey && prevKey !== VAPID_PUBLIC) {
+                            return sub.unsubscribe().catch(function () {}).then(function () {
+                                return reg.pushManager.subscribe({
+                                    userVisibleOnly: true,
+                                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC)
+                                });
+                            });
+                        }
+                        if (!sub) {
+                            return reg.pushManager.subscribe({
+                                userVisibleOnly: true,
+                                applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC)
+                            });
+                        }
+                        return Promise.resolve(sub);
+                    };
+
+                    return ensureSub().then(function (activeSub) {
+                        syncControlUi(activeSub);
+                        if (!activeSub) return;
+                        try { localStorage.setItem('mgso_vapid_pub', VAPID_PUBLIC); } catch (e) {}
+
+                        var syncKey = 'mgso_push_synced_' + PWA_ROLE + '_' + PWA_USER_ID + '_' + VAPID_PUBLIC.slice(0, 12);
+                        var lastSync = 0;
+                        try { lastSync = parseInt(sessionStorage.getItem(syncKey) || '0', 10); } catch (e) {}
+                        if (!sub || prevKey !== VAPID_PUBLIC || (Date.now() - lastSync > 3600000)) {
+                            var json = activeSub.toJSON();
+                            postJson(SUBSCRIBE_URL, {
+                                endpoint: activeSub.endpoint,
+                                keys: json.keys || {},
+                                contentEncoding: (PushManager.supportedContentEncodings && PushManager.supportedContentEncodings[0]) || 'aes128gcm'
+                            }).then(function (r) {
+                                if (r.ok) {
+                                    try { sessionStorage.setItem(syncKey, String(Date.now())); } catch (e) {}
+                                }
+                            }).catch(function () {});
+                        }
+                    }).catch(function () {
+                        syncControlUi(sub);
+                    });
                 }
+
+                syncControlUi(sub);
             });
         }).catch(function () {
             syncControlUi(null);

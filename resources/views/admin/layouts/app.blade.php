@@ -705,8 +705,6 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
         @endforeach
         </div>
 
-        @include('partials.pwa-push-bar')
-
         <div style="padding:.45rem .75rem;border-top:1px solid #F1F5F9;text-align:center;">
           <a href="{{ route('admin.requests.index') }}" style="font-size:.75rem;color:#0f2240;font-weight:600;text-decoration:none;">View all requests →</a>
         </div>
