@@ -39,9 +39,8 @@ class AuthController extends Controller
             'last_login_ip' => $request->ip(),
         ]);
 
-        // Admin/staff -> redirect to admin panel cleanly
+        // Admin/staff -> redirect to admin panel
         if (isset($user->role) && in_array($user->role, ['admin', 'staff'], true)) {
-            $request->session()->regenerate();
             $request->session()->forget(['organizer_id', 'organizer_name', 'organizer_email', 'organizer_settings']);
             $request->session()->put([
                 'admin_logged_in' => true,
@@ -50,18 +49,19 @@ class AuthController extends Controller
                 'admin_email'     => $user->email,
                 'admin_role'      => $user->role,
             ]);
+            $request->session()->save();
             return redirect()->route('admin.dashboard')
                 ->with('success', 'Login successful. Welcome back!');
         }
 
-        // Organizer -> regenerate session to prevent session fixation
-        $request->session()->regenerate();
+        // Organizer
         $request->session()->forget(['admin_logged_in', 'admin_id', 'admin_name', 'admin_email', 'admin_role']);
         $request->session()->put([
             'organizer_id'    => (int) $user->id,
             'organizer_name'  => $user->name,
             'organizer_email' => $user->email,
         ]);
+        $request->session()->save();
 
         return redirect()->route('organizer.dashboard')
             ->with('success', 'Login successful. Welcome back!');
@@ -84,13 +84,13 @@ class AuthController extends Controller
             'updated_at' => now(),
         ]);
 
-        $request->session()->regenerate();
         $request->session()->forget(['admin_logged_in', 'admin_id', 'admin_name', 'admin_email', 'admin_role']);
         $request->session()->put([
             'organizer_id'    => (int) $id,
             'organizer_name'  => $name,
             'organizer_email' => $email,
         ]);
+        $request->session()->save();
 
         $firstName = explode(' ', trim($name))[0] ?: 'Organizer';
 

@@ -40,7 +40,6 @@ class AuthController extends Controller
             'last_login_ip' => $request->ip(),
         ]);
 
-        $request->session()->regenerate();
         $request->session()->forget(['organizer_id', 'organizer_name', 'organizer_email', 'organizer_settings']);
         $request->session()->put([
             'admin_logged_in' => true,
@@ -49,6 +48,7 @@ class AuthController extends Controller
             'admin_email'     => $user->email,
             'admin_role'      => $user->role,
         ]);
+        $request->session()->save();
 
         $this->log((int) $user->id, $user->name, $user->email, 'Login', 'Auth',
             "User {$user->name} logged in successfully.", 'info', $request);

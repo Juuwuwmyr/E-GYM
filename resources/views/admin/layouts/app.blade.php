@@ -571,6 +571,84 @@ html[data-theme="dark"] [style*="color:#1E293B"],
 html[data-theme="dark"] [style*="color:#111827"],
 html[data-theme="dark"] [style*="color:#374151"] { color:#E8E8E8 !important; }
 html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
+
+/* ── Calendar cell fixes ── */
+html[data-theme="dark"] .cal-cell { background:#212121 !important; border-color:#2E2E2E !important; }
+html[data-theme="dark"] .cal-cell:hover { background:#2A2A2A !important; border-color:#C6922A !important; }
+html[data-theme="dark"] .cal-cell.today { background:#1A1A1A !important; border-color:#C6922A !important; }
+html[data-theme="dark"] .cal-cell.past { background:#1C1C1C !important; }
+html[data-theme="dark"] .cal-cell-num { color:#E0E0E0 !important; }
+html[data-theme="dark"] .cal-cell.today .cal-cell-num { background:#C6922A !important; color:#fff !important; }
+html[data-theme="dark"] .cal-cell.past .cal-cell-num { color:#555 !important; }
+html[data-theme="dark"] .cal-day-headers,
+html[data-theme="dark"] .cal-grid-wrap { background:#212121 !important; border-color:#2E2E2E !important; }
+html[data-theme="dark"] .cal-legend { background:#212121 !important; border-top-color:#2E2E2E !important; }
+html[data-theme="dark"] .cal-more { color:#9E9E9E !important; }
+
+/* ── Stat cards (inline style overrides) ── */
+html[data-theme="dark"] [style*="background:#fff;border:1px solid #E2E8F0"] { background:#212121 !important; border-color:#2F2F2F !important; }
+html[data-theme="dark"] [style*="border:1px solid #E2E8F0;border-radius:.75rem"] { background:#212121 !important; border-color:#2F2F2F !important; }
+html[data-theme="dark"] [style*="border:1px solid #E2E8F0;border-radius:.875rem"] { background:#212121 !important; border-color:#2F2F2F !important; }
+
+/* ── Search & filter bars ── */
+html[data-theme="dark"] [style*="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.5rem"] { background:#1A1A1A !important; border-color:#353535 !important; }
+html[data-theme="dark"] [style*="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.875rem"] { background:#1A1A1A !important; border-color:#353535 !important; }
+html[data-theme="dark"] [style*="background:#F8FAFC;border:1px solid #E2E8F0;padding:.45rem .75rem"] { background:#1A1A1A !important; border-color:#353535 !important; }
+
+/* ── Table rows & borders ── */
+html[data-theme="dark"] [style*="border-top:1px solid #F8FAFC"] { border-top-color:#2C2C2C !important; }
+html[data-theme="dark"] [style*="border-bottom:1px solid #F8FAFC"] { border-bottom-color:#2C2C2C !important; }
+html[data-theme="dark"] [style*="border-top:1px solid #F1F5F9"] { border-top-color:#2C2C2C !important; }
+html[data-theme="dark"] [style*="border-bottom:1px solid #F1F5F9"] { border-bottom-color:#2C2C2C !important; }
+html[data-theme="dark"] [style*="background:#F8FAFC"] { background:#272727 !important; }
+html[data-theme="dark"] [style*="background:#FAFAFA"] { background:#252525 !important; }
+html[data-theme="dark"] [style*="background:#FAFBFC"] { background:#252525 !important; }
+
+/* ── Text color overrides ── */
+html[data-theme="dark"] [style*="color:#94A3B8"] { color:#707070 !important; }
+html[data-theme="dark"] [style*="color:#64748B"] { color:#888 !important; }
+html[data-theme="dark"] [style*="color:#6B7280"] { color:#888 !important; }
+html[data-theme="dark"] [style*="color:#1E293B"] { color:#E8E8E8 !important; }
+html[data-theme="dark"] [style*="color:#374151"] { color:#D0D0D0 !important; }
+
+/* ── Accounts page ── */
+html[data-theme="dark"] .acc-table-wrap,
+html[data-theme="dark"] .acc-search { background:#212121 !important; border-color:#2F2F2F !important; }
+html[data-theme="dark"] .acc-table thead { background:#272727 !important; }
+html[data-theme="dark"] .acc-table thead th { color:#9E9E9E !important; border-bottom-color:#303030 !important; }
+html[data-theme="dark"] .acc-table tbody tr:hover { background:#292929 !important; }
+html[data-theme="dark"] .acc-table tbody td { color:#D6D6D6 !important; border-bottom-color:#2C2C2C !important; }
+html[data-theme="dark"] .acc-avatar { box-shadow:0 2px 8px rgba(0,0,0,.4) !important; }
+html[data-theme="dark"] .acc-card-meta { background:#272727 !important; border-top-color:#2E2E2E !important; }
+html[data-theme="dark"] .acc-card-actions { border-top-color:#2E2E2E !important; }
+html[data-theme="dark"] .role-admin { background:#1E2D4A !important; }
+html[data-theme="dark"] .role-staff  { background:#0D2B1E !important; }
+
+/* ── Schedule page panels ── */
+html[data-theme="dark"] .sched-toolbar { background:#181818 !important; }
+html[data-theme="dark"] .sched-grid { background:#181818 !important; }
+html[data-theme="dark"] [style*="background:#EEF2FF"] { background:#1E2040 !important; }
+html[data-theme="dark"] [style*="background:#EDE9FE"] { background:#1E1A2E !important; }
+html[data-theme="dark"] [style*="background:#D1FAE5"] { background:#0C2018 !important; }
+html[data-theme="dark"] [style*="background:#FEE2E2"] { background:#2C1010 !important; }
+html[data-theme="dark"] [style*="background:#FEF3C7"] { background:#2A1E00 !important; }
+html[data-theme="dark"] [style*="background:#F0FDF4"] { background:#0D2016 !important; }
+html[data-theme="dark"] [style*="background:#EFF6FF"] { background:#0D1E30 !important; }
+
+/* ── Breadcrumb bar ── */
+html[data-theme="dark"] .breadbar { background:#1F1F1F !important; border-bottom-color:#2E2E2E !important; }
+html[data-theme="dark"] .bc a,
+html[data-theme="dark"] .bcsep { color:#707070 !important; }
+html[data-theme="dark"] .bccur { color:#E8E8E8 !important; }
+
+/* ── Flash banners ── */
+html[data-theme="dark"] [style*="background:#D1FAE5;border-bottom"] { background:#0C2018 !important; border-color:#1A4030 !important; }
+html[data-theme="dark"] [style*="background:#FEE2E2;border-bottom"] { background:#2C1010 !important; border-color:#4A1A1A !important; }
+
+/* ── pgbody text ── */
+html[data-theme="dark"] .pgbody { background:#181818; }
+html[data-theme="dark"] .pgtitle { color:#F5F5F5 !important; }
+html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
 </style>
 </head>
 <body>
