@@ -269,7 +269,10 @@
   position: relative;
   overflow: hidden;
   box-shadow: inset 0 0 0 1px var(--sched-border-light);
+  touch-action: manipulation;
+  user-select: none;
 }
+.cal-cell-num, .cal-event-pill, .cal-more { pointer-events: none; }
 .cal-cell:not(.empty):hover {
   box-shadow: var(--sched-shadow-md), inset 0 0 0 1px var(--sched-border);
   transform: translateY(-2px);
@@ -299,6 +302,7 @@
   background: linear-gradient(90deg, var(--sched-primary), var(--sched-primary-dark));
   opacity: 0;
   transition: var(--sched-transition);
+  pointer-events: none;
 }
 .cal-cell.has-events:hover::after {
   opacity: 1;
@@ -627,7 +631,7 @@ html[data-theme="dark"] .conflict-result.bad { background: rgba(239, 68, 68, 0.1
       <h1 class="pgtitle" style="font-size:1.1rem;">Schedule Management</h1>
       <p class="pgsub" style="font-size:.75rem;">Approved requests appear automatically.</p>
     </div>
-    <button onclick="openModal('addEvent')" class="btn btn-navy btn-sm">
+    <button onclick="openAddEventModal()" class="btn btn-navy btn-sm">
       <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
       Add Event
     </button>
@@ -849,7 +853,7 @@ html[data-theme="dark"] .conflict-result.bad { background: rgba(239, 68, 68, 0.1
 
         <div class="cal-cells">
           @for($i = 0; $i < $startDay; $i++)
-            <div class="cal-cell empty" onclick="openModal('addEvent')" style="cursor:pointer;"></div>
+            <div class="cal-cell empty" onclick="openAddEventModal()" style="cursor:pointer;"></div>
           @endfor
 
           @for($d = 1; $d <= $daysInMonth; $d++)
@@ -1147,30 +1151,31 @@ function initAdminSchedulePanels() {
 }
 initAdminSchedulePanels();
 
-var ADMIN_BOOKED = @json($occupiedDates ?? []);
+window.ADMIN_BOOKED = @json($occupiedDates ?? []);
+var ADMIN_BOOKED = window.ADMIN_BOOKED;
 
-function openAddEventModal(dateStr) {
+window.openAddEventModal = function(dateStr) {
+  var target   = dateStr || '{{ now()->format('Y-m-d') }}';
   var dateFrom = document.getElementById('addDateFrom');
   var dateTo   = document.getElementById('addDateTo');
-  if (dateFrom && dateStr) { dateFrom.value = dateStr; }
-  if (dateTo   && dateStr) { dateTo.value   = dateStr; }
+  if (dateFrom) { dateFrom.value = target; }
+  if (dateTo)   { dateTo.value   = target; dateTo.min = target; }
   syncDateTo();
   checkAddEventRange();
   openModal('addEvent');
-}
+};
 
-function syncDateTo() {
+window.syncDateTo = function() {
   var from = document.getElementById('addDateFrom');
   var to   = document.getElementById('addDateTo');
   if (!from || !to) return;
-  // Keep end date >= start date
-  if (to.value < from.value) {
+  if (!to.value || to.value < from.value) {
     to.value = from.value;
   }
   to.min = from.value;
-}
+};
 
-function checkAddEventRange() {
+window.checkAddEventRange = function() {
   var fromEl = document.getElementById('addDateFrom');
   var toEl   = document.getElementById('addDateTo');
   var box    = document.getElementById('addEventConflictBox');
@@ -1178,25 +1183,30 @@ function checkAddEventRange() {
   if (!fromEl || !toEl || !box) return;
 
   var ds    = fromEl.value;
-  var endDs = toEl.value >= ds ? toEl.value : ds;
+  var endDs = (toEl.value && toEl.value >= ds) ? toEl.value : ds;
   if (!ds) {
     box.style.display = 'none';
     if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
     return;
   }
 
-  var hits = [];
-  var cur  = new Date(ds + 'T00:00:00');
-  var last = new Date(endDs + 'T00:00:00');
-  var guard = 0;
-  while (cur <= last && guard < 120) {
-    var key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
-    if (ADMIN_BOOKED[key]) {
-      ADMIN_BOOKED[key].forEach(function(ev) {
+  var p1 = ds.split('-').map(Number);
+  var p2 = endDs.split('-').map(Number);
+  var curMs  = Date.UTC(p1[0], p1[1] - 1, p1[2]);
+  var lastMs = Date.UTC(p2[0], p2[1] - 1, p2[2]);
+  var hits   = [];
+  var guard  = 0;
+  var bookedMap = window.ADMIN_BOOKED || {};
+
+  while (curMs <= lastMs && guard < 180) {
+    var dObj = new Date(curMs);
+    var key = dObj.getUTCFullYear() + '-' + String(dObj.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dObj.getUTCDate()).padStart(2, '0');
+    if (bookedMap[key]) {
+      bookedMap[key].forEach(function(ev) {
         hits.push(key + ': ' + ev.title + ' (' + ev.time + ')');
       });
     }
-    cur.setDate(cur.getDate() + 1);
+    curMs += 86400000;
     guard++;
   }
 
@@ -1209,17 +1219,17 @@ function checkAddEventRange() {
     box.innerHTML = '';
     if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.style.cursor = ''; }
   }
-}
+};
 
-function syncEditDateTo() {
+window.syncEditDateTo = function() {
   var from = document.getElementById('editDateFrom');
   var to   = document.getElementById('editDateTo');
   if (!from || !to) return;
-  if (to.value < from.value) to.value = from.value;
+  if (!to.value || to.value < from.value) to.value = from.value;
   to.min = from.value;
-}
+};
 
-function openEditEventModal(ev) {
+window.openEditEventModal = function(ev) {
   document.getElementById('editEventForm').action = "{{ url('/admin/schedule') }}/" + ev.id;
   document.getElementById('editEventTitle').value = ev.event_title || '';
   document.getElementById('editDateFrom').value   = ev.event_date || '';
@@ -1231,7 +1241,7 @@ function openEditEventModal(ev) {
   document.getElementById('editEventStatus').value = ev.status || 'approved';
   document.getElementById('editEventNotes').value  = ev.notes || '';
   openModal('editEvent');
-}
+};
 
 // Set min on date_to on page load
 (function() {

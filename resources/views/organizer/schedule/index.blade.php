@@ -86,7 +86,9 @@
   border: 1.5px solid #F1F5F9; padding: .3rem .35rem;
   background: #fff; transition: border-color .12s, box-shadow .12s;
   overflow: hidden; min-width: 0;
+  touch-action: manipulation; user-select: none;
 }
+.cal-cell-num, .cal-event-pill, .cal-more { pointer-events: none; }
 .cal-cell.today { border-color: #C6922A; background: #FFFBEB; }
 .cal-cell.past  { background: #FAFAFA; }
 .cal-cell.clickable { cursor: pointer; }
@@ -302,16 +304,20 @@ html[data-theme="dark"] .conflict-box.bad { background: rgba(239,68,68,.14) !imp
             $isToday = $dateStr === $today;
             $isPast  = $dateStr < $today;
             $canBook = $dateStr >= $minDate;
-            $classes = 'cal-cell';
+            $classes = 'cal-cell clickable';
             if ($isToday) $classes .= ' today';
             elseif ($isPast) $classes .= ' past';
-            if (count($dayEvts) || $canBook) $classes .= ' clickable';
 
+            $minLabel = \Carbon\Carbon::parse($minDate)->format('M d, Y');
             $clickAction = count($dayEvts)
               ? "openModal('day_{$dateStr}')"
-              : ($canBook ? "openSubmitWithPrefill({ event_date: '{$dateStr}' })" : '');
+              : ($canBook
+                  ? "openSubmitWithPrefill({ event_date: '{$dateStr}', end_date: '' })"
+                  : ($isPast
+                      ? "showOrgLiveToast('Cannot request a past date.', 'err')"
+                      : "showOrgLiveToast('Requests require 3 days advance notice (earliest: {$minLabel}).', 'err')"));
           @endphp
-          <div class="{{ $classes }}" @if($clickAction) onclick="{{ $clickAction }}" @endif>
+          <div class="{{ $classes }}" onclick="{{ $clickAction }}">
             <span class="cal-cell-num">{{ $d }}</span>
             @foreach(array_slice($dayEvts, 0, 2) as $ev)
               @php

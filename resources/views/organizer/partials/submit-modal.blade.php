@@ -425,9 +425,15 @@ function updateCalMobAction(ds) {
     box.classList.add('show');
 }
 
-function calPickDate(ds) {
+window.calPickDate = function(ds) {
     if (ds < MIN_DATE || BOOKED[ds]) return;
     CAL_SELECTED = ds;
+
+    var endEl = document.getElementById('modal_end_date');
+    if (endEl) {
+        endEl.value = '';
+        endEl.min = ds;
+    }
 
     // Fill the date input
     var input = document.getElementById('modal_event_date');
@@ -437,9 +443,9 @@ function calPickDate(ds) {
     }
 
     renderCalendar();
-}
+};
 
-function onModalDateChange(ds) {
+window.onModalDateChange = function(ds) {
     if (!ds) return;
 
     CAL_SELECTED = ds;
@@ -454,14 +460,14 @@ function onModalDateChange(ds) {
 
     // Sync calendar to that month
     var parts = ds.split('-');
-    calYear  = parseInt(parts[0]);
-    calMonth = parseInt(parts[1]);
+    calYear  = parseInt(parts[0], 10);
+    calMonth = parseInt(parts[1], 10);
     renderCalendar();
     updateCalMobAction(ds);
     checkModalRangeConflict();
-}
+};
 
-function checkModalRangeConflict() {
+window.checkModalRangeConflict = function() {
     var startEl = document.getElementById('modal_event_date');
     var endEl   = document.getElementById('modal_end_date');
     var ds      = startEl ? startEl.value : '';
@@ -472,18 +478,21 @@ function checkModalRangeConflict() {
     var available = document.getElementById('availableNotice');
     var detail    = document.getElementById('conflictDetail');
 
-    var hits = [];
-    var cur  = new Date(ds + 'T00:00:00');
-    var last = new Date(endDs + 'T00:00:00');
-    var guard = 0;
-    while (cur <= last && guard < 90) {
-        var key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
+    var p1 = ds.split('-').map(Number);
+    var p2 = endDs.split('-').map(Number);
+    var curMs  = Date.UTC(p1[0], p1[1] - 1, p1[2]);
+    var lastMs = Date.UTC(p2[0], p2[1] - 1, p2[2]);
+    var hits   = [];
+    var guard  = 0;
+    while (curMs <= lastMs && guard < 180) {
+        var dObj = new Date(curMs);
+        var key = dObj.getUTCFullYear() + '-' + String(dObj.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dObj.getUTCDate()).padStart(2, '0');
         if (BOOKED[key]) {
             BOOKED[key].forEach(function(e) {
                 hits.push((endDs !== ds ? key + ': ' : '') + e.title + ' (' + e.time + ')');
             });
         }
-        cur.setDate(cur.getDate() + 1);
+        curMs += 86400000;
         guard++;
     }
 
@@ -498,7 +507,7 @@ function checkModalRangeConflict() {
         available.style.display = 'flex';
         if (submitBtn) { submitBtn.disabled = false; submitBtn.style.opacity = ''; submitBtn.style.cursor = ''; }
     }
-}
+};
 
 // Init calendar on page load & after live sync swaps
 renderCalendar();
@@ -514,7 +523,7 @@ if (!window._submitModalPatched) {
     };
 }
 
-function openSubmitWithPrefill(data) {
+window.openSubmitWithPrefill = function(data) {
     data = data || {};
     var form = document.getElementById('submitFormPane');
     if (form) {
@@ -522,18 +531,18 @@ function openSubmitWithPrefill(data) {
             var el = form.querySelector('[name="' + name + '"]');
             if (el && val !== undefined && val !== null) el.value = val;
         };
+        setVal('end_date', data.end_date !== undefined ? data.end_date : '');
         if (data.event_name !== undefined)         setVal('event_name', data.event_name);
         if (data.event_purpose !== undefined)      setVal('event_purpose', data.event_purpose);
         if (data.expected_attendees !== undefined) setVal('expected_attendees', data.expected_attendees);
         if (data.start_time !== undefined)         setVal('start_time', data.start_time);
         if (data.end_time !== undefined)           setVal('end_time', data.end_time);
         if (data.event_description !== undefined)  setVal('event_description', data.event_description);
-        if (data.end_date !== undefined) setVal('end_date', data.end_date);
         if (data.event_date !== undefined) {
             setVal('event_date', data.event_date);
             onModalDateChange(data.event_date);
         }
     }
     openModal('submitModal', 'form');
-}
+};
 </script>
