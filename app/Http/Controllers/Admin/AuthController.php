@@ -12,9 +12,6 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (isset($_COOKIE) && session('admin_logged_in') && session('admin_id')) {
-            return redirect()->route('admin.dashboard');
-        }
         return view('admin.auth.login');
     }
 
@@ -53,8 +50,14 @@ class AuthController extends Controller
         $this->log((int) $user->id, $user->name, $user->email, 'Login', 'Auth',
             "User {$user->name} logged in successfully.", 'info', $request);
 
+        // Set persistent remember cookie so session survives browser close
+        $payload = \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($user);
+        $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
+        $secure  = $request->isSecure(); // false on localhost http, true on https
+
         return redirect()->route('admin.dashboard')
-            ->with('success', 'Login successful. Welcome back!');
+            ->with('success', 'Login successful. Welcome back!')
+            ->cookie(\App\Http\Middleware\RestoreSessionFromCookie::ADMIN_COOKIE, $payload, $ttl, '/', null, $secure, true, false, 'lax');
     }
 
     public function logout(Request $request)
@@ -72,7 +75,8 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')
-            ->with('success', 'You have been logged out successfully.');
+            ->with('success', 'You have been logged out successfully.')
+            ->withoutCookie(\App\Http\Middleware\RestoreSessionFromCookie::ADMIN_COOKIE);
     }
 
     private function log(int $id, string $name, string $email, string $action,

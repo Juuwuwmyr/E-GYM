@@ -13,9 +13,9 @@ class OrganizerMiddleware
     {
         $organizerId = session('organizer_id');
 
+        // Not logged in → redirect to landing page (not login page)
         if (!isset($organizerId) || !is_numeric($organizerId)) {
-            return redirect()->route('organizer.login')
-                ->with('error', 'Please login to continue.');
+            return redirect()->route('home');
         }
 
         // Verify user still exists, is active, and is an organizer
@@ -26,11 +26,10 @@ class OrganizerMiddleware
             ->whereNull('deleted_at')
             ->first();
 
+        // Invalid/deactivated account → clear session, redirect to landing
         if (!isset($user) || !isset($user->id)) {
             session()->forget(['organizer_id', 'organizer_name', 'organizer_email', 'organizer_settings']);
-
-            return redirect()->route('organizer.login')
-                ->with('error', 'Your session is invalid or your account has been deactivated.');
+            return redirect()->route('home');
         }
 
         view()->share('authOrganizer', $user);

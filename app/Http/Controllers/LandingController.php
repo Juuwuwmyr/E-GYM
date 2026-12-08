@@ -10,6 +10,14 @@ class LandingController extends Controller
 {
     public function index()
     {
+        // Redirect already-logged-in users to their dashboard
+        if (session('admin_logged_in') && session('admin_id')) {
+            return redirect()->route('admin.dashboard');
+        }
+        if (session('organizer_id')) {
+            return redirect()->route('organizer.dashboard');
+        }
+
         // ── Live stats from the DB ──────────────────────────────────
         $stats = $this->resolveStats();
 

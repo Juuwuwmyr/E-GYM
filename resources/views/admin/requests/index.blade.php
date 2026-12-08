@@ -46,12 +46,12 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
       </svg>
       <input name="q" value="{{ request('q') }}"
-             placeholder="Search by event name, organizer, ref #…"
+             placeholder="Search by event name, organizer, ref #…  (press Enter)"
              style="background:transparent;border:none;outline:none;font-size:.8125rem;color:#374151;width:100%;min-width:0;font-family:Inter,sans-serif;"/>
     </div>
 
     {{-- Status dropdown --}}
-    <select name="status"
+    <select name="status" onchange="this.form.submit()"
             style="border:1px solid #E2E8F0;border-radius:.5rem;padding:.45rem .75rem;font-size:.8rem;color:#374151;outline:none;background:#fff;font-family:Inter,sans-serif;white-space:nowrap;flex-shrink:0;">
       <option value="">All Statuses</option>
       @foreach(['pending','review','approved','rejected','cancelled','rescheduled'] as $s)
@@ -60,10 +60,7 @@
     </select>
 
     {{-- Search button --}}
-    <button type="submit"
-            style="padding:.45rem 1.1rem;background:#0f2240;color:#fff;border:none;border-radius:.5rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;flex-shrink:0;white-space:nowrap;">
-      Search
-    </button>
+    <button type="submit" style="display:none;"></button>
 
     {{-- Clear --}}
     @if(request('status') || request('q'))
@@ -166,107 +163,7 @@
           </td>
         </tr>
 
-        {{-- View Modal --}}
-        <div id="view_{{ $r['id'] }}" class="mback hidden">
-          <div class="mbox" style="max-width:580px;">
-            <div class="mhead">
-              <div>
-                <div style="font-size:.95rem;font-weight:800;color:#0f2240;">{{ $r['event'] }}</div>
-                <div style="font-size:.73rem;color:#94A3B8;margin-top:.15rem;">{{ $r['ref'] }}</div>
-              </div>
-              <button onclick="closeModal('view_{{ $r['id'] }}')" style="background:none;border:none;cursor:pointer;color:#94A3B8;font-size:1.3rem;line-height:1;width:28px;height:28px;border-radius:.375rem;display:flex;align-items:center;justify-content:center;"
-                      onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background='none'">&times;</button>
-            </div>
-            <div class="mbody">
-              {{-- Status banner --}}
-              <div style="background:{{ $r['status']==='approved'?'#D1FAE5':($r['status']==='rejected'?'#FEE2E2':'#FEF3C7') }};border-radius:.5rem;padding:.65rem 1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
-                <div style="width:8px;height:8px;border-radius:50%;background:{{ $r['status']==='approved'?'#10B981':($r['status']==='rejected'?'#EF4444':'#F59E0B') }};"></div>
-                <span style="font-size:.8rem;font-weight:700;color:{{ $r['status']==='approved'?'#065F46':($r['status']==='rejected'?'#991B1B':'#92400E') }};">
-                  Status: {{ ucfirst($r['status']) }}
-                </span>
-              </div>
-              <div class="admin-req-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.5rem;">
-                @foreach([
-                  ['Reference #', $r['ref']],
-                  ['Purpose / Type', $r['purpose']],
-                  ['Requesting Organization', $r['org']],
-                  ['Contact Person', $r['contact']],
-                  ['Requested Date', $r['date']],
-                  ['Time', $r['time']],
-                  ['Expected Attendance', $r['attendance']],
-                  ['Date Submitted', $r['submitted']],
-                ] as $fd)
-                <div>
-                  <div style="font-size:.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">{{ $fd[0] }}</div>
-                  <div style="font-size:.875rem;font-weight:500;color:#1E293B;">{{ $fd[1] }}</div>
-                </div>
-                @endforeach
-                @if($r['notes'] && $r['notes'] !== '—')
-                <div style="grid-column:1/-1;">
-                  <div style="font-size:.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Notes / Remarks</div>
-                  <div style="font-size:.875rem;color:#374151;line-height:1.6;background:#F8FAFC;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['notes'] }}</div>
-                </div>
-                @endif
-                @if(!empty($r['admin_remarks']))
-                <div style="grid-column:1/-1;">
-                  <div style="font-size:.68rem;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Admin Remarks</div>
-                  <div style="font-size:.875rem;color:#374151;background:#D1FAE5;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['admin_remarks'] }}</div>
-                </div>
-                @endif
-                @if(!empty($r['rejection_reason']))
-                <div style="grid-column:1/-1;">
-                  <div style="font-size:.68rem;font-weight:700;color:#991B1B;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Rejection Reason</div>
-                  <div style="font-size:.875rem;color:#991B1B;background:#FEE2E2;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['rejection_reason'] }}</div>
-                </div>
-                @endif
-              </div>
-            </div>
-            <div class="mfoot">
-              @if(in_array($r['status'], ['pending','review']))
-              <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}">
-                @csrf @method('PATCH')
-                <button type="submit" style="padding:.5rem 1rem;background:#059669;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">✓ Approve</button>
-              </form>
-              <button onclick="closeModal('view_{{ $r['id'] }}');openModal('reject_{{ $r['id'] }}')"
-                      style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">✕ Reject</button>
-              @endif
-              <button onclick="closeModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Close</button>
-            </div>
-          </div>
-        </div>
-
-        {{-- Reject Modal --}}
-        <div id="reject_{{ $r['id'] }}" class="mback hidden">
-          <div class="mbox" style="max-width:440px;">
-            <div class="mhead">
-              <div>
-                <div style="font-size:.95rem;font-weight:800;color:#DC2626;">Reject Request</div>
-                <div style="font-size:.73rem;color:#94A3B8;margin-top:.1rem;">{{ $r['ref'] }} — {{ $r['event'] }}</div>
-              </div>
-              <button onclick="closeModal('reject_{{ $r['id'] }}')" style="background:none;border:none;cursor:pointer;color:#94A3B8;font-size:1.3rem;">&times;</button>
-            </div>
-            <form method="POST" action="{{ route('admin.requests.reject', $r['id']) }}">
-              @csrf @method('PATCH')
-              <div class="mbody">
-                <label class="fl">Reason for Rejection <span style="color:#EF4444;">*</span></label>
-                <select name="reason" class="fi" required style="margin-bottom:.875rem;">
-                  <option value="">Select a reason…</option>
-                  <option>Schedule conflict with existing event</option>
-                  <option>Incomplete application requirements</option>
-                  <option>Gymnasium unavailable on requested date</option>
-                  <option>Request does not meet MGSO guidelines</option>
-                  <option>Other — see remarks below</option>
-                </select>
-                <label class="fl">Additional Remarks</label>
-                <textarea name="remarks" class="fi" rows="3" placeholder="Optional additional remarks…"></textarea>
-              </div>
-              <div class="mfoot">
-                <button type="button" onclick="closeModal('reject_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Cancel</button>
-                <button type="submit" style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">Confirm Rejection</button>
-              </div>
-            </form>
-          </div>
-        </div>
+        {{-- Modals are rendered separately below --}}
 
         @empty
         <tr>
@@ -274,8 +171,22 @@
             <svg width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" style="margin:0 auto 1rem;display:block;color:#E2E8F0;">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
             </svg>
-            <p style="font-size:.9rem;font-weight:600;color:#64748B;">No requests found</p>
-            <p style="font-size:.8rem;margin-top:.3rem;">Try adjusting your search filters</p>
+            <p style="font-size:.9rem;font-weight:600;color:#64748B;">
+              @if(request('status'))
+                No {{ ucfirst(request('status')) }} requests found
+              @elseif(request('q'))
+                No results for "{{ request('q') }}"
+              @else
+                No requests found
+              @endif
+            </p>
+            <p style="font-size:.8rem;margin-top:.3rem;color:#94A3B8;">
+              @if(request('status') || request('q'))
+                <a href="{{ route('admin.requests.index') }}" style="color:#C6922A;text-decoration:none;font-weight:600;">Clear filters</a> to see all requests
+              @else
+                No event requests have been submitted yet
+              @endif
+            </p>
           </td>
         </tr>
         @endforelse
@@ -286,71 +197,97 @@
   {{-- ── MOBILE CARDS ── --}}
   <div class="req-mobile" style="display:none;padding:.75rem;">
     @forelse($requests as $r)
-    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:.75rem;padding:1rem;margin-bottom:.75rem;box-shadow:0 1px 4px rgba(0,0,0,.04);">
+    @php
+      $statusStyles = [
+        'pending'   => ['bg'=>'#FEF3C7','color'=>'#92400E','dot'=>'#F59E0B','label'=>'Pending'],
+        'review'    => ['bg'=>'#EDE9FE','color'=>'#5B21B6','dot'=>'#8B5CF6','label'=>'For Review'],
+        'approved'  => ['bg'=>'#D1FAE5','color'=>'#065F46','dot'=>'#10B981','label'=>'Approved'],
+        'rejected'  => ['bg'=>'#FEE2E2','color'=>'#991B1B','dot'=>'#EF4444','label'=>'Rejected'],
+        'cancelled' => ['bg'=>'#F3F4F6','color'=>'#374151','dot'=>'#9CA3AF','label'=>'Cancelled'],
+      ];
+      $st = $statusStyles[$r['status']] ?? ['bg'=>'#F3F4F6','color'=>'#374151','dot'=>'#9CA3AF','label'=>ucfirst($r['status'])];
+    @endphp
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:.875rem;margin-bottom:.75rem;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);">
 
-      {{-- Card top: ref + status --}}
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;">
-        <span style="font-family:monospace;font-size:.73rem;color:#6366F1;font-weight:700;background:#EEF2FF;padding:.2rem .5rem;border-radius:.25rem;">{{ $r['ref'] }}</span>
-        @if($r['status']==='pending')
-          <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#FEF3C7;color:#92400E;"><span style="width:5px;height:5px;border-radius:50%;background:#F59E0B;"></span>Pending</span>
-        @elseif($r['status']==='review')
-          <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#EDE9FE;color:#5B21B6;"><span style="width:5px;height:5px;border-radius:50%;background:#8B5CF6;"></span>For Review</span>
-        @elseif($r['status']==='approved')
-          <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#D1FAE5;color:#065F46;"><span style="width:5px;height:5px;border-radius:50%;background:#10B981;"></span>Approved</span>
-        @elseif($r['status']==='rejected')
-          <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#FEE2E2;color:#991B1B;"><span style="width:5px;height:5px;border-radius:50%;background:#EF4444;"></span>Rejected</span>
-        @else
-          <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#F3F4F6;color:#374151;"><span style="width:5px;height:5px;border-radius:50%;background:#9CA3AF;"></span>{{ ucfirst($r['status']) }}</span>
-        @endif
+      {{-- Card header --}}
+      <div style="padding:.875rem 1rem .6rem;">
+        {{-- Ref + Status --}}
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;">
+          <span style="font-family:monospace;font-size:.7rem;color:#6366F1;font-weight:700;background:#EEF2FF;padding:.2rem .5rem;border-radius:.25rem;">{{ $r['ref'] }}</span>
+          <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;background:{{ $st['bg'] }};color:{{ $st['color'] }};">
+            <span style="width:5px;height:5px;border-radius:50%;background:{{ $st['dot'] }};flex-shrink:0;"></span>
+            {{ $st['label'] }}
+          </span>
+        </div>
+
+        {{-- Event title --}}
+        <div style="font-size:.9rem;font-weight:700;color:#0f2240;line-height:1.3;margin-bottom:.2rem;">{{ $r['event'] }}</div>
+        <div style="font-size:.73rem;color:#94A3B8;">{{ $r['purpose'] }}</div>
       </div>
 
-      {{-- Event name --}}
-      <div style="font-size:.9rem;font-weight:700;color:#0f2240;margin-bottom:.2rem;">{{ $r['event'] }}</div>
-      <div style="font-size:.75rem;color:#94A3B8;margin-bottom:.75rem;">{{ $r['purpose'] }}</div>
-
-      {{-- Details grid --}}
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem .75rem;margin-bottom:.875rem;">
-        <div>
-          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;">Organizer</div>
-          <div style="font-size:.78rem;font-weight:500;color:#374151;margin-top:.1rem;">{{ $r['org'] }}</div>
+      {{-- Info row with icons --}}
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem .75rem;padding:.6rem 1rem;border-top:1px solid #F8FAFC;border-bottom:1px solid #F8FAFC;background:#FAFAFA;">
+        {{-- Organizer --}}
+        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="flex-shrink:0;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+          </svg>
+          <span style="font-weight:500;">{{ $r['org'] }}</span>
         </div>
-        <div>
-          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;">Date</div>
-          <div style="font-size:.78rem;font-weight:500;color:#374151;margin-top:.1rem;">{{ $r['date'] }}</div>
+        {{-- Date --}}
+        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="flex-shrink:0;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+          </svg>
+          <span>{{ $r['date'] }}</span>
         </div>
-        <div>
-          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;">Time</div>
-          <div style="font-size:.78rem;font-weight:500;color:#374151;margin-top:.1rem;">{{ $r['time'] }}</div>
-        </div>
-        <div>
-          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;">Submitted</div>
-          <div style="font-size:.78rem;font-weight:500;color:#374151;margin-top:.1rem;">{{ $r['submitted'] }}</div>
+        {{-- Time --}}
+        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="flex-shrink:0;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>{{ $r['time'] }}</span>
         </div>
       </div>
 
       {{-- Actions --}}
-      <div style="display:flex;gap:.5rem;flex-wrap:wrap;padding-top:.75rem;border-top:1px solid #F1F5F9;">
+      <div style="display:flex;gap:.5rem;padding:.75rem 1rem;">
         <button onclick="openModal('view_{{ $r['id'] }}')"
-                style="flex:1;padding:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#374151;cursor:pointer;">
-          View Details
+                style="flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#374151;cursor:pointer;">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          Details
         </button>
         @if(in_array($r['status'], ['pending','review']))
         <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}" style="flex:1;">
           @csrf @method('PATCH')
-          <button type="submit" style="width:100%;padding:.5rem;background:#D1FAE5;border:1px solid #A7F3D0;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#065F46;cursor:pointer;">
-            ✓ Approve
+          <button type="submit" style="width:100%;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#D1FAE5;border:1px solid #A7F3D0;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#065F46;cursor:pointer;">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+            Approve
           </button>
         </form>
         <button onclick="openModal('reject_{{ $r['id'] }}')"
-                style="flex:1;padding:.5rem;background:#FEE2E2;border:1px solid #FECACA;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#991B1B;cursor:pointer;">
-          ✕ Reject
+                style="flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#FEE2E2;border:1px solid #FECACA;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#991B1B;cursor:pointer;">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          Reject
         </button>
         @endif
       </div>
     </div>
     @empty
     <div style="text-align:center;padding:3rem;color:#94A3B8;">
-      <p style="font-size:.9rem;font-weight:600;color:#64748B;">No requests found</p>
+      <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" style="margin:0 auto 1rem;display:block;color:#E2E8F0;"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+      <p style="font-size:.9rem;font-weight:600;color:#64748B;">
+        @if(request('status'))
+          No {{ ucfirst(request('status')) }} requests found
+        @elseif(request('q'))
+          No results for "{{ request('q') }}"
+        @else
+          No requests found
+        @endif
+      </p>
+      @if(request('status') || request('q'))
+      <a href="{{ route('admin.requests.index') }}" style="font-size:.8rem;color:#C6922A;text-decoration:none;font-weight:600;display:inline-block;margin-top:.5rem;">Clear filters</a>
+      @endif
     </div>
     @endforelse
   </div>{{-- end mobile --}}
@@ -378,5 +315,106 @@
 }
 </style>
 
+{{-- ══ MODALS — outside table, inside section so they work on both desktop and mobile ══ --}}
+@foreach($requests as $r)
+
+<div id="view_{{ $r['id'] }}" class="mback hidden">
+  <div class="mbox" style="max-width:580px;">
+    <div class="mhead">
+      <div>
+        <div style="font-size:.95rem;font-weight:800;color:#0f2240;">{{ $r['event'] }}</div>
+        <div style="font-size:.73rem;color:#94A3B8;margin-top:.15rem;">{{ $r['ref'] }}</div>
+      </div>
+      <button onclick="closeModal('view_{{ $r['id'] }}')" style="background:none;border:none;cursor:pointer;color:#94A3B8;font-size:1.3rem;line-height:1;width:28px;height:28px;border-radius:.375rem;display:flex;align-items:center;justify-content:center;">&times;</button>
+    </div>
+    <div class="mbody">
+      <div style="background:{{ $r['status']==='approved'?'#D1FAE5':($r['status']==='rejected'?'#FEE2E2':'#FEF3C7') }};border-radius:.5rem;padding:.65rem 1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
+        <div style="width:8px;height:8px;border-radius:50%;background:{{ $r['status']==='approved'?'#10B981':($r['status']==='rejected'?'#EF4444':'#F59E0B') }};"></div>
+        <span style="font-size:.8rem;font-weight:700;color:{{ $r['status']==='approved'?'#065F46':($r['status']==='rejected'?'#991B1B':'#92400E') }};">Status: {{ ucfirst($r['status']) }}</span>
+      </div>
+      <div class="admin-req-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.5rem;">
+        @foreach([
+          ['Reference #', $r['ref']],
+          ['Purpose / Type', $r['purpose']],
+          ['Requesting Organization', $r['org']],
+          ['Contact Person', $r['contact']],
+          ['Requested Date', $r['date']],
+          ['Time', $r['time']],
+          ['Expected Attendance', $r['attendance']],
+          ['Date Submitted', $r['submitted']],
+        ] as $fd)
+        <div>
+          <div style="font-size:.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">{{ $fd[0] }}</div>
+          <div style="font-size:.875rem;font-weight:500;color:#1E293B;">{{ $fd[1] }}</div>
+        </div>
+        @endforeach
+        @if(!empty($r['notes']) && $r['notes'] !== '—')
+        <div style="grid-column:1/-1;">
+          <div style="font-size:.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Notes</div>
+          <div style="font-size:.875rem;color:#374151;line-height:1.6;background:#F8FAFC;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['notes'] }}</div>
+        </div>
+        @endif
+        @if(!empty($r['admin_remarks']))
+        <div style="grid-column:1/-1;">
+          <div style="font-size:.68rem;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Admin Remarks</div>
+          <div style="font-size:.875rem;color:#374151;background:#D1FAE5;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['admin_remarks'] }}</div>
+        </div>
+        @endif
+        @if(!empty($r['rejection_reason']))
+        <div style="grid-column:1/-1;">
+          <div style="font-size:.68rem;font-weight:700;color:#991B1B;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Rejection Reason</div>
+          <div style="font-size:.875rem;color:#991B1B;background:#FEE2E2;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['rejection_reason'] }}</div>
+        </div>
+        @endif
+      </div>
+    </div>
+    <div class="mfoot">
+      @if(in_array($r['status'], ['pending','review']))
+      <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}">
+        @csrf @method('PATCH')
+        <button type="submit" style="padding:.5rem 1rem;background:#059669;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#10003; Approve</button>
+      </form>
+      <button onclick="closeModal('view_{{ $r['id'] }}');openModal('reject_{{ $r['id'] }}')"
+              style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#10005; Reject</button>
+      @endif
+      <button onclick="closeModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Close</button>
+    </div>
+  </div>
 </div>
+
+<div id="reject_{{ $r['id'] }}" class="mback hidden">
+  <div class="mbox" style="max-width:440px;">
+    <div class="mhead">
+      <div>
+        <div style="font-size:.95rem;font-weight:800;color:#DC2626;">Reject Request</div>
+        <div style="font-size:.73rem;color:#94A3B8;margin-top:.1rem;">{{ $r['ref'] }} — {{ $r['event'] }}</div>
+      </div>
+      <button onclick="closeModal('reject_{{ $r['id'] }}')" style="background:none;border:none;cursor:pointer;color:#94A3B8;font-size:1.3rem;">&times;</button>
+    </div>
+    <form method="POST" action="{{ route('admin.requests.reject', $r['id']) }}">
+      @csrf @method('PATCH')
+      <div class="mbody">
+        <label class="fl">Reason for Rejection <span style="color:#EF4444;">*</span></label>
+        <select name="reason" class="fi" required style="margin-bottom:.875rem;">
+          <option value="">Select a reason...</option>
+          <option>Schedule conflict with existing event</option>
+          <option>Incomplete application requirements</option>
+          <option>Gymnasium unavailable on requested date</option>
+          <option>Request does not meet MGSO guidelines</option>
+          <option>Other — see remarks below</option>
+        </select>
+        <label class="fl">Additional Remarks</label>
+        <textarea name="remarks" class="fi" rows="3" placeholder="Optional additional remarks..."></textarea>
+      </div>
+      <div class="mfoot">
+        <button type="button" onclick="closeModal('reject_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Cancel</button>
+        <button type="submit" style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">Confirm Rejection</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+@endforeach
+
+</div>{{-- end pgbody --}}
 @endsection

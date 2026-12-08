@@ -12,10 +12,6 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        $organizerId = session('organizer_id');
-        if (isset($organizerId) && is_numeric($organizerId)) {
-            return redirect()->route('organizer.dashboard');
-        }
         return view('organizer.auth.login');
     }
 
@@ -50,8 +46,12 @@ class AuthController extends Controller
                 'admin_role'      => $user->role,
             ]);
             $request->session()->save();
+            $payload = \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($user);
+            $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
+            $secure  = $request->isSecure();
             return redirect()->route('admin.dashboard')
-                ->with('success', 'Login successful. Welcome back!');
+                ->with('success', 'Login successful. Welcome back!')
+                ->cookie(\App\Http\Middleware\RestoreSessionFromCookie::ADMIN_COOKIE, $payload, $ttl, '/', null, $secure, true, false, 'lax');
         }
 
         // Organizer
@@ -62,9 +62,12 @@ class AuthController extends Controller
             'organizer_email' => $user->email,
         ]);
         $request->session()->save();
-
+        $payload = \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($user);
+        $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
+        $secure  = $request->isSecure();
         return redirect()->route('organizer.dashboard')
-            ->with('success', 'Login successful. Welcome back!');
+            ->with('success', 'Login successful. Welcome back!')
+            ->cookie(\App\Http\Middleware\RestoreSessionFromCookie::ORGANIZER_COOKIE, $payload, $ttl, '/', null, $secure, true, false, 'lax');
     }
 
     public function register(Request $request)
@@ -92,10 +95,27 @@ class AuthController extends Controller
         ]);
         $request->session()->save();
 
+        // Fetch the newly created user to build the remember payload
+        $newUser = DB::table('users')->where('id', $id)->first();
+        $payload = $newUser
+            ? \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($newUser)
+            : null;
+        $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
+        $secure  = $request->isSecure();
+
         $firstName = explode(' ', trim($name))[0] ?: 'Organizer';
 
-        return redirect()->route('organizer.dashboard')
+        $response = redirect()->route('organizer.dashboard')
             ->with('success', "Account created successfully! Welcome, {$firstName}!");
+
+        if ($payload) {
+            $response->cookie(
+                \App\Http\Middleware\RestoreSessionFromCookie::ORGANIZER_COOKIE,
+                $payload, $ttl, '/', null, $secure, true, false, 'lax'
+            );
+        }
+
+        return $response;
     }
 
     public function logout(Request $request)
@@ -103,6 +123,9 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'You have been logged out.');
+        return redirect()->route('home')
+            ->with('success', 'You have been logged out.')
+            ->withoutCookie(\App\Http\Middleware\RestoreSessionFromCookie::ADMIN_COOKIE)
+            ->withoutCookie(\App\Http\Middleware\RestoreSessionFromCookie::ORGANIZER_COOKIE);
     }
 }

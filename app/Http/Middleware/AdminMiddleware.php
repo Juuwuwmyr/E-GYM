@@ -15,8 +15,7 @@ class AdminMiddleware
         $adminId       = session('admin_id');
 
         if (!isset($adminLoggedIn, $adminId) || !$adminLoggedIn || !is_numeric($adminId)) {
-            return redirect()->route('admin.login')
-                ->with('error', 'You must be logged in to access the admin panel.');
+            return redirect()->route('home');
         }
 
         // Verify user still exists, is active, and is admin/staff
@@ -30,9 +29,7 @@ class AdminMiddleware
         if (!isset($user) || !isset($user->id)) {
             session()->invalidate();
             session()->regenerateToken();
-
-            return redirect()->route('admin.login')
-                ->with('error', 'Your session is invalid or your account has been deactivated.');
+            return redirect()->route('home');
         }
 
         // Keep session role synced with verified DB role to prevent session tampering
