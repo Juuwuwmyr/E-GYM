@@ -593,6 +593,30 @@
     min-height: auto !important;
   }
 }
+
+/* ── Dark Mode Overrides ── */
+html[data-theme="dark"] {
+  --sched-bg: #181818;
+  --sched-card-bg: #212121;
+  --sched-text-dark: #F2F2F2;
+  --sched-text-muted: #A3A3A3;
+  --sched-text-light: #8A8A8A;
+  --sched-border: #353535;
+  --sched-border-light: #2E2E2E;
+  --sched-primary-light: rgba(198, 146, 42, 0.16);
+}
+html[data-theme="dark"] .cal-grid-wrap { background: #212121; }
+html[data-theme="dark"] .cal-count { background: #2A2A2A !important; color: #D4D4D4 !important; border: 1px solid #353535; }
+html[data-theme="dark"] .cal-cell { background: #212121 !important; box-shadow: inset 0 0 0 1px #2F2F2F !important; }
+html[data-theme="dark"] .cal-cell:not(.empty):hover { border-color: #C6922A !important; }
+html[data-theme="dark"] .cal-cell.empty { background: #1A1A1A !important; border-color: #262626 !important; }
+html[data-theme="dark"] .cal-cell.past { background: #1C1C1C !important; }
+html[data-theme="dark"] .cal-cell.today { background: rgba(198, 146, 42, 0.16) !important; border-color: #C6922A !important; }
+html[data-theme="dark"] .cal-legend { background: #1C1C1C !important; border-top-color: #2E2E2E !important; }
+html[data-theme="dark"] .upev-date { background: rgba(198, 146, 42, 0.16) !important; border-color: rgba(198, 146, 42, 0.35) !important; }
+html[data-theme="dark"] .upev-day { color: #FCD34D !important; }
+html[data-theme="dark"] .conflict-result.ok { background: rgba(16, 185, 129, 0.14) !important; border-color: rgba(16, 185, 129, 0.35) !important; color: #6EE7B7 !important; }
+html[data-theme="dark"] .conflict-result.bad { background: rgba(239, 68, 68, 0.14) !important; border-color: rgba(239, 68, 68, 0.35) !important; color: #FCA5A5 !important; }
 </style>
 
 <div class="sched-page">
@@ -844,9 +868,7 @@
             @endphp
             <div class="{{ $classes }}"
                  onclick="{{ $clickAction }}"
-                 style="cursor:pointer;"
-                 onmouseover="this.style.borderColor='#C6922A'"
-                 onmouseout="this.style.borderColor='{{ $isToday ? '#C6922A' : '#F1F5F9' }}'">
+                 style="cursor:pointer;">
               <span class="cal-cell-num">{{ $d }}</span>
               @foreach(array_slice($dayEvts, 0, 2) as $idx => $ev)
                 @php

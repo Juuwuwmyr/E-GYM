@@ -114,6 +114,28 @@
   .cal-event-pill { font-size: .5rem; padding: .08rem .2rem; }
   .cal-month { min-width: 110px; font-size: .85rem; }
 }
+
+/* Dark mode */
+html[data-theme="dark"] .cal-header { background: #252525 !important; border-bottom-color: #2F2F2F !important; }
+html[data-theme="dark"] .cal-month,
+html[data-theme="dark"] .upev-title,
+html[data-theme="dark"] .upev-day { color: #F2F2F2 !important; }
+html[data-theme="dark"] .cal-count,
+html[data-theme="dark"] .cal-day-hdr,
+html[data-theme="dark"] .upev-meta,
+html[data-theme="dark"] .cal-legend-item { color: #9E9E9E !important; }
+html[data-theme="dark"] .cal-cell { background: #212121 !important; border-color: #2F2F2F !important; }
+html[data-theme="dark"] .cal-cell.empty { background: #1A1A1A !important; border-color: #262626 !important; }
+html[data-theme="dark"] .cal-cell.past { background: #1D1D1D !important; opacity: .7; }
+html[data-theme="dark"] .cal-cell.today { background: rgba(198,146,42,.16) !important; border-color: #C6922A !important; }
+html[data-theme="dark"] .cal-cell-num { color: #E4E4E4 !important; }
+html[data-theme="dark"] .cal-cell.today .cal-cell-num { color: #FCD34D !important; }
+html[data-theme="dark"] .cal-cell.past .cal-cell-num { color: #6B7280 !important; }
+html[data-theme="dark"] .cal-legend { background: #1C1C1C !important; border-top-color: #2F2F2F !important; }
+html[data-theme="dark"] .upev-row { border-bottom-color: #2E2E2E !important; }
+html[data-theme="dark"] .upev-date { background: #2A2A2A !important; }
+html[data-theme="dark"] .conflict-box.ok { background: rgba(16,185,129,.14) !important; border-color: rgba(16,185,129,.35) !important; color: #6EE7B7 !important; }
+html[data-theme="dark"] .conflict-box.bad { background: rgba(239,68,68,.14) !important; border-color: rgba(239,68,68,.35) !important; color: #FCA5A5 !important; }
 </style>
 
 <div class="osched-page">

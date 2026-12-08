@@ -167,6 +167,30 @@
 .sched-prev-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
 .sched-prev-title { font-size: .82rem; font-weight: 700; color: #1E293B; line-height: 1.3; overflow-wrap: anywhere; }
 .sched-prev-time  { font-size: .72rem; color: #64748B; margin-top: .18rem; }
+
+/* Dark mode */
+html[data-theme="dark"] .app-hero { background: linear-gradient(135deg, #1E1E1E 0%, #262626 100%); border: 1px solid #2F2F2F; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+html[data-theme="dark"] .org-stat { background: #212121 !important; border-color: #2F2F2F !important; }
+html[data-theme="dark"] .org-stat:hover { border-color: #3E3E3E !important; }
+html[data-theme="dark"] .org-stat-num,
+html[data-theme="dark"] .org-card-title,
+html[data-theme="dark"] .upd-title,
+html[data-theme="dark"] .qa-lbl,
+html[data-theme="dark"] .sched-prev-title,
+html[data-theme="dark"] .sched-prev-day { color: #F2F2F2 !important; }
+html[data-theme="dark"] .org-stat-lbl,
+html[data-theme="dark"] .org-card-sub,
+html[data-theme="dark"] .upd-meta,
+html[data-theme="dark"] .qa-sub,
+html[data-theme="dark"] .sched-prev-time { color: #9E9E9E !important; }
+html[data-theme="dark"] .org-card-head,
+html[data-theme="dark"] .upd-item,
+html[data-theme="dark"] .sched-prev-row { border-color: #2E2E2E !important; }
+html[data-theme="dark"] .upd-item:hover { background: #272727 !important; }
+html[data-theme="dark"] .upd-chip,
+html[data-theme="dark"] .sched-prev-date { background: #2A2A2A !important; border-color: #353535 !important; color: #D4D4D4 !important; }
+html[data-theme="dark"] .qa-btn { background: #272727 !important; border-color: #323232 !important; }
+html[data-theme="dark"] .upd-note { background: #282828 !important; border-color: #3A3A3A !important; color: #E4E4E4 !important; }
 </style>
 
 <div class="org-page">

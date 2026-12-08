@@ -7,6 +7,7 @@ use App\Support\AuthValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
@@ -60,6 +61,7 @@ class AuthController extends Controller
             'organizer_id'    => (int) $user->id,
             'organizer_name'  => $user->name,
             'organizer_email' => $user->email,
+            'organizer_phone' => $user->phone ?? '',
         ]);
         $request->session()->save();
         $payload = \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($user);
@@ -76,8 +78,11 @@ class AuthController extends Controller
 
         $name  = trim(($validated['first_name'] ?? '') . ' ' . ($validated['last_name'] ?? ''));
         $email = $validated['email'];
+        $phone = isset($validated['phone']) && trim((string) $validated['phone']) !== ''
+            ? trim((string) $validated['phone'])
+            : null;
 
-        $id = DB::table('users')->insertGetId([
+        $insertUser = [
             'name'       => $name,
             'email'      => $email,
             'password'   => Hash::make($validated['password']),
@@ -85,13 +90,19 @@ class AuthController extends Controller
             'is_active'  => true,
             'created_at' => now(),
             'updated_at' => now(),
-        ]);
+        ];
+        if (Schema::hasColumn('users', 'phone')) {
+            $insertUser['phone'] = $phone;
+        }
+
+        $id = DB::table('users')->insertGetId($insertUser);
 
         $request->session()->forget(['admin_logged_in', 'admin_id', 'admin_name', 'admin_email', 'admin_role']);
         $request->session()->put([
             'organizer_id'    => (int) $id,
             'organizer_name'  => $name,
             'organizer_email' => $email,
+            'organizer_phone' => $phone ?? '',
         ]);
         $request->session()->save();
 

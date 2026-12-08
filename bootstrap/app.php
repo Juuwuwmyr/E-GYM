@@ -15,13 +15,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(\App\Http\Middleware\SecurityHeadersMiddleware::class);
 
-        // Replace Laravel's default StartSession with our persistent version
-        // so the session cookie gets an explicit Max-Age and survives browser close
-        $middleware->replaceInGroup('web',
-            \Illuminate\Session\Middleware\StartSession::class,
-            \App\Http\Middleware\PersistentStartSession::class
-        );
-
         // Run session restore INSIDE the web group so session + cookies are available
         $middleware->web(append: [
             \App\Http\Middleware\RestoreSessionFromCookie::class,

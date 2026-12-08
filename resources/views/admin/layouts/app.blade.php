@@ -185,34 +185,36 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
    ═══════════════════════════════════════════ */
 .bot-nav{
   display:none;
-  position:fixed;bottom:0;left:0;right:0;z-index:200;
-  background:rgba(255,255,255,.94);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
-  border-top:1px solid rgba(15,34,64,.08);
-  box-shadow:0 -6px 24px rgba(15,34,64,.08);
+  position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:200;
+  width:calc(100% - 2rem);
+  max-width:380px;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(15,34,64,.1);
+  border-radius:1.5rem;
+  box-shadow:0 8px 32px rgba(15,34,64,.18), 0 2px 8px rgba(15,34,64,.08);
   padding-bottom:env(safe-area-inset-bottom);
+  overflow:hidden;
 }
 .bot-nav-inner{
-  display:flex;align-items:stretch;
-  height:62px;
+  display:flex;align-items:center;justify-content:space-around;
+  height:58px;padding:0 .5rem;
 }
 .bot-tab{
-  flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:3px;text-decoration:none;border:none;background:transparent;cursor:pointer;
-  font-family:'Inter',sans-serif;padding:.35rem .25rem;
-  position:relative;transition:color .15s;
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  text-decoration:none;border:none;background:transparent;cursor:pointer;
+  font-family:'Inter',sans-serif;padding:.35rem;
+  position:relative;transition:color .15s;border-radius:999px;
 }
 .bot-tab-pill{
   display:flex;align-items:center;justify-content:center;
-  padding:.26rem .8rem;border-radius:999px;transition:background .15s;
+  width:44px;height:44px;border-radius:.875rem;transition:background .2s;
   position:relative;
 }
-.bot-tab svg{width:20px;height:20px;color:#94A3B8;transition:color .15s;}
-.bot-tab span:not(.bot-badge){font-size:.62rem;font-weight:600;color:#94A3B8;line-height:1;transition:color .15s;}
-.bot-tab.active .bot-tab-pill{background:rgba(15,34,64,.08);}
+.bot-tab svg{width:22px;height:22px;color:#94A3B8;transition:color .15s;}
+.bot-tab.active .bot-tab-pill{background:rgba(15,34,64,.1);}
 .bot-tab.active svg{color:#0f2240;}
-.bot-tab.active span:not(.bot-badge){color:#0f2240;font-weight:700;}
 /* red badge on requests tab */
 .bot-badge{
   position:absolute;top:-2px;right:4px;
@@ -252,7 +254,7 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
   .pname,.prole{display:none;}
   .ppill{padding:.2rem .4rem .2rem .22rem;gap:.3rem;}
   .ava{width:28px;height:28px;font-size:.66rem;}
-  .pgbody{padding:1rem .875rem 6rem;max-width:100%;overflow-x:clip;}
+  .pgbody{padding:1rem .875rem 7rem;max-width:100%;overflow-x:clip;}
   .bot-nav{display:block;}
   .topnav{padding:0 .75rem;gap:.5rem;height:56px;justify-content:space-between;}
   .brand{gap:.5rem;min-width:0;padding:.25rem 0;}
@@ -546,7 +548,7 @@ html[data-theme="dark"] .btn-navy:hover { background:#1580D8 !important; }
 html[data-theme="dark"] .btn-navy * { color:#fff !important; }
 html[data-theme="dark"] .tsw.on { background:#0E70C0 !important; }
 html[data-theme="dark"] .tsw.off { background:#3A3A3A !important; }
-html[data-theme="dark"] .bot-nav { background:rgba(31,31,31,.96) !important; border-top-color:#2F2F2F !important; }
+html[data-theme="dark"] .bot-nav { background:rgba(28,28,28,.96) !important; border-color:#2F2F2F !important; box-shadow:0 8px 32px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.2) !important; } }
 html[data-theme="dark"] .bot-tab { color:#9E9E9E !important; }
 html[data-theme="dark"] .bot-tab.active { color:#FFFFFF !important; }
 html[data-theme="dark"] .bot-tab.active .bot-tab-pill { background:rgba(255,255,255,.10) !important; }
@@ -565,6 +567,8 @@ html[data-theme="dark"] [style*="background: #fff"],
 html[data-theme="dark"] [style*="background:#ffffff"] { background:#212121 !important; }
 html[data-theme="dark"] [style*="background:#F8FAFC"],
 html[data-theme="dark"] [style*="background:#F4F6FA"],
+html[data-theme="dark"] [style*="background:#F1F5F9"],
+html[data-theme="dark"] [style*="background:#FAFBFC"],
 html[data-theme="dark"] [style*="background:#F9FAFB"] { background:#272727 !important; }
 html[data-theme="dark"] [style*="color:#0f2240"],
 html[data-theme="dark"] [style*="color:#1E293B"],
@@ -839,56 +843,66 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
      BOTTOM NAV BAR  (mobile only)
      ═══════════════════════════════ --}}
 @php $pendingCountNav = \Illuminate\Support\Facades\DB::table('event_requests')->whereNull('deleted_at')->whereIn('status',['pending','review'])->count(); @endphp
+@php
+  $adminActiveTab = match(true) {
+      request()->routeIs('admin.dashboard')    => 'dashboard',
+      request()->routeIs('admin.requests.*')   => 'requests',
+      request()->routeIs('admin.schedule.*')   => 'schedule',
+      request()->routeIs('admin.accounts.*')   => 'accounts',
+      default => ''
+  };
+@endphp
 <nav class="bot-nav" aria-label="Bottom navigation">
   <div class="bot-nav-inner">
 
     {{-- Dashboard --}}
     <a href="{{ route('admin.dashboard') }}"
-       class="bot-tab {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+       class="bot-tab {{ $adminActiveTab === 'dashboard' ? 'active' : '' }}"
+       title="Dashboard">
       <div class="bot-tab-pill">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 5a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm0 9a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3zm9-9a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2V5zm0 9a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2v-3z"/>
         </svg>
       </div>
-      <span>Home</span>
     </a>
 
     {{-- Requests --}}
     <a href="{{ route('admin.requests.index') }}"
-       class="bot-tab {{ request()->routeIs('admin.requests.*') ? 'active' : '' }}">
+       class="bot-tab {{ $adminActiveTab === 'requests' ? 'active' : '' }}"
+       title="Requests">
       <div class="bot-tab-pill">
         <span class="bot-badge" id="adminBotReqBadge" style="{{ $pendingCountNav > 0 ? '' : 'display:none;' }}">{{ $pendingCountNav > 9 ? '9+' : $pendingCountNav }}</span>
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" d="M5.625 1.5H9a3.75 3.75 0 013.75 3.75v1.875c0 1.036.84 1.875 1.875 1.875H16.5a3.75 3.75 0 013.75 3.75v7.875c0 1.035-.84 1.875-1.875 1.875H5.625a1.875 1.875 0 01-1.875-1.875V3.375c0-1.036.84-1.875 1.875-1.875zM9.75 14.25a.75.75 0 000 1.5H15a.75.75 0 000-1.5H9.75zm0-3a.75.75 0 000 1.5H15a.75.75 0 000-1.5H9.75zm0-3a.75.75 0 000 1.5h3a.75.75 0 000-1.5h-3z" clip-rule="evenodd"/>
+          <path d="M14.25 5.25a5.23 5.23 0 00-1.279-3.434 9.768 9.768 0 016.963 6.963A5.23 5.23 0 0016.5 7.5h-1.875a.375.375 0 01-.375-.375V5.25z"/>
         </svg>
       </div>
-      <span>Requests</span>
     </a>
 
     {{-- Schedule --}}
     <a href="{{ route('admin.schedule.index') }}"
-       class="bot-tab {{ request()->routeIs('admin.schedule.*') ? 'active' : '' }}">
+       class="bot-tab {{ $adminActiveTab === 'schedule' ? 'active' : '' }}"
+       title="Schedule">
       <div class="bot-tab-pill">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.75 12.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM7.5 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM8.25 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM9.75 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM10.5 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM12 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM12.75 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM14.25 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM15 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM16.5 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM15 12.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM16.5 13.5a.75.75 0 100-1.5.75.75 0 000 1.5z"/>
+          <path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 017.5 3v1.5h9V3A.75.75 0 0118 3v1.5h.75a3 3 0 013 3v11.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V7.5a3 3 0 013-3H6V3a.75.75 0 01.75-.75zm13.5 9a1.5 1.5 0 00-1.5-1.5H5.25a1.5 1.5 0 00-1.5 1.5v7.5a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5v-7.5z" clip-rule="evenodd"/>
         </svg>
       </div>
-      <span>Schedule</span>
     </a>
 
     @if(session('admin_role') === 'admin')
     {{-- Accounts --}}
     <a href="{{ route('admin.accounts.index') }}"
-       class="bot-tab {{ request()->routeIs('admin.accounts.*') ? 'active' : '' }}">
+       class="bot-tab {{ $adminActiveTab === 'accounts' ? 'active' : '' }}"
+       title="Accounts">
       <div class="bot-tab-pill">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4.5 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM14.25 8.625a3.375 3.375 0 116.75 0 3.375 3.375 0 01-6.75 0zM1.5 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM17.25 19.128l-.001.144a2.25 2.25 0 01-.233.96 10.088 10.088 0 005.06-1.01.75.75 0 00.42-.643 4.875 4.875 0 00-6.957-4.611 8.586 8.586 0 011.71 5.157v.003z"/>
         </svg>
       </div>
-      <span>Accounts</span>
     </a>
     @endif
-
 
   </div>
 </nav>

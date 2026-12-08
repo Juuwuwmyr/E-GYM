@@ -669,6 +669,20 @@
 .status-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .status-on  { background: #10B981; }
 .status-off { background: #CBD5E1; }
+
+/* Dark mode */
+html[data-theme="dark"] .acc-search { background: #212121 !important; border-color: #2F2F2F !important; }
+html[data-theme="dark"] .sbox-acc { background: #161616 !important; border-color: #353535 !important; }
+html[data-theme="dark"] .sbox-acc input { color: #F2F2F2 !important; }
+html[data-theme="dark"] .acc-filter-select { background: #161616 !important; border-color: #353535 !important; color: #F2F2F2 !important; }
+html[data-theme="dark"] .acc-card-meta { background: #272727 !important; border-color: #2F2F2F !important; }
+html[data-theme="dark"] .acc-card-actions { border-color: #2F2F2F !important; background: #212121 !important; }
+html[data-theme="dark"] .role-admin { background: rgba(59,130,246,.16) !important; color: #93C5FD !important; border: 1px solid rgba(59,130,246,.3); }
+html[data-theme="dark"] .role-organizer { background: rgba(16,185,129,.16) !important; color: #6EE7B7 !important; border: 1px solid rgba(16,185,129,.3); }
+html[data-theme="dark"] .acc-page button[style*="background:#EFF6FF"] { background: rgba(59,130,246,.18) !important; color: #93C5FD !important; border: 1px solid rgba(59,130,246,.3) !important; }
+html[data-theme="dark"] .acc-page button[style*="background:#FEE2E2"] { background: rgba(239,68,68,.18) !important; color: #FCA5A5 !important; border: 1px solid rgba(239,68,68,.3) !important; }
+html[data-theme="dark"] .acc-page button[style*="background:#FEF3C7"] { background: rgba(245,158,11,.18) !important; color: #FCD34D !important; border: 1px solid rgba(245,158,11,.3) !important; }
+html[data-theme="dark"] .acc-page button[style*="background:#D1FAE5"] { background: rgba(16,185,129,.18) !important; color: #6EE7B7 !important; border: 1px solid rgba(16,185,129,.3) !important; }
 </style>
 
 <div class="acc-page">

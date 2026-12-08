@@ -92,6 +92,10 @@
       </thead>
       <tbody>
         @forelse($requests as $r)
+        @php
+          $rawPhone = trim((string) ($r['phone'] ?? ''));
+          $telHref  = $rawPhone !== '' ? preg_replace('/[^0-9+]/', '', $rawPhone) : '';
+        @endphp
         <tr style="border-top:1px solid #F8FAFC;transition:background .12s;" onmouseover="this.style.background='#FAFAFA'" onmouseout="this.style.background='transparent'">
           <td style="padding:.85rem 1.25rem;"><input type="checkbox" class="rowchk"/></td>
           <td style="padding:.85rem 1rem;white-space:nowrap;">
@@ -104,6 +108,9 @@
           <td style="padding:.85rem 1rem;">
             <div style="font-size:.8rem;font-weight:500;color:#374151;">{{ $r['org'] }}</div>
             <div style="font-size:.7rem;color:#94A3B8;margin-top:.05rem;">{{ $r['contact'] }}</div>
+            @if($telHref !== '')
+            <a href="tel:{{ $telHref }}" class="req-call-link" title="Call {{ $rawPhone }}">{{ $rawPhone }}</a>
+            @endif
           </td>
           <td style="padding:.85rem 1rem;font-size:.8rem;color:#374151;white-space:nowrap;">{{ $r['date'] }}</td>
           <td style="padding:.85rem 1rem;font-size:.78rem;color:#64748B;white-space:nowrap;">{{ $r['time'] }}</td>
@@ -142,6 +149,12 @@
                 <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 View
               </button>
+              @if($telHref !== '')
+              <a href="tel:{{ $telHref }}" class="req-call-btn" title="Call {{ $rawPhone }}">
+                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+                Call
+              </a>
+              @endif
               @if(in_array($r['status'], ['pending','review']))
               <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}" style="display:inline;">
                 @csrf @method('PATCH')
@@ -198,6 +211,8 @@
   <div class="req-mobile" style="display:none;padding:.75rem;">
     @forelse($requests as $r)
     @php
+      $rawPhone = trim((string) ($r['phone'] ?? ''));
+      $telHref  = $rawPhone !== '' ? preg_replace('/[^0-9+]/', '', $rawPhone) : '';
       $statusStyles = [
         'pending'   => ['bg'=>'#FEF3C7','color'=>'#92400E','dot'=>'#F59E0B','label'=>'Pending'],
         'review'    => ['bg'=>'#EDE9FE','color'=>'#5B21B6','dot'=>'#8B5CF6','label'=>'For Review'],
@@ -248,15 +263,29 @@
           </svg>
           <span>{{ $r['time'] }}</span>
         </div>
+        @if($telHref !== '')
+        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
+          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#0284C7" stroke-width="2" style="flex-shrink:0;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
+          </svg>
+          <span>{{ $rawPhone }}</span>
+        </div>
+        @endif
       </div>
 
       {{-- Actions --}}
-      <div style="display:flex;gap:.5rem;padding:.75rem 1rem;">
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem 1rem;">
         <button onclick="openModal('view_{{ $r['id'] }}')"
                 style="flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#374151;cursor:pointer;">
           <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           Details
         </button>
+        @if($telHref !== '')
+        <a href="tel:{{ $telHref }}" class="req-call-btn" style="flex:1;justify-content:center;padding:.5rem;font-size:.78rem;" title="Call {{ $rawPhone }}">
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+          Call
+        </a>
+        @endif
         @if(in_array($r['status'], ['pending','review']))
         <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}" style="flex:1;">
           @csrf @method('PATCH')
@@ -304,6 +333,15 @@
 </div>
 
 <style>
+.req-call-link{display:inline-block;font-size:.7rem;font-weight:600;color:#0284C7;text-decoration:none;margin-top:.12rem;}
+.req-call-link:hover{text-decoration:underline;}
+.req-call-btn{padding:.3rem .65rem;background:#E0F2FE;border:1px solid #BAE6FD;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#0369A1;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;text-decoration:none;}
+.req-call-btn:hover{background:#BAE6FD;}
+.req-call-modal-btn{padding:.5rem .95rem;background:#0284C7;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;}
+.req-call-modal-btn:hover{background:#0369A1;}
+html[data-theme="dark"] .req-call-link{color:#38BDF8;}
+html[data-theme="dark"] .req-call-btn{background:rgba(14,165,233,.16);border-color:rgba(56,189,248,.35);color:#7DD3FC;}
+html[data-theme="dark"] .req-call-btn:hover{background:rgba(14,165,233,.28);}
 @media(max-width:768px){
   .req-desktop{display:none!important;}
   .req-mobile{display:block!important;}
@@ -317,6 +355,10 @@
 
 {{-- ══ MODALS — outside table, inside section so they work on both desktop and mobile ══ --}}
 @foreach($requests as $r)
+@php
+  $rawPhone = trim((string) ($r['phone'] ?? ''));
+  $telHref  = $rawPhone !== '' ? preg_replace('/[^0-9+]/', '', $rawPhone) : '';
+@endphp
 
 <div id="view_{{ $r['id'] }}" class="mback hidden">
   <div class="mbox" style="max-width:580px;">
@@ -338,6 +380,7 @@
           ['Purpose / Type', $r['purpose']],
           ['Requesting Organization', $r['org']],
           ['Contact Person', $r['contact']],
+          ['Contact Number', $rawPhone !== '' ? $rawPhone : '—'],
           ['Requested Date', $r['date']],
           ['Time', $r['time']],
           ['Expected Attendance', $r['attendance']],
@@ -369,6 +412,12 @@
       </div>
     </div>
     <div class="mfoot">
+      @if($telHref !== '')
+      <a href="tel:{{ $telHref }}" class="req-call-modal-btn">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
+        Call {{ $rawPhone }}
+      </a>
+      @endif
       @if(in_array($r['status'], ['pending','review']))
       <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}">
         @csrf @method('PATCH')

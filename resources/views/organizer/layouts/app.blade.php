@@ -523,69 +523,64 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
 .bot-nav{
   display:none;
   position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
+  bottom:1rem;
+  left:50%;
+  transform:translateX(-50%);
   z-index:200;
-  background:rgba(255,255,255,.98);
+  width:calc(100% - 2rem);
+  max-width:380px;
+  background:rgba(255,255,255,.95);
   backdrop-filter:blur(20px);
   -webkit-backdrop-filter:blur(20px);
-  border-top:1px solid #E2E8F0;
-  box-shadow:0 -6px 32px rgba(15,23,42,.1);
+  border:1px solid rgba(15,34,64,.1);
+  border-radius:1.5rem;
+  box-shadow:0 8px 32px rgba(15,34,64,.18), 0 2px 8px rgba(15,34,64,.08);
   padding-bottom:env(safe-area-inset-bottom);
+  overflow:hidden;
 }
 .bot-nav-inner{
   display:flex;
-  align-items:stretch;
-  height:70px;
-  max-width:500px;
-  margin:0 auto;
+  align-items:center;
+  justify-content:space-around;
+  height:58px;
+  padding:0 .5rem;
 }
 .bot-tab{
-  flex:1;
-  min-width:0;
+  flex:0 0 auto;
   display:flex;
-  flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:5px;
   text-decoration:none;
   border:none;
   background:transparent;
   cursor:pointer;
   font-family:'Inter',sans-serif;
-  padding:.45rem .35rem;
+  padding:.35rem;
   position:relative;
   transition:all .18s ease;
+  border-radius:999px;
 }
-.bot-tab:active{transform:scale(.95);}
+.bot-tab:active{transform:scale(.92);}
 .bot-tab-pill{
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:.35rem 1rem;
-  border-radius:999px;
+  width:44px;
+  height:44px;
+  border-radius:.875rem;
   transition:all .18s ease;
   position:relative;
 }
-.bot-tab svg{width:24px;height:24px;color:#94A3B8;transition:all .18s ease;}
-.bot-tab span:not(.bot-badge){
-  font-size:.68rem;
-  font-weight:600;
-  color:#94A3B8;
-  line-height:1;
-  transition:all .18s ease;
-}
-.bot-tab.active .bot-tab-pill{background:linear-gradient(135deg,rgba(15,23,42,.08) 0%,rgba(15,23,42,.04) 100%);}
-.bot-tab.active svg{color:#0f172a;transform:scale(1.08);}
-.bot-tab.active span:not(.bot-badge){color:#0f172a;font-weight:700;}
+.bot-tab svg{width:22px;height:22px;color:#94A3B8;transition:all .18s ease;}
+.bot-tab.active .bot-tab-pill{background:rgba(15,23,42,.1);}
+.bot-tab.active svg{color:#0f172a;}
 
 /* Floating Action Button (FAB) - Easy New Request */
 .bot-fab{
   display:none;
   position:fixed;
   right:1.25rem;
-  bottom:calc(82px + env(safe-area-inset-bottom));
+  bottom:calc(1rem + 58px + 0.75rem + env(safe-area-inset-bottom));
   height:56px;
   padding:0 1.35rem;
   border-radius:999px;
@@ -859,7 +854,7 @@ html[data-theme="dark"] .nav-cta,
 html[data-theme="dark"] .nav-cta * { color:#fff !important; }
 html[data-theme="dark"] .tsw.on { background:#0E70C0 !important; }
 html[data-theme="dark"] .tsw.off { background:#3A3A3A !important; }
-html[data-theme="dark"] .bot-nav { background:rgba(31,31,31,.96) !important; border-top-color:#2F2F2F !important; }
+html[data-theme="dark"] .bot-nav { background:rgba(28,28,28,.96) !important; border-color:#2F2F2F !important; box-shadow:0 8px 32px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.2) !important; }ant; }
 html[data-theme="dark"] .bot-tab { color:#9E9E9E !important; }
 html[data-theme="dark"] .bot-tab.active { color:#FFFFFF !important; }
 html[data-theme="dark"] .bot-tab.active .bot-tab-pill { background:rgba(255,255,255,.10) !important; }
@@ -874,6 +869,8 @@ html[data-theme="dark"] [style*="background: #fff"],
 html[data-theme="dark"] [style*="background:#ffffff"] { background:#212121 !important; }
 html[data-theme="dark"] [style*="background:#F8FAFC"],
 html[data-theme="dark"] [style*="background:#F4F6FA"],
+html[data-theme="dark"] [style*="background:#F1F5F9"],
+html[data-theme="dark"] [style*="background:#FAFBFC"],
 html[data-theme="dark"] [style*="background:#F9FAFB"] { background:#272727 !important; }
 html[data-theme="dark"] [style*="color:#0f2240"],
 html[data-theme="dark"] [style*="color:#1E293B"],
@@ -1072,42 +1069,98 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
 
 <!-- BOTTOM TAB BAR (mobile app nav) -->
 <nav class="bot-nav" aria-label="Bottom navigation">
+  @php
+    $orgActiveTab = match(true) {
+        request()->routeIs('organizer.requests.*')  => 'requests',
+        request()->routeIs('organizer.schedule.*')  => 'schedule',
+        request()->routeIs('organizer.dashboard')   => 'dashboard',
+        default => ''
+    };
+  @endphp
   <div class="bot-nav-inner">
 
+    {{-- Dashboard --}}
     <a href="{{ route('organizer.dashboard') }}" id="botHomeTab"
-       class="bot-tab {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
+       class="bot-tab {{ $orgActiveTab === 'dashboard' ? 'active' : '' }}"
+       title="Dashboard">
       <div class="bot-tab-pill">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 5a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm0 9a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3zm9-9a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2V5zm0 9a2 2 0 012-2h3a2 2 0 012 2v3a2 2 0 01-2 2h-3a2 2 0 01-2-2v-3z"/>
         </svg>
       </div>
-      <span>Home</span>
     </a>
 
+    {{-- Requests --}}
     <a href="{{ route('organizer.requests.index') }}"
-       class="bot-tab {{ request()->routeIs('organizer.requests.*') ? 'active' : '' }}">
+       class="bot-tab {{ $orgActiveTab === 'requests' ? 'active' : '' }}"
+       title="My Requests">
       <div class="bot-tab-pill">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path fill-rule="evenodd" d="M5.625 1.5H9a3.75 3.75 0 013.75 3.75v1.875c0 1.036.84 1.875 1.875 1.875H16.5a3.75 3.75 0 013.75 3.75v7.875c0 1.035-.84 1.875-1.875 1.875H5.625a1.875 1.875 0 01-1.875-1.875V3.375c0-1.036.84-1.875 1.875-1.875zM9.75 14.25a.75.75 0 000 1.5H15a.75.75 0 000-1.5H9.75zm0-3a.75.75 0 000 1.5H15a.75.75 0 000-1.5H9.75zm0-3a.75.75 0 000 1.5h3a.75.75 0 000-1.5h-3z" clip-rule="evenodd"/>
+          <path d="M14.25 5.25a5.23 5.23 0 00-1.279-3.434 9.768 9.768 0 016.963 6.963A5.23 5.23 0 0016.5 7.5h-1.875a.375.375 0 01-.375-.375V5.25z"/>
         </svg>
       </div>
-      <span>Requests</span>
     </a>
 
+    {{-- Schedule --}}
     <a href="{{ route('organizer.schedule.index') }}" id="botSchedTab"
-       class="bot-tab {{ request()->routeIs('organizer.schedule.*') ? 'active' : '' }}">
+       class="bot-tab {{ $orgActiveTab === 'schedule' ? 'active' : '' }}"
+       title="Gym Schedule">
       <div class="bot-tab-pill">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12.75 12.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM7.5 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM8.25 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM9.75 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM10.5 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM12 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM12.75 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM14.25 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM15 17.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM16.5 15.75a.75.75 0 100-1.5.75.75 0 000 1.5zM15 12.75a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM16.5 13.5a.75.75 0 100-1.5.75.75 0 000 1.5z"/>
+          <path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 017.5 3v1.5h9V3A.75.75 0 0118 3v1.5h.75a3 3 0 013 3v11.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V7.5a3 3 0 013-3H6V3a.75.75 0 01.75-.75zm13.5 9a1.5 1.5 0 00-1.5-1.5H5.25a1.5 1.5 0 00-1.5 1.5v7.5a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5v-7.5z" clip-rule="evenodd"/>
         </svg>
       </div>
-      <span>Schedule</span>
     </a>
 
   </div>
 </nav>
 
-{{-- FLOATING APP FAB (mobile) --}}
+<script>
+// Fix: schedule tab shares the dashboard route — manage active state via sessionStorage
+(function() {
+  var tabs = document.querySelectorAll('.bot-nav .bot-tab');
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      // Store which tab was clicked
+      try { sessionStorage.setItem('org_bot_tab', tab.id || tab.href); } catch(e) {}
+      // If schedule tab clicked — remove active from home, add to schedule
+      if (tab.id === 'botSchedTab') {
+        tabs.forEach(function(t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+      }
+    });
+  });
+
+  // On page load: if we're on dashboard and schedule was last clicked, activate schedule
+  try {
+    var last = sessionStorage.getItem('org_bot_tab');
+    if (last && last.indexOf('botSchedTab') !== -1) {
+      var sched = document.getElementById('botSchedTab');
+      var home  = document.getElementById('botHomeTab');
+      if (sched && home) {
+        home.classList.remove('active');
+        sched.classList.add('active');
+      }
+    }
+  } catch(e) {}
+
+  // Reset storage when going to requests (clear schedule selection)
+  var reqTab = document.querySelector('.bot-nav a[href*="requests"]');
+  if (reqTab) {
+    reqTab.addEventListener('click', function() {
+      try { sessionStorage.removeItem('org_bot_tab'); } catch(e) {}
+    });
+  }
+  var homeTab = document.getElementById('botHomeTab');
+  if (homeTab) {
+    homeTab.addEventListener('click', function() {
+      try { sessionStorage.removeItem('org_bot_tab'); } catch(e) {}
+    });
+  }
+})();
+</script>
 <button class="bot-fab" id="botFab" onclick="openModal('submitModal')" type="button" title="Submit a Request">
   <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -1185,6 +1238,22 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
                     <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Email Address</label>
                     <input type="email" name="email" class="fi" value="{{ session('organizer_email', '') }}"
                            placeholder="your@email.com" required/>
+                </div>
+
+                @php
+                    $orgProfilePhone = session('organizer_phone');
+                    if ($orgProfilePhone === null && session('organizer_id') && \Illuminate\Support\Facades\Schema::hasColumn('users', 'phone')) {
+                        try {
+                            $orgProfilePhone = (string) (\Illuminate\Support\Facades\DB::table('users')->where('id', (int) session('organizer_id'))->value('phone') ?? '');
+                        } catch (\Throwable) {
+                            $orgProfilePhone = '';
+                        }
+                    }
+                @endphp
+                <div style="margin-bottom:1rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Contact Number</label>
+                    <input type="text" name="phone" class="fi" value="{{ $orgProfilePhone ?? '' }}"
+                           placeholder="09XX-XXX-XXXX"/>
                 </div>
 
                 <div style="margin-bottom:1.5rem;">

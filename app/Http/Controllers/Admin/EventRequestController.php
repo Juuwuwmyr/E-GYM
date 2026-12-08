@@ -21,6 +21,7 @@ class EventRequestController extends Controller
             $hasReschedReason = Schema::hasColumn('event_requests', 'reschedule_reason');
             $hasArchivedAt    = Schema::hasColumn('event_requests', 'archived_at');
             $hasEndDate       = DateRangeHelper::hasEndDateColumn('event_requests');
+            $hasUserPhone     = Schema::hasColumn('users', 'phone');
 
             $select = [
                 'r.id', 'r.reference_number as ref', 'r.event_name as event',
@@ -34,6 +35,9 @@ class EventRequestController extends Controller
                 DB::raw("COALESCE(u.name, '—') as org"),
                 'et.name as event_type',
             ];
+            if ($hasUserPhone) {
+                $select[] = 'u.phone as organizer_phone';
+            }
             if ($hasEndDate) {
                 $select[] = 'r.end_date';
             }
@@ -89,6 +93,7 @@ class EventRequestController extends Controller
                     'purpose'                => $r->purpose ?? $r->event_type ?? '—',
                     'org'                    => $r->org ?? '—',
                     'contact'                => $r->contact ?? '—',
+                    'phone'                  => $r->organizer_phone ?? null,
                     'date'                   => $dateLabel,
                     'raw_date'               => $r->date ?? '',
                     'raw_end_date'           => isset($r->end_date) ? $r->end_date : '',

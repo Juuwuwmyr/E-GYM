@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -20,23 +21,35 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'name'  => 'required|string|max:100',
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore((int) $organizerId)],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,20}$/'],
+        ], [
+            'phone.regex' => 'Please enter a valid contact number (7 to 20 digits).',
         ]);
 
         $name  = trim($validated['name']);
         $email = strtolower(trim($validated['email']));
+        $phone = isset($validated['phone']) && trim((string) $validated['phone']) !== ''
+            ? trim((string) $validated['phone'])
+            : null;
+
+        $updateRow = [
+            'name'       => $name,
+            'email'      => $email,
+            'updated_at' => now(),
+        ];
+        if (Schema::hasColumn('users', 'phone')) {
+            $updateRow['phone'] = $phone;
+        }
 
         DB::table('users')
             ->where('id', (int) $organizerId)
             ->whereNull('deleted_at')
-            ->update([
-                'name'       => $name,
-                'email'      => $email,
-                'updated_at' => now(),
-            ]);
+            ->update($updateRow);
 
         session([
             'organizer_name'  => $name,
             'organizer_email' => $email,
+            'organizer_phone' => $phone ?? '',
         ]);
 
         return back()->with('success', 'Profile updated successfully.');
