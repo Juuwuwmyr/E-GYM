@@ -460,7 +460,14 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
   transition:all .15s;
 }
 .mhead-close:hover{background:#E2E8F0;color:#374151;}
-.mbody{padding:1.85rem;overflow-y:auto;flex:1;}
+.mbox > form{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+.mbody{padding:1.85rem;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;}
 .mfoot{
   padding:1.1rem 1.85rem;
   border-top:1px solid #F1F5F9;
@@ -666,7 +673,7 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
 /* Modals as native bottom sheets on phones */
 @media(max-width:540px){
   .mback{align-items:flex-end;padding:0;}
-  .mbox{max-width:100%!important;border-radius:1.25rem 1.25rem 0 0;max-height:92vh;max-height:92dvh;position:relative;}
+  .mbox{max-width:100%!important;border-radius:1.25rem 1.25rem 0 0;max-height:88vh;max-height:88dvh;position:relative;}
   .mbox::before{content:'';display:block;width:38px;height:4px;background:#E2E8F0;border-radius:999px;margin:8px auto 0;flex-shrink:0;}
   .mbody{padding:1rem;}
   .mhead{padding:.75rem 1rem .875rem;}

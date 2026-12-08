@@ -140,7 +140,8 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
 .mbox{background:#fff;border-radius:1.5rem;width:100%;max-width:640px;max-height:90vh;max-height:90dvh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 32px 80px rgba(15,23,42,.25),0 8px 24px rgba(15,23,42,.1);animation:modalSlide .25s cubic-bezier(.4,0,.2,1);}
 @keyframes modalSlide{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .mhead{padding:1.35rem 1.85rem;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:linear-gradient(180deg,#FAFBFC 0%,#fff 100%);}
-.mbody{padding:1.85rem;overflow-y:auto;flex:1;}
+.mbox > form{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
+.mbody{padding:1.85rem;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch;}
 .mfoot{padding:1.1rem 1.85rem;border-top:1px solid #F1F5F9;display:flex;justify-content:flex-end;gap:.7rem;flex-shrink:0;background:#FAFBFC;}
 
 /* TOAST - Clear Feedback */
@@ -294,7 +295,7 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
 /* modals as native bottom sheets on small phones */
 @media(max-width:540px){
   .mback{align-items:flex-end;padding:0;}
-  .mbox{max-width:100%!important;border-radius:1.25rem 1.25rem 0 0;max-height:92vh;max-height:92dvh;position:relative;}
+  .mbox{max-width:100%!important;border-radius:1.25rem 1.25rem 0 0;max-height:88vh;max-height:88dvh;position:relative;}
   .mbox::before{content:'';display:block;width:38px;height:4px;background:#E2E8F0;border-radius:999px;margin:8px auto 0;flex-shrink:0;}
   .mbody{padding:1rem;}
   .mhead{padding:.75rem 1rem .875rem;}

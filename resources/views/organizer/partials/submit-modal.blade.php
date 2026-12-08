@@ -49,10 +49,11 @@
 .submit-cal-mob-action { display: none; }
 
 @media (max-width: 768px) {
-    .submit-mbox { max-width: 96vw; }
+    .submit-mbox { max-width: 96vw; height: 88vh; height: 88dvh; max-height: 88vh; max-height: 88dvh; }
     .submit-mob-tabs { display: flex; }
-    .submit-modal-grid { display: flex; flex-direction: column; }
-    .submit-cal-pane { border-left: none; flex: 1; }
+    .submit-modal-grid { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+    .submit-form { flex: 1; min-height: 0; height: 100%; }
+    .submit-cal-pane { border-left: none; flex: 1; min-height: 0; }
     .submit-mob-hidden { display: none !important; }
     .submit-cal-link { display: inline-flex; align-items: center; gap: .25rem; }
     .submit-head-hint { display: none; }
@@ -64,7 +65,7 @@
     .submit-date-col { grid-column: 1 / -1; }
 }
 @media (max-width: 540px) {
-    .submit-mbox { max-width: 100%; }
+    .submit-mbox { max-width: 100%; height: 88vh; height: 88dvh; max-height: 88vh; max-height: 88dvh; }
     .submit-row-2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 380px) {
