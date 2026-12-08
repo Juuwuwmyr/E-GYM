@@ -98,13 +98,13 @@ class RequestController extends Controller
             'event_name'         => 'required|string|max:255',
             'event_purpose'      => 'required|string|max:255',
             'event_description'  => 'nullable|string|max:2000',
-            'event_date'         => 'required|date|after_or_equal:' . now()->addDays(3)->toDateString(),
+            'event_date'         => 'required|date|after_or_equal:' . now()->toDateString(),
             'end_date'           => 'nullable|date|after_or_equal:event_date',
             'start_time'         => 'required|string|max:20',
             'end_time'           => 'required|string|max:20|after:start_time',
             'expected_attendees' => 'nullable|integer|min:1|max:50000',
         ], [
-            'event_date.after_or_equal' => 'Request must be submitted at least 3 days before the event date.',
+            'event_date.after_or_equal' => 'Event date cannot be in the past.',
             'end_date.after_or_equal'   => 'End date must be on or after start date.',
             'end_time.after'            => 'End time must be after start time.',
         ]);
@@ -367,12 +367,12 @@ class RequestController extends Controller
         }
 
         $validated = $request->validate([
-            'rescheduled_date'       => 'required|date|after_or_equal:' . now()->addDays(3)->toDateString(),
+            'rescheduled_date'       => 'required|date|after_or_equal:' . now()->toDateString(),
             'rescheduled_start_time' => 'required|string|max:20',
             'rescheduled_end_time'   => 'required|string|max:20|after:rescheduled_start_time',
             'reschedule_reason'      => 'required|string|min:5|max:1000',
         ], [
-            'rescheduled_date.after_or_equal' => 'New schedule date must be at least 3 days from today.',
+            'rescheduled_date.after_or_equal' => 'New schedule date cannot be in the past.',
             'rescheduled_end_time.after'      => 'End time must be after start time.',
             'reschedule_reason.required'      => 'Please provide a reason for moving the schedule.',
             'reschedule_reason.min'           => 'Reschedule reason must be at least 5 characters.',

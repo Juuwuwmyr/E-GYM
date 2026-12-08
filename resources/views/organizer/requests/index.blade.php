@@ -566,7 +566,7 @@
       <div class="mbody">
         <div style="margin-bottom:.875rem;">
           <label class="fl">New Event Date <span style="color:#EF4444;">*</span></label>
-          <input type="date" name="rescheduled_date" id="reschedDateInput" class="fi" required min="{{ now()->addDays(3)->format('Y-m-d') }}"
+          <input type="date" name="rescheduled_date" id="reschedDateInput" class="fi" required min="{{ now()->format('Y-m-d') }}"
                  onchange="checkReschedConflict(this.value)"/>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.875rem;">

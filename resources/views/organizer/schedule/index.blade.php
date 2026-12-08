@@ -3,8 +3,8 @@
 @section('content')
 
 @php
-    $minDate = now()->addDays(3)->format('Y-m-d');
-    $today   = now()->format('Y-m-d');
+    $minDate = now()->format('Y-m-d');
+    $today   = $minDate;
     $orgDefaults = session('organizer_settings', []);
 @endphp
 
@@ -146,7 +146,7 @@ html[data-theme="dark"] .conflict-box.bad { background: rgba(239,68,68,.14) !imp
   <div class="osched-toolbar">
     <div>
       <h1 class="pgtitle" style="font-size:1.1rem;">Gymnasium Schedule</h1>
-      <p class="pgsub" style="font-size:.75rem;">Check availability or tap an open date (at least 3 days ahead) to request.</p>
+      <p class="pgsub" style="font-size:.75rem;">Check availability or tap an open date (today or future) to request.</p>
     </div>
     <button onclick="openModal('submitModal')" class="btn btn-gold btn-sm osched-toolbar-btn">
       <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -308,14 +308,11 @@ html[data-theme="dark"] .conflict-box.bad { background: rgba(239,68,68,.14) !imp
             if ($isToday) $classes .= ' today';
             elseif ($isPast) $classes .= ' past';
 
-            $minLabel = \Carbon\Carbon::parse($minDate)->format('M d, Y');
             $clickAction = count($dayEvts)
               ? "openModal('day_{$dateStr}')"
               : ($canBook
                   ? "openSubmitWithPrefill({ event_date: '{$dateStr}', end_date: '' })"
-                  : ($isPast
-                      ? "showOrgLiveToast('Cannot request a past date.', 'err')"
-                      : "showOrgLiveToast('Requests require 3 days advance notice (earliest: {$minLabel}).', 'err')"));
+                  : "showOrgLiveToast('Cannot request a past date.', 'err')");
           @endphp
           <div class="{{ $classes }}" onclick="{{ $clickAction }}">
             <span class="cal-cell-num">{{ $d }}</span>
