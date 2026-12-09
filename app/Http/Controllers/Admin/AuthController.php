@@ -12,6 +12,12 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
+        if (session('admin_logged_in') && session('admin_id')) {
+            session()->forget(['error', 'auth_tab']);
+
+            return redirect()->route('admin.dashboard');
+        }
+
         return view('admin.auth.login');
     }
 
