@@ -9,7 +9,8 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventRequestController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\ActivityLogController;
-use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ReportController;
+
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Organizer\AuthController as OrganizerAuthController;
 use App\Http\Controllers\Organizer\DashboardController as OrganizerDashboardController;
@@ -93,6 +94,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
         Route::get('/',       [ActivityLogController::class, 'index'])->name('index');
         Route::get('/export', [ActivityLogController::class, 'export'])->name('export');
         Route::delete('/',    [ActivityLogController::class, 'clear'])->middleware('admin.only')->name('clear');
+    });
+
+    // Reports
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/',       [ReportController::class, 'index'])->name('index');
+        Route::get('/export', [ReportController::class, 'export'])->name('export');
     });
 
     // Settings

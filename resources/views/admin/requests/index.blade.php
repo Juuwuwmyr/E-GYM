@@ -16,13 +16,15 @@
 <div style="overflow-x:auto;margin-bottom:1.25rem;padding-bottom:.25rem;">
   <div style="display:flex;gap:.75rem;min-width:max-content;">
     @foreach([
-      ['Total',    $counts['total'],    '#6366F1'],
-      ['Pending',  $counts['pending'],  '#F59E0B'],
-      ['Review',   $counts['review'],   '#8B5CF6'],
-      ['Approved', $counts['approved'], '#10B981'],
-      ['Rejected', $counts['rejected'], '#EF4444'],
-    ] as [$label, $val, $color])
-    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:.75rem;padding:.875rem 1.25rem;min-width:130px;display:flex;align-items:center;gap:.75rem;">
+      ['Total',    $counts['total'],    '#6366F1', ''],
+      ['Pending',  $counts['pending'],  '#F59E0B', 'pending'],
+      ['Review',   $counts['review'],   '#8B5CF6', 'review'],
+      ['Approved', $counts['approved'], '#10B981', 'approved'],
+      ['Rejected', $counts['rejected'], '#EF4444', 'rejected'],
+      ['Archived', $counts['archived'] ?? 0, '#64748B', 'archived'],
+    ] as [$label, $val, $color, $stParam])
+    <a href="{{ $stParam !== '' ? route('admin.requests.index', ['status' => $stParam]) : route('admin.requests.index') }}"
+       style="background:#fff;border:1px solid {{ request('status', '') === $stParam && $stParam !== '' ? $color : '#E2E8F0' }};border-radius:.75rem;padding:.875rem 1.25rem;min-width:130px;display:flex;align-items:center;gap:.75rem;text-decoration:none;transition:border-color .15s;">
       <div style="width:32px;height:32px;border-radius:.5rem;background:{{ $color }}15;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
         <div style="width:9px;height:9px;border-radius:50%;background:{{ $color }};"></div>
       </div>
@@ -30,7 +32,7 @@
         <div style="font-size:1.4rem;font-weight:800;color:#0f2240;line-height:1;">{{ $val }}</div>
         <div style="font-size:.7rem;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-top:.1rem;">{{ $label }}</div>
       </div>
-    </div>
+    </a>
     @endforeach
   </div>
 </div>
@@ -54,9 +56,10 @@
     <select name="status" onchange="this.form.submit()"
             style="border:1px solid #E2E8F0;border-radius:.5rem;padding:.45rem .75rem;font-size:.8rem;color:#374151;outline:none;background:#fff;font-family:Inter,sans-serif;white-space:nowrap;flex-shrink:0;">
       <option value="">All Statuses</option>
-      @foreach(['pending','review','approved','rejected','cancelled','rescheduled'] as $s)
+      @foreach(['pending','review','approved','rejected','cancelled','rescheduled','completed'] as $s)
         <option value="{{ $s }}" {{ request('status')===$s?'selected':'' }}>{{ ucfirst($s) }}</option>
       @endforeach
+      <option value="archived" {{ request('status')==='archived'?'selected':'' }}>Archived ({{ $counts['archived'] ?? 0 }})</option>
     </select>
 
     {{-- Search button --}}
@@ -171,6 +174,33 @@
                 <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 Reject
               </button>
+              @endif
+              @if(!empty($r['is_archived']))
+              <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}" style="display:inline;">
+                @csrf @method('PATCH')
+                <button type="submit" class="req-restore-btn">
+                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                  Restore
+                </button>
+              </form>
+              @elseif(!in_array($r['status'], ['pending','review']))
+              <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}" style="display:inline;">
+                @csrf @method('PATCH')
+                <button type="submit" class="req-arch-btn">
+                  <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                  Archive
+                </button>
+              </form>
+              @endif
+              @if(in_array($r['status'], ['approved','rejected','cancelled','completed','rescheduled']))
+              <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}" style="display:inline;"
+                    onsubmit="return confirm('Permanently delete this request? This cannot be undone.')">
+                @csrf @method('DELETE')
+                <button type="submit" class="req-del-btn">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-1.005 13.07a3 3 0 01-2.991 2.77H8.084a3 3 0 01-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.355 5.945a.75.75 0 10-1.5.058l.347 9a.75.75 0 101.499-.058l-.346-9zm5.48.058a.75.75 0 10-1.498-.058l-.347 9a.75.75 0 001.5.058l.345-9z" clip-rule="evenodd"/></svg>
+                  Delete
+                </button>
+              </form>
               @endif
             </div>
           </td>
@@ -300,6 +330,33 @@
           Reject
         </button>
         @endif
+        @if(!empty($r['is_archived']))
+        <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}" style="flex:1;">
+          @csrf @method('PATCH')
+          <button type="submit" class="req-restore-btn" style="width:100%;justify-content:center;padding:.5rem;font-size:.78rem;border-radius:.5rem;">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+            Restore
+          </button>
+        </form>
+        @elseif(!in_array($r['status'], ['pending','review']))
+        <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}" style="flex:1;">
+          @csrf @method('PATCH')
+          <button type="submit" class="req-arch-btn" style="width:100%;justify-content:center;padding:.5rem;font-size:.78rem;border-radius:.5rem;">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+            Archive
+          </button>
+        </form>
+        @endif
+        @if(in_array($r['status'], ['approved','rejected','cancelled','completed','rescheduled']))
+        <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}" style="flex:1;"
+              onsubmit="return confirm('Permanently delete this request? This cannot be undone.')">
+          @csrf @method('DELETE')
+          <button type="submit" class="req-del-btn" style="width:100%;justify-content:center;padding:.5rem;font-size:.78rem;border-radius:.5rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-1.005 13.07a3 3 0 01-2.991 2.77H8.084a3 3 0 01-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.355 5.945a.75.75 0 10-1.5.058l.347 9a.75.75 0 101.499-.058l-.346-9zm5.48.058a.75.75 0 10-1.498-.058l-.347 9a.75.75 0 001.5.058l.345-9z" clip-rule="evenodd"/></svg>
+            Delete
+          </button>
+        </form>
+        @endif
       </div>
     </div>
     @empty
@@ -339,9 +396,21 @@
 .req-call-btn:hover{background:#BAE6FD;}
 .req-call-modal-btn{padding:.5rem .95rem;background:#0284C7;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;}
 .req-call-modal-btn:hover{background:#0369A1;}
+.req-del-btn{padding:.3rem .65rem;background:#FEE2E2;border:1px solid #FECACA;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#991B1B;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;font-family:'Inter',sans-serif;}
+.req-del-btn:hover{background:#FECACA;}
+.req-arch-btn{padding:.3rem .65rem;background:#FEF3C7;border:1px solid #FDE68A;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#92400E;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;font-family:'Inter',sans-serif;}
+.req-arch-btn:hover{background:#FDE68A;}
+.req-restore-btn{padding:.3rem .65rem;background:#D1FAE5;border:1px solid #A7F3D0;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#065F46;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;font-family:'Inter',sans-serif;}
+.req-restore-btn:hover{background:#A7F3D0;}
 html[data-theme="dark"] .req-call-link{color:#38BDF8;}
 html[data-theme="dark"] .req-call-btn{background:rgba(14,165,233,.16);border-color:rgba(56,189,248,.35);color:#7DD3FC;}
 html[data-theme="dark"] .req-call-btn:hover{background:rgba(14,165,233,.28);}
+html[data-theme="dark"] .req-del-btn{background:rgba(239,68,68,.16);border-color:rgba(248,113,113,.35);color:#FCA5A5;}
+html[data-theme="dark"] .req-del-btn:hover{background:rgba(239,68,68,.28);}
+html[data-theme="dark"] .req-arch-btn{background:rgba(245,158,11,.16);border-color:rgba(251,191,36,.35);color:#FCD34D;}
+html[data-theme="dark"] .req-arch-btn:hover{background:rgba(245,158,11,.28);}
+html[data-theme="dark"] .req-restore-btn{background:rgba(16,185,129,.16);border-color:rgba(52,211,153,.35);color:#6EE7B7;}
+html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
 @media(max-width:768px){
   .req-desktop{display:none!important;}
   .req-mobile{display:block!important;}

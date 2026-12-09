@@ -395,8 +395,8 @@ class EventRequestController extends Controller
         }
 
         $isArchived = Schema::hasColumn('event_requests', 'archived_at') && isset($req->archived_at) && $req->archived_at !== null;
-        if (!in_array($req->status, ['rejected', 'cancelled', 'rescheduled', 'completed'], true) && !$isArchived) {
-            $msg = 'Only rejected, cancelled, rescheduled, completed, or archived requests can be deleted.';
+        if (!in_array($req->status, ['approved', 'rejected', 'cancelled', 'rescheduled', 'completed'], true) && !$isArchived) {
+            $msg = 'Only approved, rejected, cancelled, rescheduled, completed, or archived requests can be deleted.';
             return $request->expectsJson()
                 ? response()->json(['ok' => false, 'message' => $msg], 422)
                 : back()->with('error', $msg);

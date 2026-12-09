@@ -697,6 +697,8 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
         <a href="{{ route('admin.requests.index') }}?status=rejected" class="di"><span class="dot" style="background:#EF4444;"></span> Rejected</a>
         <a href="{{ route('admin.requests.index') }}?status=cancelled" class="di"><span class="dot" style="background:#94A3B8;"></span> Cancelled</a>
         <a href="{{ route('admin.requests.index') }}?status=rescheduled" class="di"><span class="dot" style="background:#F59E0B;"></span> Rescheduled</a>
+        <div class="dsep"></div>
+        <a href="{{ route('admin.requests.index') }}?status=archived" class="di"><span class="dot" style="background:#64748B;"></span> Archived</a>
       </div>
     </div>
 
@@ -711,6 +713,11 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
       Accounts
     </a>
     @endif
+
+    <a href="{{ route('admin.reports.index') }}" class="nlink {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+      Reports
+    </a>
 
   </div>
 
@@ -850,6 +857,7 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
       request()->routeIs('admin.requests.*')   => 'requests',
       request()->routeIs('admin.schedule.*')   => 'schedule',
       request()->routeIs('admin.accounts.*')   => 'accounts',
+      request()->routeIs('admin.reports.*')    => 'reports',
       default => ''
   };
 @endphp
@@ -904,6 +912,17 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
       </div>
     </a>
     @endif
+
+    {{-- Reports --}}
+    <a href="{{ route('admin.reports.index') }}"
+       class="bot-tab {{ $adminActiveTab === 'reports' ? 'active' : '' }}"
+       title="Reports">
+      <div class="bot-tab-pill">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 01-1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 013 19.875v-6.75z"/>
+        </svg>
+      </div>
+    </a>
 
   </div>
 </nav>
@@ -1071,11 +1090,12 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
         <div id="ppanel-settings" style="padding:1.25rem;display:none;">
             <div style="font-size:.8rem;font-weight:700;color:#0f2240;margin-bottom:1rem;">System Settings</div>
             @foreach([
-                ['General', route('admin.settings.index').'?tab=general',        '#6366F1', 'Basic system configuration and toggles'],
-                ['Office Info', route('admin.settings.index').'?tab=office',     '#10B981', 'Facility name, address, contact details'],
-                ['Notifications', route('admin.settings.index').'?tab=notifications', '#F59E0B', 'Email alerts and notification rules'],
-                ['Booking Rules', route('admin.settings.index').'?tab=booking',  '#3B82F6', 'Advance booking limits and operating hours'],
-                ['Security', route('admin.settings.index').'?tab=security',      '#EF4444', 'Session, password policy, login attempts'],
+                ['General',       route('admin.settings.index').'?tab=general',        '#6366F1', 'Basic system configuration and toggles'],
+                ['Office Info',   route('admin.settings.index').'?tab=office',           '#10B981', 'Facility name, address, contact details'],
+                ['Notifications', route('admin.settings.index').'?tab=notifications',    '#F59E0B', 'Email alerts and notification rules'],
+                ['Booking Rules', route('admin.settings.index').'?tab=booking',          '#3B82F6', 'Advance booking limits and operating hours'],
+                ['Security',      route('admin.settings.index').'?tab=security',         '#EF4444', 'Session, password policy, login attempts'],
+                ['Reports',       route('admin.reports.index'),                           '#8B5CF6', 'Generate and export event reports'],
             ] as [$label, $url, $color, $desc])
             <a href="{{ $url }}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem;border-radius:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;margin-bottom:.5rem;transition:border-color .15s;"
                onmouseover="this.style.borderColor='#C6922A'" onmouseout="this.style.borderColor='#E2E8F0'">
@@ -1524,6 +1544,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if (path.indexOf('/admin/requests') === 0) section = 'requests';
     else if (path.indexOf('/admin/schedule') === 0) section = 'schedule';
     else if (path.indexOf('/admin/accounts') === 0) section = 'accounts';
+    else if (path.indexOf('/admin/reports') === 0) section = 'reports';
     else if (path.indexOf('/admin/logs') === 0) section = 'logs';
     else if (path.indexOf('/admin/settings') === 0) section = 'settings';
 
@@ -1536,7 +1557,9 @@ document.addEventListener('DOMContentLoaded',function(){
         var hp = new URL(href, window.location.origin).pathname;
         el.classList.toggle('active',
           (section === 'dashboard' && hp === '/admin') ||
-          (section === 'schedule' && hp.indexOf('/admin/schedule') === 0)
+          (section === 'schedule' && hp.indexOf('/admin/schedule') === 0) ||
+          (section === 'accounts' && hp.indexOf('/admin/accounts') === 0) ||
+          (section === 'reports' && hp.indexOf('/admin/reports') === 0)
         );
       }
     });
@@ -1548,7 +1571,8 @@ document.addEventListener('DOMContentLoaded',function(){
       var active = (section === 'dashboard' && hp === '/admin')
         || (section === 'requests' && hp.indexOf('/admin/requests') === 0)
         || (section === 'schedule' && hp.indexOf('/admin/schedule') === 0)
-        || (section === 'accounts' && hp.indexOf('/admin/accounts') === 0);
+        || (section === 'accounts' && hp.indexOf('/admin/accounts') === 0)
+        || (section === 'reports' && hp.indexOf('/admin/reports') === 0);
       el.classList.toggle('active', active);
     });
   }
@@ -1615,7 +1639,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     var a = e.target.closest('a[href]');
     if (!a) return;
-    if (a.target === '_blank' || a.hasAttribute('download')) return;
+    if (a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-no-appnav')) return;
     var rawHref = a.getAttribute('href') || '';
     if (!rawHref || rawHref.charAt(0) === '#' || rawHref.indexOf('javascript:') === 0) return;
 
@@ -1623,7 +1647,7 @@ document.addEventListener('DOMContentLoaded',function(){
     try { url = new URL(a.href, window.location.origin); } catch (ex) { return; }
     if (url.origin !== window.location.origin) return;
     if (url.pathname.indexOf('/admin') !== 0) return;
-    if (url.pathname.indexOf('/admin/logs/export') === 0) return;
+    if (url.pathname.indexOf('/admin/logs/export') === 0 || url.pathname.indexOf('/admin/reports/export') === 0) return;
 
     e.preventDefault();
     appAdminNavigate(url.href, true);
