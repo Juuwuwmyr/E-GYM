@@ -105,7 +105,10 @@
 
 {{-- ═══════════════════ UNIFIED AUTH MODAL ═══════════════════ --}}
 @php
-    $modalHasError = $errors->any() || session('error');
+    $authErrorFields = ['email', 'password', 'password_confirmation', 'first_name', 'last_name', 'organization', 'phone', 'position', 'terms'];
+    $modalHasError = in_array(old('_auth_form'), ['login', 'register'], true)
+        || in_array(session('auth_tab'), ['login', 'register'], true)
+        || $errors->hasAny($authErrorFields);
     $activeModalTab = (session('auth_tab') === 'register' || old('_auth_form') === 'register' || $errors->hasAny(['first_name', 'last_name', 'organization', 'password_confirmation', 'phone', 'position', 'terms'])) ? 'register' : 'login';
 @endphp
 <div id="authModal" class="{{ $modalHasError ? '' : 'hidden' }} fixed inset-0 z-50 flex items-center justify-center p-4" style="background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);">
@@ -331,6 +334,10 @@ document.getElementById('authModal').addEventListener('click', function(e) {
 });
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeAuthModal();
+});
+// Never show a stale modal when the page is restored from back/forward cache
+window.addEventListener('pageshow', function(e) {
+    if (e.persisted) closeAuthModal();
 });
 </script>
 @include('partials.auth-client-validation')
