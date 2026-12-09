@@ -1349,13 +1349,13 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
                 @endif
 
                 <div style="margin-bottom:1rem;">
-                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">New Password</label>
-                    <input type="password" name="new_password" class="fi" placeholder="Min. 8 characters" required/>
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">{{ $orgHasPassword ? 'New Password' : 'Password' }}</label>
+                    <input type="password" name="new_password" id="org_new_password" class="fi" placeholder="{{ $orgHasPassword ? 'Min. 8 characters' : 'Enter password' }}" minlength="{{ \App\Support\SystemSettings::passwordPolicy()['min'] }}" required/>
                 </div>
 
                 <div style="margin-bottom:1.25rem;">
-                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Confirm New Password</label>
-                    <input type="password" name="confirm_password" class="fi" placeholder="Repeat new password" required/>
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">{{ $orgHasPassword ? 'Confirm New Password' : 'Confirm Password' }}</label>
+                    <input type="password" name="confirm_password" id="org_confirm_password" class="fi" placeholder="{{ $orgHasPassword ? 'Repeat new password' : 'Repeat password' }}" minlength="{{ \App\Support\SystemSettings::passwordPolicy()['min'] }}" required/>
                 </div>
 
                 <div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:.5rem;padding:.7rem 1rem;font-size:.75rem;color:#92400E;display:flex;gap:.5rem;margin-bottom:1.25rem;">
@@ -1505,6 +1505,12 @@ function switchOrgPanelTab(tab) {
         }
         if (panel) panel.style.display = active ? 'block' : 'none';
     });
+    if (tab === 'password') {
+        setTimeout(function () {
+            var inp = document.getElementById('org_new_password');
+            if (inp) inp.focus({ preventScroll: true });
+        }, 80);
+    }
 }
 function toggleOrgSetting(btn, inputId) {
     var isOn = btn.classList.contains('on');
@@ -1950,11 +1956,11 @@ document.addEventListener('DOMContentLoaded', () => {
     syncOrgThemeIcons();
 })();
 </script>
-@if($orgProfileLocked || session('open_profile_panel'))
+@if($orgProfileLocked)
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     if (typeof openOrgProfilePanel === 'function') {
-        openOrgProfilePanel({!! (session('open_profile_panel') === 'password' || $orgOpenTab === 'password') ? "'password'" : "'profile'" !!});
+        openOrgProfilePanel({!! $orgOpenTab === 'password' ? "'password'" : "'profile'" !!});
     }
 });
 </script>

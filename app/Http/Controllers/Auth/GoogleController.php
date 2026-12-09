@@ -139,8 +139,6 @@ class GoogleController extends Controller
         $request->session()->put('last_activity_at', time());
         $request->session()->forget('google_auth_back');
 
-        $needsProfile = !$isAdmin && ($firstLogin || trim((string) ($user->phone ?? '')) === '');
-
         $request->session()->save();
 
         DB::table('users')->where('id', $user->id)->update([
@@ -170,10 +168,6 @@ class GoogleController extends Controller
             ->route($isAdmin ? 'admin.dashboard' : 'organizer.dashboard')
             ->with('success', $message)
             ->cookie($cookie, $payload, RestoreSessionFromCookie::TTL_MINUTES, '/', null, $secure, true, false, 'lax');
-
-        if ($needsProfile) {
-            $response->with('open_profile_panel', true);
-        }
 
         return $response;
     }

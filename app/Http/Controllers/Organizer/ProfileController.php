@@ -46,19 +46,13 @@ class ProfileController extends Controller
         $position     = trim((string) ($validated['position'] ?? '')) ?: null;
 
         $updateRow = [
-            'name'       => $name,
-            'email'      => $email,
-            'updated_at' => now(),
+            'name'         => $name,
+            'email'        => $email,
+            'phone'        => $phone,
+            'organization' => $organization,
+            'position'     => $position,
+            'updated_at'   => now(),
         ];
-        if (Schema::hasColumn('users', 'phone')) {
-            $updateRow['phone'] = $phone;
-        }
-        if (Schema::hasColumn('users', 'organization')) {
-            $updateRow['organization'] = $organization;
-        }
-        if (Schema::hasColumn('users', 'position')) {
-            $updateRow['position'] = $position;
-        }
 
         DB::table('users')
             ->where('id', (int) $organizerId)
@@ -94,7 +88,7 @@ class ProfileController extends Controller
         }
 
         // Google-created accounts start without a known password.
-        $hasPassword = !Schema::hasColumn('users', 'password_set_at') || $user->password_set_at !== null;
+        $hasPassword = $user->password_set_at !== null;
 
         $policy = SystemSettings::passwordPolicy();
 
@@ -123,12 +117,10 @@ class ProfileController extends Controller
         }
 
         $updateRow = [
-            'password'   => Hash::make($validated['new_password']),
-            'updated_at' => now(),
+            'password'        => Hash::make($validated['new_password']),
+            'password_set_at' => now(),
+            'updated_at'      => now(),
         ];
-        if (Schema::hasColumn('users', 'password_set_at')) {
-            $updateRow['password_set_at'] = now();
-        }
 
         DB::table('users')
             ->where('id', (int) $organizerId)
