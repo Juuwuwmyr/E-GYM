@@ -100,6 +100,18 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:linear-gr
 /* BUTTONS - Clean Actions */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-size:.84rem;font-weight:600;padding:.7rem 1.25rem;border-radius:.75rem;border:none;cursor:pointer;text-decoration:none;transition:all .18s cubic-bezier(.4,0,.2,1);white-space:nowrap;font-family:'Inter',sans-serif;}
 .btn:active{transform:scale(.97);}
+
+/* Logout loading state */
+.logout-spinner{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid rgba(148,163,184,.35);
+  border-top-color:currentColor;
+  animation:logoutSpin .7s linear infinite;
+  flex-shrink:0;display:inline-block;
+}
+.is-logging-out{opacity:.75;cursor:progress!important;pointer-events:none;}
+.is-logging-out:active{transform:none!important;}
+@keyframes logoutSpin{to{transform:rotate(360deg)}}
 .btn-xs{font-size:.74rem;padding:.4rem .8rem;border-radius:.5rem;}
 .btn-sm{font-size:.8rem;padding:.55rem 1rem;}
 .btn-navy{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.2);}
@@ -292,10 +304,10 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
   .cal-cell{min-height:46px!important;padding:.2rem!important;}
 }
 
-/* modals as native bottom sheets on small phones */
-@media(max-width:540px){
+/* modals as native bottom sheets on phones (≤767px only) */
+@media(max-width:767px){
   .mback{align-items:flex-end;padding:0;}
-  .mbox{max-width:100%!important;border-radius:1.25rem 1.25rem 0 0;max-height:88vh;max-height:88dvh;position:relative;}
+  .mbox{max-width:100%!important;border-radius:1.25rem 1.25rem 0 0;max-height:90vh;max-height:90dvh;position:relative;animation:sheetUp .26s cubic-bezier(.32,.72,0,1);}
   .mbox::before{content:'';display:block;width:38px;height:4px;background:#E2E8F0;border-radius:999px;margin:8px auto 0;flex-shrink:0;}
   .mbody{padding:1rem;}
   .mhead{padding:.75rem 1rem .875rem;}
@@ -304,6 +316,7 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
   .mfoot-form{flex:1;display:flex;}
   .mfoot-form .btn{width:100%;}
 }
+@keyframes sheetUp{from{opacity:.55;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
 
 /* breadbar */
 @media(max-width:600px){
@@ -426,6 +439,48 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
 @media(max-width:420px){
   .admin-stat-grid { grid-template-columns:1fr!important; }
   .tbl tbody td::before { min-width:80px; }
+}
+
+/* ═══════════════════════════════════════════
+   NATIVE-APP MOBILE UX (≤767px ONLY)
+   Desktop (min-width:768px) is untouched.
+   ═══════════════════════════════════════════ */
+@media(max-width:767px){
+  /* No sideways page scroll */
+  .pgbody,.admin-page,.sched-page,.acc-page{overflow-x:clip;max-width:100%;}
+
+  /* Keep fixed bottom nav clear of page content */
+  .pgbody,.admin-page,.sched-page,.acc-page{padding-bottom:calc(8.75rem + env(safe-area-inset-bottom))!important;}
+
+  /* No accidental text selection / callouts on controls */
+  button,
+  .btn,.bot-tab,.icobtn,.ppill,.nav-cta,.tbbtn,
+  .qa-btn,.admin-stat,.more-item,.cal-day,
+  .statustabs a,.statustabs button{
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+
+  /* Instant tap feedback */
+  button,
+  .btn,.bot-tab,.icobtn,.ppill,.nav-cta,.tbbtn,
+  .qa-btn,.admin-stat,.more-item,.cal-day,.statustabs a,.statustabs button{
+    transition-duration:.1s!important;
+  }
+  .btn:active,.qa-btn:active,.admin-stat:active,.more-item:active,
+  .cal-day:active,.statustabs a:active,.statustabs button:active{
+    transform:scale(.95)!important;opacity:.92;
+  }
+  .bot-tab:active .bot-tab-pill{background:rgba(15,23,42,.14);}
+  .mhead-close:active,.app-toast button:active{opacity:.6;}
+
+  /* Swipeable filter rows (no wrap, smooth momentum) */
+  .statustabs,.tbbar,.cal-legend{
+    flex-wrap:nowrap!important;
+    overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .statustabs::-webkit-scrollbar,.tbbar::-webkit-scrollbar,.cal-legend::-webkit-scrollbar{display:none;}
 }
 
 /* ── APP SHELL SKELETON LOADING ── */
@@ -1873,6 +1928,19 @@ document.addEventListener('DOMContentLoaded',function(){
   };
   syncAdminThemeIcons();
 })();
+</script>
+<script>
+document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if (!/\/logout\/?$/.test(form.getAttribute('action') || '')) return;
+    var btn = form.querySelector('button[type="submit"]');
+    if (!btn || btn.dataset.loggingOut === '1') return;
+    btn.dataset.loggingOut = '1';
+    btn.disabled = true;
+    btn.classList.add('is-logging-out');
+    btn.innerHTML = '<span class="logout-spinner" aria-hidden="true"></span><span>Logging out\u2026</span>';
+});
 </script>
 @include('partials.pwa-scripts', ['pwaRole' => 'admin'])
 </body>

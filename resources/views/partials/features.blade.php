@@ -10,7 +10,7 @@
                 <div class="gold-line mt-3"></div>
                 <p class="section-desc mt-3 max-w-xl">Practical tools for organizers and MGSO staff—from checking live slot conflicts to printing approved gymnasium passes.</p>
             </div>
-            <a href="{{ route('organizer.login') }}" class="btn-navy text-sm flex-shrink-0 self-start md:self-auto">
+            <a href="{{ route('organizer.login') }}" class="btn-navy text-sm flex-shrink-0 self-start md:self-auto cta-mobile-full">
                 Open Organizer Portal
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
             </a>

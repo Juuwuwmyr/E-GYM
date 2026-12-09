@@ -183,6 +183,39 @@ html[data-theme="dark"] .qa-btn { background: #272727 !important; border-color: 
 html[data-theme="dark"] .qa-sub,
 html[data-theme="dark"] .sched-prev-time,
 html[data-theme="dark"] .upd-meta { color: #9E9E9E; }
+
+/* Swipeable stat tiles + quick actions (mobile app feel, ≤767px only) */
+@media(max-width:767px){
+  .admin-stats{
+    display:flex;gap:.625rem;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    padding-bottom:.35rem;margin-bottom:1.1rem;
+  }
+  .admin-stats::-webkit-scrollbar{display:none;}
+  .admin-stat{flex:0 0 62%;scroll-snap-align:start;scroll-margin-left:.25rem;}
+
+  .qa-grid{
+    display:flex;gap:.625rem;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .qa-grid::-webkit-scrollbar{display:none;}
+  .qa-btn{flex:0 0 76%;scroll-snap-align:start;}
+}
+
+/* Docked hero: square top corners, rounded bottom corners (mobile only) */
+@media(max-width:767px){
+  .admin-page .app-hero{
+    margin:-1rem -1rem 1.15rem;
+    padding-left:1.25rem;padding-right:1.25rem;
+    border-radius:0 0 1.125rem 1.125rem;
+  }
+}
 </style>
 
 <div class="admin-page">

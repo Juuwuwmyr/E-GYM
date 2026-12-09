@@ -10,23 +10,34 @@
     html[data-theme="dark"] .btn-google { background:#161616; border-color:#353535; color:#ECECEC; }
     html[data-theme="dark"] .btn-google:hover { background:#222; border-color:#444; }
     /* Mobile-only cleanup — desktop layout untouched */
+    .mob-trust { display: none; }
     @media (max-width: 767px) {
-        .hero-body { padding: 5.25rem 1.15rem 2.25rem !important; }
-        .hero-badge { margin-bottom: 1rem !important; padding: 0.3rem 0.7rem !important; }
+        .hero-body { padding: 5.25rem 1.15rem 2.25rem !important; text-align: center !important; }
+        .hero-body > div { margin: 0 auto; }
+        .hero-badge { margin: 0 auto 1rem !important; padding: 0.3rem 0.7rem !important; }
         .hero-badge-text { font-size: 0.58rem !important; letter-spacing: 0.08em !important; }
         .hero-h1 { font-size: 1.7rem !important; line-height: 1.26 !important; letter-spacing: -0.02em !important; margin-bottom: 0.9rem !important; }
-        .hero-h1 span { white-space: nowrap; }
-        .hero-body p { font-size: 0.92rem !important; line-height: 1.62 !important; margin-bottom: 1.4rem !important; max-width: 100% !important; }
-        .hero-ctas { display: grid !important; grid-template-columns: 1fr; gap: 0.6rem !important; margin-bottom: 1.5rem !important; }
-        .hero-ctas > .btn-gold, .hero-ctas > .btn-outline-navy { width: 100% !important; padding: 0.82rem 1rem !important; }
-        .hero-features { display: grid !important; grid-template-columns: 1fr; gap: 0.55rem !important; }
-        .hero-features span { font-size: 0.78rem !important; }
+        .hero-h1 span { white-space: normal !important; }
+        .hero-body p { font-size: 1rem !important; line-height: 1.62 !important; margin-bottom: 1.4rem !important; max-width: 100% !important; }
+        .hero-ctas { display: grid !important; grid-template-columns: 1fr; gap: 0.6rem !important; margin-bottom: 1rem !important; }
+        .hero-ctas > .btn-gold, .hero-ctas > .btn-outline-navy { width: 100% !important; min-height: 48px !important; padding: 0.82rem 1rem !important; font-size: 0.95rem !important; }
+        .hero-ctas [data-pwa-install-trigger] { display: none !important; }
+        .hero-features { display: grid !important; grid-template-columns: 1fr; gap: 0.55rem !important; justify-items: center !important; text-align: left !important; }
+        .hero-features span { font-size: 0.85rem !important; }
         .hero-stats-bar .container-lg { padding: 0 !important; }
         .hero-stats-grid > div { border: 0 !important; padding: 0.95rem 0.5rem !important; }
         .hero-stats-grid > div:nth-child(odd) { border-right: 1px solid rgba(15,34,64,0.07) !important; }
         .hero-stats-grid > div:nth-child(n+3) { border-top: 1px solid rgba(15,34,64,0.07) !important; }
         .hero-stat-num { font-size: 1.45rem !important; }
         .hero-stats-grid span.uppercase { font-size: 0.58rem !important; letter-spacing: 0.08em !important; }
+
+        /* Social proof under the hero CTA */
+        .mob-trust { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin: 0 0 1.5rem; }
+        .mob-trust-stars { color: #D4A038; font-size: 1rem; letter-spacing: .18em; line-height: 1; }
+        .mob-trust p { font-size: 1rem !important; font-weight: 600; color: #475569; margin: 0 !important; line-height: 1.45 !important; }
+        .mob-trust-badge { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #B47B16; background: rgba(198,146,42,.12); border: 1px solid rgba(198,146,42,.28); padding: .22rem .65rem; border-radius: 999px; }
+        html[data-theme="dark"] .mob-trust p { color: #C9C9C9; }
+        html[data-theme="dark"] .mob-trust-badge { color: #FBBF24; background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.28); }
     }
 </style>
 <section id="home" class="relative overflow-hidden hero-section flex flex-col">
@@ -88,6 +99,13 @@
                         </svg>
                         Install App
                     </button>
+                </div>
+
+                {{-- Mobile-only social proof --}}
+                <div class="mob-trust" aria-label="Trust signals">
+                    <div class="mob-trust-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                    <p>Trusted by barangay councils, agencies &amp; local groups</p>
+                    <span class="mob-trust-badge">Official MGSO Booking Portal</span>
                 </div>
 
                 <div class="hero-features flex flex-wrap gap-x-6 gap-y-2.5">

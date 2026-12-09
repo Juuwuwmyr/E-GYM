@@ -14,7 +14,7 @@
                     A streamlined three-step digital process for requesting, verifying, and tracking gymnasium reservations through MGSO-GymSched.
                 </p>
             </div>
-            <button type="button" onclick="openAuthModal('login')" class="btn-outline-navy self-start md:self-auto">
+            <button type="button" onclick="openAuthModal('login')" class="btn-outline-navy self-start md:self-auto cta-mobile-full">
                 Open Organizer Portal
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
             </button>

@@ -22,7 +22,7 @@
                         {{ $stats['scheduled'] }} Scheduled
                     </span>
                 @endif
-                <button type="button" onclick="openAuthModal('login')" class="btn-navy text-sm">
+                <button type="button" onclick="openAuthModal('login')" class="btn-navy text-sm cta-mobile-full">
                     Book a Slot
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
                 </button>
@@ -155,7 +155,7 @@
                         </div>
                         <p class="text-sm font-bold text-slate-700">No upcoming events scheduled</p>
                         <p class="text-xs text-slate-400 mt-1 max-w-sm">The gymnasium calendar is currently open. Sign in as an organizer to request a slot.</p>
-                        <button type="button" onclick="openAuthModal('login')" class="btn-outline-navy mt-5 text-xs py-2 px-4">
+                        <button type="button" onclick="openAuthModal('login')" class="btn-outline-navy mt-5 text-xs py-2 px-4 cta-mobile-full">
                             Submit a Request
                         </button>
                     </div>

@@ -83,7 +83,6 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home')
-            ->with('success', 'You have been logged out successfully.')
             ->withoutCookie(\App\Http\Middleware\RestoreSessionFromCookie::ADMIN_COOKIE);
     }
 

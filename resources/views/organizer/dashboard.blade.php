@@ -191,6 +191,39 @@ html[data-theme="dark"] .upd-chip,
 html[data-theme="dark"] .sched-prev-date { background: #2A2A2A !important; border-color: #353535 !important; color: #D4D4D4 !important; }
 html[data-theme="dark"] .qa-btn { background: #272727 !important; border-color: #323232 !important; }
 html[data-theme="dark"] .upd-note { background: #282828 !important; border-color: #3A3A3A !important; color: #E4E4E4 !important; }
+
+/* Swipeable stat tiles + quick actions (mobile app feel, ≤767px only) */
+@media(max-width:767px){
+  .org-stats{
+    display:flex;gap:.625rem;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    padding-bottom:.35rem;margin-bottom:1.1rem;
+  }
+  .org-stats::-webkit-scrollbar{display:none;}
+  .org-stat{flex:0 0 62%;scroll-snap-align:start;scroll-margin-left:.25rem;}
+
+  .qa-grid{
+    display:flex;gap:.625rem;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .qa-grid::-webkit-scrollbar{display:none;}
+  .qa-btn{flex:0 0 76%;scroll-snap-align:start;}
+}
+
+/* Docked hero: square top corners, rounded bottom corners (mobile only) */
+@media(max-width:767px){
+  .org-page .app-hero{
+    margin:-1rem -1rem 1.15rem;
+    padding-left:1.25rem;padding-right:1.25rem;
+    border-radius:0 0 1.125rem 1.125rem;
+  }
+}
 </style>
 
 <div class="org-page">

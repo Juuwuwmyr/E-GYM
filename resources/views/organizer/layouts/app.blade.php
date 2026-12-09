@@ -366,6 +366,18 @@ body{
 }
 .btn:hover::after{opacity:1;}
 .btn:active{transform:scale(.97);}
+
+/* Logout loading state */
+.logout-spinner{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid rgba(148,163,184,.35);
+  border-top-color:currentColor;
+  animation:logoutSpin .7s linear infinite;
+  flex-shrink:0;display:inline-block;
+}
+.is-logging-out{opacity:.75;cursor:progress!important;pointer-events:none;}
+.is-logging-out:active{transform:none!important;}
+@keyframes logoutSpin{to{transform:rotate(360deg)}}
 .btn-xs{font-size:.74rem;padding:.4rem .8rem;border-radius:.5rem;}
 .btn-sm{font-size:.8rem;padding:.55rem 1rem;}
 .btn-navy{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#fff;box-shadow:0 2px 8px rgba(15,23,42,.2);}
@@ -671,10 +683,16 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
   #orgProfilePanel{width:100%!important;}
 }
 
-/* Modals as native bottom sheets on phones */
-@media(max-width:540px){
+/* Modals as native bottom sheets on phones (≤767px only) */
+@media(max-width:767px){
   .mback{align-items:flex-end;padding:0;}
-  .mbox{max-width:100%!important;border-radius:1.25rem 1.25rem 0 0;max-height:88vh;max-height:88dvh;position:relative;}
+  .mbox{
+    max-width:100%!important;
+    border-radius:1.25rem 1.25rem 0 0;
+    max-height:90vh;max-height:90dvh;
+    position:relative;
+    animation:sheetUp .26s cubic-bezier(.32,.72,0,1);
+  }
   .mbox::before{content:'';display:block;width:38px;height:4px;background:#E2E8F0;border-radius:999px;margin:8px auto 0;flex-shrink:0;}
   .mbody{padding:1rem;}
   .mhead{padding:.75rem 1rem .875rem;}
@@ -683,6 +701,7 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
   .mfoot-form{flex:1;display:flex;}
   .mfoot-form .btn{width:100%;}
 }
+@keyframes sheetUp{from{opacity:.55;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
 
 @media(max-width:600px){
   .org-stat-grid{grid-template-columns:repeat(2,1fr)!important;}
@@ -745,6 +764,49 @@ textarea.fi{resize:vertical;min-height:110px;line-height:1.6;}
   }
   .tbl tbody td:last-child::before{display:none;}
   .tbl tbody td:last-child > div{justify-content:flex-end;display:flex;gap:.5rem;flex-wrap:wrap;}
+}
+
+/* ═══════════════════════════════════════════
+   NATIVE-APP MOBILE UX (≤767px ONLY)
+   Desktop (min-width:768px) is untouched.
+   ═══════════════════════════════════════════ */
+@media(max-width:767px){
+  /* No sideways page scroll */
+  html,body{overflow-x:clip;max-width:100%;overscroll-behavior-x:none;}
+  .pgbody,.org-page,.req-page,.osched-page{overflow-x:clip;max-width:100%;}
+
+  /* Keep fixed bottom nav + FAB clear of page content */
+  .org-page,.req-page,.osched-page{padding-bottom:calc(8.75rem + env(safe-area-inset-bottom))!important;}
+
+  /* No accidental text selection / callouts on controls */
+  button,
+  .btn,.bot-tab,.bot-fab,.icobtn,.ppill,.nav-cta,
+  .qa-btn,.org-stat,.req-card,.cal-cell.clickable,
+  .statustabs a,.submit-mob-tab,.cal-day-cell{
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+
+  /* Instant tap feedback */
+  button,
+  .btn,.bot-tab,.bot-fab,.icobtn,.ppill,.nav-cta,
+  .qa-btn,.org-stat,.req-card,.cal-cell.clickable,.statustabs a{
+    transition-duration:.1s!important;
+  }
+  .btn:active,.bot-fab:active,.qa-btn:active,.org-stat:active,
+  .req-card:active,.cal-cell.clickable:active,.statustabs a:active{
+    transform:scale(.95)!important;opacity:.92;
+  }
+  .bot-tab:active .bot-tab-pill{background:rgba(15,23,42,.14);}
+  .mhead-close:active,.app-toast-close:active{opacity:.6;}
+
+  /* Swipeable filter rows (no wrap, smooth momentum) */
+  .statustabs,.cal-legend{
+    flex-wrap:nowrap!important;
+    overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .statustabs::-webkit-scrollbar,.cal-legend::-webkit-scrollbar{display:none;}
 }
 
 /* ── APP SHELL SKELETON LOADING ── */
@@ -1965,6 +2027,19 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endif
+<script>
+document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if (!/\/logout\/?$/.test(form.getAttribute('action') || '')) return;
+    var btn = form.querySelector('button[type="submit"]');
+    if (!btn || btn.dataset.loggingOut === '1') return;
+    btn.dataset.loggingOut = '1';
+    btn.disabled = true;
+    btn.classList.add('is-logging-out');
+    btn.innerHTML = '<span class="logout-spinner" aria-hidden="true"></span><span>Logging out\u2026</span>';
+});
+</script>
 @include('partials.pwa-scripts', ['pwaRole' => 'organizer'])
 </body>
 </html>

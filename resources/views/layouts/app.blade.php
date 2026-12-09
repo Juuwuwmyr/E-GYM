@@ -157,6 +157,43 @@
         html[data-theme="dark"] #authModal input.auth-input-invalid { border-color:#EF4444 !important; }
         html[data-theme="dark"] #mob-menu a:hover { background:#2A2A2A !important; }
     </style>
+
+    {{-- Mobile-only landing optimizations (desktop ≥768px untouched) --}}
+    <style>
+        @media (max-width: 767px) {
+            body { font-size: 16px; }
+            .container-lg { padding: 0 1.25rem; }
+            .section-gap { padding-top: 3.25rem; padding-bottom: 3.25rem; }
+            .section-title { font-size: 1.6rem !important; line-height: 1.25 !important; }
+            .section-desc { font-size: 1rem !important; line-height: 1.65 !important; }
+
+            /* Minimal header: logo + hamburger only */
+            .mob-theme-quick { display: none !important; }
+            #mob-menu a { min-height: 46px; display: flex; align-items: center; }
+            #mob-menu .btn-navy, #mob-menu .btn-outline-navy, #mob-menu .btn-gold { min-height: 48px; font-size: .9rem; }
+
+            /* Single-column stacking */
+            .grid[class*="sm:grid-cols-2"] { grid-template-columns: 1fr !important; }
+            #about ul.grid { grid-template-columns: 1fr !important; }
+
+            /* Full-width, thumb-friendly CTAs */
+            .cta-mobile-full { width: 100% !important; min-height: 48px !important; padding-top: .85rem !important; padding-bottom: .85rem !important; font-size: .95rem !important; }
+
+            /* Readable mobile body copy (≥16px) */
+            #features .feat-card h3 { font-size: 1rem !important; }
+            #features .feat-card p { font-size: 1rem !important; line-height: 1.65 !important; }
+            #how-it-works .feat-card h3 { font-size: 1.05rem !important; }
+            #how-it-works .feat-card p { font-size: 1rem !important; line-height: 1.65 !important; }
+            #mobile-preview .space-y-3\.5 p { font-size: 1rem !important; line-height: 1.55 !important; }
+            #about ul li p { font-size: 1rem !important; line-height: 1.55 !important; }
+            #cta p { font-size: 1rem !important; }
+            #cta h2 { font-size: 1.6rem !important; line-height: 1.25 !important; }
+            footer .text-sm { font-size: 1rem !important; }
+
+            /* No intrusive prompt on load */
+            #pwaFloatingBar { display: none !important; }
+        }
+    </style>
 </head>
 <body>
 
@@ -173,6 +210,7 @@
 <main>@yield('content')</main>
 
 @include('partials.footer')
+
 
 <script>
     const btn  = document.getElementById('mob-btn');

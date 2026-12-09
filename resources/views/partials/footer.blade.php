@@ -91,11 +91,6 @@
                         <a href="{{ route('admin.login') }}" class="text-sm text-slate-300/80 hover:text-white transition-colors">MGSO Admin Portal</a>
                     </li>
                 </ul>
-                <div class="mt-6">
-                    <button type="button" onclick="openAuthModal('login')" class="btn-gold text-xs py-2.5 px-4">
-                        Submit a Request
-                    </button>
-                </div>
             </div>
 
         </div>
