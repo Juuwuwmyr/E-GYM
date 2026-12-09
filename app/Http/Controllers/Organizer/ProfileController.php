@@ -20,10 +20,19 @@ class ProfileController extends Controller
             return redirect()->route('organizer.login')->with('error', 'Please login to continue.');
         }
 
+        $existing = DB::table('users')->where('id', (int) $organizerId)->first();
+
+        $phoneRule = ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,20}$/'];
+        if ($existing && !empty($existing->google_id)) {
+            $phoneRule = ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,20}$/'];
+        }
+
         $validated = $request->validate([
-            'name'  => 'required|string|max:100',
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore((int) $organizerId)],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,20}$/'],
+            'name'         => 'required|string|max:100',
+            'email'        => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore((int) $organizerId)],
+            'phone'        => $phoneRule,
+            'organization' => 'required|string|max:255',
+            'position'     => 'nullable|string|max:120',
         ], [
             'phone.regex' => 'Please enter a valid contact number (7 to 20 digits).',
         ]);
@@ -33,6 +42,8 @@ class ProfileController extends Controller
         $phone = isset($validated['phone']) && trim((string) $validated['phone']) !== ''
             ? trim((string) $validated['phone'])
             : null;
+        $organization = trim((string) $validated['organization']);
+        $position     = trim((string) ($validated['position'] ?? '')) ?: null;
 
         $updateRow = [
             'name'       => $name,
@@ -41,6 +52,12 @@ class ProfileController extends Controller
         ];
         if (Schema::hasColumn('users', 'phone')) {
             $updateRow['phone'] = $phone;
+        }
+        if (Schema::hasColumn('users', 'organization')) {
+            $updateRow['organization'] = $organization;
+        }
+        if (Schema::hasColumn('users', 'position')) {
+            $updateRow['position'] = $position;
         }
 
         DB::table('users')
@@ -67,10 +84,22 @@ class ProfileController extends Controller
             return redirect()->route('organizer.login')->with('error', 'Please login to continue.');
         }
 
+        $user = DB::table('users')
+            ->where('id', (int) $organizerId)
+            ->whereNull('deleted_at')
+            ->first();
+
+        if (!isset($user)) {
+            return back()->with('error', 'Account not found.');
+        }
+
+        // Google-created accounts start without a known password.
+        $hasPassword = !Schema::hasColumn('users', 'password_set_at') || $user->password_set_at !== null;
+
         $policy = SystemSettings::passwordPolicy();
 
         $validated = $request->validate([
-            'current_password' => 'required|string|max:255',
+            'current_password' => $hasPassword ? 'required|string|max:255' : 'nullable|string|max:255',
             'new_password'     => [
                 'required', 'string', 'min:' . $policy['min'], 'max:255',
                 function (string $attribute, mixed $value, \Closure $fail) {
@@ -86,31 +115,38 @@ class ProfileController extends Controller
             'new_password.min'      => 'New password must be at least ' . $policy['min'] . ' characters.',
         ]);
 
-        $user = DB::table('users')
-            ->where('id', (int) $organizerId)
-            ->whereNull('deleted_at')
-            ->first();
-
-        if (!isset($user) || !isset($user->password) || !Hash::check($validated['current_password'], $user->password)) {
+        if ($hasPassword && (!isset($user->password) || !Hash::check($validated['current_password'], $user->password))) {
             ActivityLogger::organizer($request, 'Password Change Failed', 'Account',
                 'Attempted to change password but the current password was incorrect.', 'danger');
 
             return back()->with('error', 'Current password is incorrect.');
         }
 
+        $updateRow = [
+            'password'   => Hash::make($validated['new_password']),
+            'updated_at' => now(),
+        ];
+        if (Schema::hasColumn('users', 'password_set_at')) {
+            $updateRow['password_set_at'] = now();
+        }
+
         DB::table('users')
             ->where('id', (int) $organizerId)
-            ->update([
-                'password'   => Hash::make($validated['new_password']),
-                'updated_at' => now(),
-            ]);
+            ->update($updateRow);
 
-        ActivityLogger::organizer($request, 'Password Changed', 'Account',
-            'Changed own organizer password.', 'warning');
+        if ($hasPassword) {
+            ActivityLogger::organizer($request, 'Password Changed', 'Account',
+                'Changed own organizer password.', 'warning');
+        } else {
+            ActivityLogger::organizer($request, 'Password Set', 'Account',
+                'Set a password for the Google-linked account.', 'success');
+        }
 
         $request->session()->regenerate();
 
-        return back()->with('success', 'Password updated successfully.');
+        return back()->with('success', $hasPassword
+            ? 'Password updated successfully.'
+            : 'Password set. You can now also sign in with your email and password.');
     }
 
     public function updateSettings(Request $request)

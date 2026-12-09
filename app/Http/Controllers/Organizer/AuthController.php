@@ -43,6 +43,9 @@ class AuthController extends Controller
         }
 
         $user = $auth['user'];
+        $firstLogin = $user->last_login_at === null;
+        $firstName = explode(' ', trim((string) $user->name))[0] ?: 'there';
+        $greeting = $firstLogin ? "Welcome, {$firstName}!" : "Welcome back, {$firstName}!";
 
         \Illuminate\Support\Facades\RateLimiter::clear('login-throttle:' . $request->ip());
         $request->session()->put('last_activity_at', time());
@@ -69,7 +72,7 @@ class AuthController extends Controller
             $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
             $secure  = $request->isSecure();
             return redirect()->route('admin.dashboard')
-                ->with('success', 'Login successful. Welcome back!')
+                ->with('success', $greeting)
                 ->cookie(\App\Http\Middleware\RestoreSessionFromCookie::ADMIN_COOKIE, $payload, $ttl, '/', null, $secure, true, false, 'lax');
         }
 
@@ -88,7 +91,7 @@ class AuthController extends Controller
         $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
         $secure  = $request->isSecure();
         return redirect()->route('organizer.dashboard')
-            ->with('success', 'Login successful. Welcome back!')
+            ->with('success', $greeting)
             ->cookie(\App\Http\Middleware\RestoreSessionFromCookie::ORGANIZER_COOKIE, $payload, $ttl, '/', null, $secure, true, false, 'lax');
     }
 
@@ -113,6 +116,15 @@ class AuthController extends Controller
         ];
         if (Schema::hasColumn('users', 'phone')) {
             $insertUser['phone'] = $phone;
+        }
+        if (Schema::hasColumn('users', 'organization')) {
+            $insertUser['organization'] = trim((string) ($validated['organization'] ?? '')) ?: null;
+        }
+        if (Schema::hasColumn('users', 'position')) {
+            $insertUser['position'] = trim((string) ($validated['position'] ?? '')) ?: null;
+        }
+        if (Schema::hasColumn('users', 'password_set_at')) {
+            $insertUser['password_set_at'] = now();
         }
 
         $id = DB::table('users')->insertGetId($insertUser);

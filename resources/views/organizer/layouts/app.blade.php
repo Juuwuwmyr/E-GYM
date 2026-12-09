@@ -1176,6 +1176,33 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
 @php
     $orgSettings = \App\Support\UserSettings::for((int) session('organizer_id', 0));
     $orgInitials = strtoupper(substr(session('organizer_name', 'O'), 0, 2));
+
+    $orgPanelUser = null;
+    if (session('organizer_id')) {
+        try {
+            $orgPanelUser = \Illuminate\Support\Facades\DB::table('users')->where('id', (int) session('organizer_id'))->first();
+        } catch (\Throwable) {
+            $orgPanelUser = null;
+        }
+    }
+    $orgProfilePhone = session('organizer_phone') ?? ($orgPanelUser->phone ?? '');
+    $orgProfileOrganization = (string) ($orgPanelUser->organization ?? '');
+    $orgProfilePosition = (string) ($orgPanelUser->position ?? '');
+    $orgHasPassword = $orgPanelUser === null || ($orgPanelUser->password_set_at ?? null) !== null;
+
+    // Google-created accounts must finish their details before using the app.
+    $orgProfileLocked = $orgPanelUser !== null
+        && !empty($orgPanelUser->google_id)
+        && (trim((string) ($orgPanelUser->phone ?? '')) === ''
+            || trim((string) ($orgPanelUser->organization ?? '')) === ''
+            || ($orgPanelUser->password_set_at ?? null) === null);
+
+    $orgOpenTab = 'profile';
+    if (trim((string) ($orgPanelUser->phone ?? '')) !== ''
+        && trim((string) ($orgPanelUser->organization ?? '')) !== ''
+        && ($orgPanelUser->password_set_at ?? null) === null) {
+        $orgOpenTab = 'password';
+    }
 @endphp
 <div id="orgProfileOverlay" onclick="closeOrgProfilePanel()"
      style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:999;"></div>
@@ -1197,11 +1224,20 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
                 <div style="font-size:.7rem;color:rgba(255,255,255,.5);margin-top:.1rem;">Organizer — MGSO-GymSched</div>
             </div>
         </div>
+        @if(!$orgProfileLocked)
         <button type="button" onclick="closeOrgProfilePanel()"
                 style="background:rgba(255,255,255,.1);border:none;cursor:pointer;width:30px;height:30px;border-radius:.375rem;color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
             &times;
         </button>
+        @endif
     </div>
+
+    @if($orgProfileLocked)
+    <div style="background:#FEF3C7;border-bottom:1px solid #FDE68A;padding:.7rem 1.25rem;font-size:.72rem;font-weight:600;color:#92400E;display:flex;gap:.5rem;align-items:flex-start;flex-shrink:0;">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+        <span>Complete your contact number, organization, and password to continue using the portal.</span>
+    </div>
+    @endif
 
     {{-- Tabs --}}
     <div style="display:flex;border-bottom:1px solid #E2E8F0;flex-shrink:0;overflow-x:auto;">
@@ -1214,7 +1250,7 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
             Password
         </button>
         <button type="button" id="optab-settings" onclick="switchOrgPanelTab('settings')"
-                style="flex:1;padding:.65rem .5rem;font-size:.75rem;font-weight:600;border:none;cursor:pointer;border-bottom:2px solid transparent;color:#94A3B8;background:#fff;white-space:nowrap;transition:all .15s;">
+                style="flex:1;padding:.65rem .5rem;font-size:.75rem;font-weight:600;border:none;cursor:pointer;border-bottom:2px solid transparent;color:#94A3B8;background:#fff;white-space:nowrap;transition:all .15s;{{ $orgProfileLocked ? 'opacity:.4;cursor:not-allowed;' : '' }}">
             Settings
         </button>
     </div>
@@ -1240,19 +1276,27 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
                 </div>
 
                 @php
-                    $orgProfilePhone = session('organizer_phone');
-                    if ($orgProfilePhone === null && session('organizer_id') && \Illuminate\Support\Facades\Schema::hasColumn('users', 'phone')) {
-                        try {
-                            $orgProfilePhone = (string) (\Illuminate\Support\Facades\DB::table('users')->where('id', (int) session('organizer_id'))->value('phone') ?? '');
-                        } catch (\Throwable) {
-                            $orgProfilePhone = '';
-                        }
-                    }
+                    $orgProfilePhone = session('organizer_phone') ?? ($orgPanelUser->phone ?? '');
+                    $orgProfileOrganization = (string) ($orgPanelUser->organization ?? '');
+                    $orgProfilePosition = (string) ($orgPanelUser->position ?? '');
+                    $orgHasPassword = $orgPanelUser === null || ($orgPanelUser->password_set_at ?? null) !== null;
                 @endphp
                 <div style="margin-bottom:1rem;">
                     <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Contact Number</label>
                     <input type="text" name="phone" class="fi" value="{{ $orgProfilePhone ?? '' }}"
                            placeholder="09XX-XXX-XXXX"/>
+                </div>
+
+                <div style="margin-bottom:1rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Organization / Office</label>
+                    <input type="text" name="organization" class="fi" value="{{ $orgProfileOrganization }}"
+                           placeholder="e.g. Barangay Council" required/>
+                </div>
+
+                <div style="margin-bottom:1rem;">
+                    <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Position / Designation</label>
+                    <input type="text" name="position" class="fi" value="{{ $orgProfilePosition }}"
+                           placeholder="e.g. Barangay Captain"/>
                 </div>
 
                 <div style="margin-bottom:1.5rem;">
@@ -1292,10 +1336,17 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
             <form method="POST" action="{{ route('organizer.password.update') }}">
                 @csrf
 
+                @if($orgHasPassword)
                 <div style="margin-bottom:1rem;">
                     <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">Current Password</label>
                     <input type="password" name="current_password" class="fi" placeholder="Enter current password" required/>
                 </div>
+                @else
+                <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:.5rem;padding:.7rem 1rem;font-size:.75rem;color:#1E40AF;display:flex;gap:.5rem;margin-bottom:1rem;">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
+                    You signed up with Google, so no password is set yet. Set one below so you can also sign in with your email and password.
+                </div>
+                @endif
 
                 <div style="margin-bottom:1rem;">
                     <label class="fl" style="font-size:.75rem;font-weight:600;color:#374151;display:block;margin-bottom:.3rem;">New Password</label>
@@ -1314,7 +1365,7 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
 
                 <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;">
                     <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
-                    Update Password
+                    {{ $orgHasPassword ? 'Update Password' : 'Set Password' }}
                 </button>
             </form>
         </div>
@@ -1406,6 +1457,7 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
 </main>
 
 <script>
+var ORG_PROFILE_LOCKED = {{ $orgProfileLocked ? 'true' : 'false' }};
 function toggleDrop(id) {
     const all = ['reqDrop','profDrop','orgNotifDrop'];
     all.forEach(d => { if (d !== id) document.getElementById(d)?.classList.remove('show'); });
@@ -1429,6 +1481,7 @@ function openOrgProfilePanel(tab) {
     switchOrgPanelTab(tab || 'profile');
 }
 function closeOrgProfilePanel() {
+    if (ORG_PROFILE_LOCKED) return;
     var pp = document.getElementById('orgProfilePanel');
     var po = document.getElementById('orgProfileOverlay');
     if (pp) {
@@ -1440,6 +1493,7 @@ function closeOrgProfilePanel() {
     document.body.style.overflow = '';
 }
 function switchOrgPanelTab(tab) {
+    if (ORG_PROFILE_LOCKED && tab === 'settings') tab = 'profile';
     ['profile','password','settings'].forEach(function(t) {
         var btn = document.getElementById('optab-' + t);
         var panel = document.getElementById('oppanel-' + t);
@@ -1896,6 +1950,15 @@ document.addEventListener('DOMContentLoaded', () => {
     syncOrgThemeIcons();
 })();
 </script>
+@if($orgProfileLocked || session('open_profile_panel'))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof openOrgProfilePanel === 'function') {
+        openOrgProfilePanel({!! (session('open_profile_panel') === 'password' || $orgOpenTab === 'password') ? "'password'" : "'profile'" !!});
+    }
+});
+</script>
+@endif
 @include('partials.pwa-scripts', ['pwaRole' => 'organizer'])
 </body>
 </html>

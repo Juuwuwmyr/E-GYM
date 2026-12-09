@@ -61,6 +61,7 @@ class GoogleController extends Controller
         $googleId = (string) $googleUser->getId();
 
         $user = DB::table('users')->where('google_id', $googleId)->first();
+        $created = false;
 
         if (!isset($user)) {
             $existing = DB::table('users')->where('email', $email)->first();
@@ -92,12 +93,13 @@ class GoogleController extends Controller
                     'updated_at' => now(),
                 ]);
                 $user = DB::table('users')->where('id', $id)->first();
+                $created = true;
             }
         } elseif (!$user->is_active || $user->deleted_at !== null) {
             return $this->fail($request, 'Your account is not active. Please contact MGSO.');
         }
 
-        return $this->login($request, $user);
+        return $this->login($request, $user, $created);
     }
 
     public static function configured(): bool
@@ -106,9 +108,11 @@ class GoogleController extends Controller
             && filled(config('services.google.client_secret'));
     }
 
-    private function login(Request $request, object $user)
+    private function login(Request $request, object $user, bool $created = false)
     {
         $isAdmin = in_array($user->role, ['admin', 'staff'], true);
+        $firstLogin = $created || $user->last_login_at === null;
+        $firstName = explode(' ', trim((string) $user->name))[0] ?: 'there';
 
         $request->session()->forget([
             'organizer_id', 'organizer_name', 'organizer_email', 'organizer_phone', 'organizer_settings',
@@ -134,6 +138,9 @@ class GoogleController extends Controller
 
         $request->session()->put('last_activity_at', time());
         $request->session()->forget('google_auth_back');
+
+        $needsProfile = !$isAdmin && ($firstLogin || trim((string) ($user->phone ?? '')) === '');
+
         $request->session()->save();
 
         DB::table('users')->where('id', $user->id)->update([
@@ -153,10 +160,22 @@ class GoogleController extends Controller
         $cookie  = $isAdmin ? RestoreSessionFromCookie::ADMIN_COOKIE : RestoreSessionFromCookie::ORGANIZER_COOKIE;
         $secure  = $request->isSecure();
 
-        return redirect()
+        $message = $firstLogin
+            ? ($isAdmin
+                ? "Welcome, {$firstName}!"
+                : "Welcome, {$firstName}! Please complete your details and set a password in My Profile.")
+            : "Signed in with Google. Welcome back, {$firstName}!";
+
+        $response = redirect()
             ->route($isAdmin ? 'admin.dashboard' : 'organizer.dashboard')
-            ->with('success', 'Signed in with Google. Welcome back!')
+            ->with('success', $message)
             ->cookie($cookie, $payload, RestoreSessionFromCookie::TTL_MINUTES, '/', null, $secure, true, false, 'lax');
+
+        if ($needsProfile) {
+            $response->with('open_profile_panel', true);
+        }
+
+        return $response;
     }
 
     private function fail(Request $request, string $message)
