@@ -252,113 +252,27 @@
       ];
       $st = $statusStyles[$r['status']] ?? ['bg'=>'#F3F4F6','color'=>'#374151','dot'=>'#9CA3AF','label'=>ucfirst($r['status'])];
     @endphp
-    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:.875rem;margin-bottom:.75rem;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);">
 
-      {{-- Card header --}}
-      <div style="padding:.875rem 1rem .6rem;">
-        {{-- Ref + Status --}}
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem;">
-          <span style="font-family:monospace;font-size:.7rem;color:#6366F1;font-weight:700;background:#EEF2FF;padding:.2rem .5rem;border-radius:.25rem;">{{ $r['ref'] }}</span>
-          <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;background:{{ $st['bg'] }};color:{{ $st['color'] }};">
-            <span style="width:5px;height:5px;border-radius:50%;background:{{ $st['dot'] }};flex-shrink:0;"></span>
-            {{ $st['label'] }}
-          </span>
-        </div>
+    {{-- Minimal clickable card — tap anywhere to open details --}}
+    <div onclick="openModal('view_{{ $r['id'] }}')"
+         style="background:#fff;border:1px solid #E2E8F0;border-radius:.875rem;padding:.875rem 1rem;margin-bottom:.625rem;cursor:pointer;transition:box-shadow .15s,border-color .15s;active:border-color:#C6922A;"
+         onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.08)';this.style.borderColor='#C6922A'"
+         onmouseout="this.style.boxShadow='none';this.style.borderColor='#E2E8F0'">
 
-        {{-- Event title --}}
-        <div style="font-size:.9rem;font-weight:700;color:#0f2240;line-height:1.3;margin-bottom:.2rem;">{{ $r['event'] }}</div>
-        <div style="font-size:.73rem;color:#94A3B8;">{{ $r['purpose'] }}</div>
+      {{-- Top row: ref + status --}}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;">
+        <span style="font-family:monospace;font-size:.7rem;color:#6366F1;font-weight:700;background:#EEF2FF;padding:.2rem .5rem;border-radius:.25rem;">{{ $r['ref'] }}</span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;background:{{ $st['bg'] }};color:{{ $st['color'] }};">
+          <span style="width:5px;height:5px;border-radius:50%;background:{{ $st['dot'] }};flex-shrink:0;"></span>
+          {{ $st['label'] }}
+        </span>
       </div>
 
-      {{-- Info row with icons --}}
-      <div style="display:flex;flex-wrap:wrap;gap:.5rem .75rem;padding:.6rem 1rem;border-top:1px solid #F8FAFC;border-bottom:1px solid #F8FAFC;background:#FAFAFA;">
-        {{-- Organizer --}}
-        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="flex-shrink:0;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
-          </svg>
-          <span style="font-weight:500;">{{ $r['org'] }}</span>
-        </div>
-        {{-- Date --}}
-        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="flex-shrink:0;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
-          </svg>
-          <span>{{ $r['date'] }}</span>
-        </div>
-        {{-- Time --}}
-        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="flex-shrink:0;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
-          <span>{{ $r['time'] }}</span>
-        </div>
-        @if($telHref !== '')
-        <div style="display:flex;align-items:center;gap:.35rem;font-size:.73rem;color:#374151;">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#0284C7" stroke-width="2" style="flex-shrink:0;">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/>
-          </svg>
-          <span>{{ $rawPhone }}</span>
-        </div>
-        @endif
-      </div>
-
-      {{-- Actions --}}
-      <div style="display:flex;gap:.5rem;flex-wrap:wrap;padding:.75rem 1rem;">
-        <button onclick="openModal('view_{{ $r['id'] }}')"
-                style="flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#374151;cursor:pointer;">
-          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          Details
-        </button>
-        @if($telHref !== '')
-        <a href="tel:{{ $telHref }}" class="req-call-btn" style="flex:1;justify-content:center;padding:.5rem;font-size:.78rem;" title="Call {{ $rawPhone }}">
-          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
-          Call
-        </a>
-        @endif
-        @if(in_array($r['status'], ['pending','review']))
-        <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}" style="flex:1;">
-          @csrf @method('PATCH')
-          <button type="submit" style="width:100%;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#D1FAE5;border:1px solid #A7F3D0;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#065F46;cursor:pointer;">
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-            Approve
-          </button>
-        </form>
-        <button onclick="openModal('reject_{{ $r['id'] }}')"
-                style="flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem;background:#FEE2E2;border:1px solid #FECACA;border-radius:.5rem;font-size:.78rem;font-weight:600;color:#991B1B;cursor:pointer;">
-          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-          Reject
-        </button>
-        @endif
-        @if(!empty($r['is_archived']))
-        <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}" style="flex:1;">
-          @csrf @method('PATCH')
-          <button type="submit" class="req-restore-btn" style="width:100%;justify-content:center;padding:.5rem;font-size:.78rem;border-radius:.5rem;">
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
-            Restore
-          </button>
-        </form>
-        @elseif(!in_array($r['status'], ['pending','review']))
-        <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}" style="flex:1;">
-          @csrf @method('PATCH')
-          <button type="submit" class="req-arch-btn" style="width:100%;justify-content:center;padding:.5rem;font-size:.78rem;border-radius:.5rem;">
-            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
-            Archive
-          </button>
-        </form>
-        @endif
-        @if(in_array($r['status'], ['approved','rejected','cancelled','completed','rescheduled']))
-        <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}" style="flex:1;"
-              onsubmit="return confirm('Permanently delete this request? This cannot be undone.')">
-          @csrf @method('DELETE')
-          <button type="submit" class="req-del-btn" style="width:100%;justify-content:center;padding:.5rem;font-size:.78rem;border-radius:.5rem;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-1.005 13.07a3 3 0 01-2.991 2.77H8.084a3 3 0 01-2.991-2.77L4.087 6.66l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.355 5.945a.75.75 0 10-1.5.058l.347 9a.75.75 0 101.499-.058l-.346-9zm5.48.058a.75.75 0 10-1.498-.058l-.347 9a.75.75 0 001.5.058l.345-9z" clip-rule="evenodd"/></svg>
-            Delete
-          </button>
-        </form>
-        @endif
-      </div>
+      {{-- Event name + purpose --}}
+      <div style="font-size:.9rem;font-weight:700;color:#0f2240;line-height:1.3;margin-bottom:.15rem;">{{ $r['event'] }}</div>
+      <div style="font-size:.73rem;color:#94A3B8;">{{ $r['purpose'] }}</div>
     </div>
+
     @empty
     <div style="text-align:center;padding:3rem;color:#94A3B8;">
       <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" style="margin:0 auto 1rem;display:block;color:#E2E8F0;"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>

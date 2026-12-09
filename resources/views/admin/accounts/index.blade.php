@@ -577,31 +577,13 @@
   box-shadow: 0 4px 12px rgba(15, 34, 64, .08);
 }
 
-.acc-card-head {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
+.acc-card-click {
   padding: 1rem 1.25rem;
+  cursor: pointer;
 }
-
-.acc-card-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0f2240 0%, #1a365d 100%);
-  color: #fff;
-  font-size: .9rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(15, 34, 64, .2);
-}
-
-.acc-card-info {
-  flex: 1;
-  min-width: 0;
+.acc-card-click:focus-visible {
+  outline: 2px solid #C6922A;
+  outline-offset: 2px;
 }
 .acc-card-name {
   font-size: .9375rem;
@@ -617,40 +599,12 @@
   overflow-wrap: anywhere;
 }
 
-.acc-card-status {
-  flex-shrink: 0;
-}
-
-.acc-card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  padding: .75rem 1.25rem;
-  border-top: 1px solid #F1F5F9;
-  background: #FAFBFC;
-  flex-wrap: wrap;
-}
-
-.acc-card-login {
-  font-size: .75rem;
-  color: #94A3B8;
-}
-
-.acc-card-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: .5rem;
-  padding: .875rem 1.25rem;
-  border-top: 1px solid #F1F5F9;
-}
-.acc-card-actions .acc-btn {
-  justify-content: center;
-  padding: .55rem .75rem;
-  font-size: .75rem;
-}
-.acc-card-actions .acc-btn--full {
-  grid-column: span 2;
+/* Detail modal action bar — tidy 2-column grid on phones */
+@media(max-width:540px){
+  .acc-actions-mfoot{display:grid!important;grid-template-columns:1fr 1fr;gap:.5rem;}
+  .acc-actions-mfoot > .btn,
+  .acc-actions-mfoot > form,
+  .acc-actions-mfoot > form .btn{width:100%;}
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -675,8 +629,6 @@ html[data-theme="dark"] .acc-search { background: #212121 !important; border-col
 html[data-theme="dark"] .sbox-acc { background: #161616 !important; border-color: #353535 !important; }
 html[data-theme="dark"] .sbox-acc input { color: #F2F2F2 !important; }
 html[data-theme="dark"] .acc-filter-select { background: #161616 !important; border-color: #353535 !important; color: #F2F2F2 !important; }
-html[data-theme="dark"] .acc-card-meta { background: #272727 !important; border-color: #2F2F2F !important; }
-html[data-theme="dark"] .acc-card-actions { border-color: #2F2F2F !important; background: #212121 !important; }
 html[data-theme="dark"] .role-admin { background: rgba(59,130,246,.16) !important; color: #93C5FD !important; border: 1px solid rgba(59,130,246,.3); }
 html[data-theme="dark"] .role-organizer { background: rgba(16,185,129,.16) !important; color: #6EE7B7 !important; border: 1px solid rgba(16,185,129,.3); }
 html[data-theme="dark"] .acc-page button[style*="background:#EFF6FF"] { background: rgba(59,130,246,.18) !important; color: #93C5FD !important; border: 1px solid rgba(59,130,246,.3) !important; }
@@ -832,48 +784,19 @@ html[data-theme="dark"] .acc-page button[style*="background:#D1FAE5"] { backgrou
   {{-- ══ MOBILE CARDS ══ --}}
   <div class="acc-card-list">
     @forelse($accounts as $a)
-    <div class="acc-card">
-      <div class="acc-card-head">
-        <div class="acc-avatar">{{ strtoupper(substr($a->name,0,2)) }}</div>
-        <div style="flex:1;min-width:0;">
-          <div class="acc-card-name">{{ $a->name }} @if($a->id==session('admin_id')) <span style="font-size:.68rem;color:#C6922A;">(You)</span> @endif</div>
-          <div class="acc-card-email">{{ $a->email }}</div>
-        </div>
-        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:600;color:{{ $a->is_active ? '#10B981' : '#94A3B8' }};">
-          <span class="status-dot {{ $a->is_active ? 'status-on' : 'status-off' }}"></span>
-          {{ $a->is_active ? 'Active' : 'Inactive' }}
-        </span>
-      </div>
-      <div class="acc-card-meta">
+    <div class="acc-card acc-card-click" role="button" tabindex="0" onclick="openModal('view_{{ $a->id }}')"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('view_{{ $a->id }}');}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem;">
         <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-organizer' }}" style="font-size:.68rem;">
           {{ $a->role === 'admin' ? 'Administrator' : ($a->role === 'organizer' ? 'Organizer' : ucfirst($a->role)) }}
         </span>
-        <span style="font-size:.72rem;color:#94A3B8;margin-left:auto;">
-          Last login: {{ $a->last_login_at ? \Carbon\Carbon::parse($a->last_login_at)->diffForHumans() : 'Never' }}
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;flex-shrink:0;background:{{ $a->is_active ? '#D1FAE5' : '#F3F4F6' }};color:{{ $a->is_active ? '#065F46' : '#374151' }};">
+          <span style="width:5px;height:5px;border-radius:50%;flex-shrink:0;background:{{ $a->is_active ? '#10B981' : '#9CA3AF' }};"></span>
+          {{ $a->is_active ? 'Active' : 'Inactive' }}
         </span>
       </div>
-      <div class="acc-card-actions">
-        <button onclick="openModal('edit_{{ $a->id }}')" class="btn btn-ghost btn-xs">
-          <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
-          Edit
-        </button>
-        <form method="POST" action="{{ route('admin.accounts.toggle', $a->id) }}" style="flex:1;">
-          @csrf @method('PATCH')
-          <button type="submit" class="btn btn-xs" style="width:100%;justify-content:center;{{ $a->is_active ? 'background:#FEF3C7;color:#92400E;' : 'background:#D1FAE5;color:#065F46;' }}">
-            {{ $a->is_active ? 'Deactivate' : 'Activate' }}
-          </button>
-        </form>
-        <button onclick="openModal('reset_{{ $a->id }}')" class="btn btn-xs" style="background:#EFF6FF;color:#1D4ED8;">Reset PW</button>
-        @if($a->id != session('admin_id'))
-        <form method="POST" action="{{ route('admin.accounts.destroy', $a->id) }}"
-              onsubmit="return confirm('Remove this account?')">
-          @csrf @method('DELETE')
-          <button type="submit" class="btn btn-xs" style="background:#FEE2E2;color:#991B1B;">
-            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-          </button>
-        </form>
-        @endif
-      </div>
+      <div class="acc-card-name">{{ $a->name }} @if($a->id==session('admin_id')) <span style="font-size:.68rem;color:#C6922A;">(You)</span> @endif</div>
+      <div class="acc-card-email">{{ $a->email }}</div>
     </div>
     @empty
     <div style="text-align:center;padding:3rem;color:#94A3B8;font-size:.875rem;">No accounts found.</div>
@@ -928,8 +851,61 @@ html[data-theme="dark"] .acc-page button[style*="background:#D1FAE5"] { backgrou
   </div>
 </div>
 
-{{-- ══ EDIT / RESET PW MODALS per account ══ --}}
+{{-- ══ VIEW / EDIT / RESET PW MODALS per account ══ --}}
 @foreach($accounts as $a)
+
+<div id="view_{{ $a->id }}" class="mback hidden">
+  <div class="mbox" style="max-width:460px;">
+    <div class="mhead">
+      <div>
+        <div style="font-size:.95rem;font-weight:800;color:#0f2240;">{{ $a->name }} @if($a->id==session('admin_id')) <span style="font-size:.7rem;color:#C6922A;">(You)</span> @endif</div>
+        <div style="font-size:.73rem;color:#94A3B8;margin-top:.1rem;">{{ $a->email }}</div>
+      </div>
+      <button onclick="closeModal('view_{{ $a->id }}')" style="background:#F1F5F9;border:none;cursor:pointer;width:28px;height:28px;border-radius:.375rem;font-size:1.1rem;color:#64748B;display:flex;align-items:center;justify-content:center;">&times;</button>
+    </div>
+    <div class="mbody">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem 1rem;">
+        <div>
+          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem;">Role</div>
+          <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-organizer' }}" style="font-size:.68rem;">
+            {{ $a->role === 'admin' ? 'Administrator' : ($a->role === 'organizer' ? 'Organizer' : ucfirst($a->role)) }}
+          </span>
+        </div>
+        <div>
+          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem;">Status</div>
+          <span style="display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;color:{{ $a->is_active ? '#10B981' : '#94A3B8' }};font-weight:600;">
+            <span class="status-dot {{ $a->is_active ? 'status-on' : 'status-off' }}"></span>
+            {{ $a->is_active ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+        <div style="grid-column:1/-1;">
+          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem;">Last Login</div>
+          <div style="font-size:.85rem;font-weight:600;color:#1E293B;">
+            {{ $a->last_login_at ? \Carbon\Carbon::parse($a->last_login_at)->format('M d, Y g:i A') : 'Never' }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot acc-actions-mfoot">
+      <button type="button" onclick='closeModal("view_{{ $a->id }}");openModal("edit_{{ $a->id }}")' class="btn btn-ghost btn-sm">Edit Account</button>
+      <form method="POST" action="{{ route('admin.accounts.toggle', $a->id) }}" style="display:inline;">
+        @csrf @method('PATCH')
+        <button type="submit" class="btn btn-sm" style="background:{{ $a->is_active ? '#FEF3C7' : '#D1FAE5' }};color:{{ $a->is_active ? '#92400E' : '#065F46' }};">
+          {{ $a->is_active ? 'Deactivate' : 'Activate' }}
+        </button>
+      </form>
+      <button type="button" onclick='closeModal("view_{{ $a->id }}");openModal("reset_{{ $a->id }}")' class="btn btn-sm" style="background:#EFF6FF;color:#1D4ED8;">Reset PW</button>
+      @if($a->id != session('admin_id'))
+      <form method="POST" action="{{ route('admin.accounts.destroy', $a->id) }}"
+            onsubmit="return confirm('Remove this account? This cannot be undone.')" style="display:inline;">
+        @csrf @method('DELETE')
+        <button type="submit" class="btn btn-sm" style="background:#FEE2E2;color:#991B1B;">Delete</button>
+      </form>
+      @endif
+      <button type="button" onclick="closeModal('view_{{ $a->id }}')" class="btn btn-ghost btn-sm">Close</button>
+    </div>
+  </div>
+</div>
 
 <div id="edit_{{ $a->id }}" class="mback hidden">
   <div class="mbox" style="max-width:420px;">

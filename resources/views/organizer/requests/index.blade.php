@@ -57,28 +57,13 @@
   background: #fff; border: 1px solid rgba(15,34,64,.07);
   border-radius: 1rem; overflow: hidden;
   box-shadow: 0 1px 3px rgba(15,34,64,.04), 0 6px 16px rgba(15,34,64,.025);
+  padding: .875rem 1rem; cursor: pointer;
+  transition: box-shadow .15s, border-color .15s;
 }
-.req-card-head {
-  display: flex; align-items: flex-start;
-  justify-content: space-between; gap: .75rem;
-  padding: .875rem 1rem .625rem;
-}
-.req-card-ref  { font-family: monospace; font-size: .72rem; font-weight: 700; color: #6366F1; margin-bottom: .2rem; }
-.req-card-name { font-size: .875rem; font-weight: 700; color: #1E293B; line-height: 1.3; overflow-wrap: anywhere; }
-.req-card-purp { font-size: .72rem; color: #94A3B8; margin-top: .1rem; overflow-wrap: anywhere; }
-.req-card-meta {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .5rem .75rem; padding: .625rem 1rem;
-  background: #F8FAFC; border-top: 1px solid #F1F5F9;
-}
-.req-card-meta > div { min-width: 0; }
-.req-card-meta-lbl { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #94A3B8; }
-.req-card-meta-val { font-size: .78rem; font-weight: 500; color: #374151; margin-top: .1rem; overflow-wrap: anywhere; }
-.req-card-foot {
-  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
-  padding: .625rem 1rem; border-top: 1px solid #F1F5F9;
-}
-.req-card-foot .btn { flex: 1; min-width: 105px; justify-content: center; font-size: .75rem; }
+.req-card:hover { border-color: #C6922A !important; box-shadow: 0 4px 16px rgba(0,0,0,.08) !important; }
+.req-card:focus-visible { outline: 2px solid #C6922A; outline-offset: 2px; }
+.req-card-name { font-size: .9rem; font-weight: 700; color: #0f2240; line-height: 1.3; margin-bottom: .15rem; overflow-wrap: anywhere; }
+.req-card-purp { font-size: .73rem; color: #94A3B8; overflow-wrap: anywhere; }
 
 /* View modal grid & timeline */
 .req-detail-grid {
@@ -89,10 +74,6 @@
 @media(max-width:520px){
   .req-detail-grid { grid-template-columns: 1fr; gap: .75rem; }
 }
-@media(max-width:360px){
-  .req-card-meta { grid-template-columns: 1fr; }
-}
-
 .req-timeline {
   display: flex; align-items: center; gap: .35rem;
   margin-bottom: 1rem; padding: .65rem .875rem;
@@ -107,6 +88,14 @@
 .rtl-step.fail .rtl-dot { background: #EF4444; }
 .rtl-line { flex: 1; min-width: 14px; height: 2px; background: #E2E8F0; }
 .rtl-line.done { background: #10B981; }
+
+/* Detail modal action bar — tidy 2-column grid on phones */
+@media(max-width:540px){
+  .req-actions-mfoot{display:grid!important;grid-template-columns:1fr 1fr;gap:.5rem;}
+  .req-actions-mfoot > .btn,
+  .req-actions-mfoot > form,
+  .req-actions-mfoot > form .btn{width:100%;}
+}
 
 /* Print slip */
 @media print {
@@ -241,81 +230,29 @@
   <div class="mob-req-cards">
     @forelse($requests as $r)
     @php
-      $clonePayload = [
-        'event_name'         => $r['event_name'],
-        'event_purpose'      => $r['event_purpose'],
-        'expected_attendees' => $r['expected_attendees'],
-        'start_time'         => substr($r['start_time'], 0, 5),
-        'end_time'           => substr($r['end_time'], 0, 5),
-        'event_description'  => $r['event_description'],
+      $orgStatusStyles = [
+        'pending'     => ['bg'=>'#FEF3C7','color'=>'#92400E','dot'=>'#F59E0B','label'=>'Pending'],
+        'review'      => ['bg'=>'#EDE9FE','color'=>'#5B21B6','dot'=>'#8B5CF6','label'=>'For Review'],
+        'approved'    => ['bg'=>'#D1FAE5','color'=>'#065F46','dot'=>'#10B981','label'=>'Approved'],
+        'rejected'    => ['bg'=>'#FEE2E2','color'=>'#991B1B','dot'=>'#EF4444','label'=>'Rejected'],
+        'cancelled'   => ['bg'=>'#F3F4F6','color'=>'#374151','dot'=>'#9CA3AF','label'=>'Cancelled'],
+        'rescheduled' => ['bg'=>'#E0E7FF','color'=>'#3730A3','dot'=>'#6366F1','label'=>'Rescheduled'],
+        'completed'   => ['bg'=>'#DBEAFE','color'=>'#1E40AF','dot'=>'#3B82F6','label'=>'Completed'],
+        'archived'    => ['bg'=>'#F3F4F6','color'=>'#374151','dot'=>'#9CA3AF','label'=>'Archived'],
       ];
+      $orgSt = $orgStatusStyles[$r['status']] ?? ['bg'=>'#F3F4F6','color'=>'#374151','dot'=>'#9CA3AF','label'=>ucfirst($r['status'])];
     @endphp
-    <div class="req-card">
-      <div class="req-card-head">
-        <div style="flex:1;min-width:0;">
-          <div class="req-card-ref">{{ $r['reference_number'] }}</div>
-          <div class="req-card-name">{{ $r['event_name'] }}</div>
-          <div class="req-card-purp">{{ $r['event_purpose'] ?? '—' }}</div>
-        </div>
-        @if($r['status']==='pending')    <span class="bdg bp" style="flex-shrink:0;">Pending</span>
-        @elseif($r['status']==='review') <span class="bdg br" style="flex-shrink:0;">Review</span>
-        @elseif($r['status']==='approved')<span class="bdg ba" style="flex-shrink:0;">Approved</span>
-        @elseif($r['status']==='rejected')<span class="bdg brej" style="flex-shrink:0;">Rejected</span>
-        @else <span class="bdg bc2" style="flex-shrink:0;">{{ ucfirst($r['status']) }}</span>
-        @endif
+    <div class="req-card" role="button" tabindex="0" onclick="openModal('view_{{ $r['id'] }}')"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('view_{{ $r['id'] }}');}">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem;">
+        <span style="font-family:monospace;font-size:.7rem;font-weight:700;color:#6366F1;background:#EEF2FF;padding:.2rem .5rem;border-radius:.25rem;">{{ $r['reference_number'] }}</span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;background:{{ $orgSt['bg'] }};color:{{ $orgSt['color'] }};flex-shrink:0;">
+          <span style="width:5px;height:5px;border-radius:50%;background:{{ $orgSt['dot'] }};flex-shrink:0;"></span>
+          {{ $orgSt['label'] }}
+        </span>
       </div>
-      <div class="req-card-meta">
-        <div>
-          <div class="req-card-meta-lbl">Date</div>
-          <div class="req-card-meta-val">{{ \App\Support\DateRangeHelper::formatDateRange($r['event_date'], $r['end_date'] ?? null) }}</div>
-        </div>
-        <div>
-          <div class="req-card-meta-lbl">Time</div>
-          <div class="req-card-meta-val">{{ date('g:i A', strtotime($r['start_time'])) }} – {{ date('g:i A', strtotime($r['end_time'])) }}</div>
-        </div>
-        <div>
-          <div class="req-card-meta-lbl">Attendees</div>
-          <div class="req-card-meta-val">{{ $r['expected_attendees'] ?? '—' }}</div>
-        </div>
-        <div>
-          <div class="req-card-meta-lbl">Submitted</div>
-          <div class="req-card-meta-val">{{ \Carbon\Carbon::parse($r['created_at'])->format('M d, Y') }}</div>
-        </div>
-      </div>
-      <div class="req-card-foot">
-        <button onclick="openModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-xs">Details</button>
-        @if(in_array($r['status'],['pending','review','approved']))
-          <button type="button" onclick='openOrgEditModal(@json($r))' class="btn btn-ghost btn-xs">Edit</button>
-        @endif
-        @if($r['status']==='approved')
-          <button type="button" onclick='openPrintSlip(@json($r))' class="btn btn-navy btn-xs">Event Pass</button>
-        @else
-          <button type="button" onclick='openSubmitWithPrefill(@json($clonePayload))' class="btn btn-ghost btn-xs">Request Again</button>
-        @endif
-        @if(in_array($r['status'],['pending','review','approved']))
-          @if(!empty($r['rescheduled_to']))
-            <span class="btn btn-xs" style="background:#FEF3C7;color:#92400E;cursor:default;">Move Pending</span>
-          @else
-            <button type="button" onclick='openRescheduleModal(@json($r))' class="btn btn-gold btn-xs">Move Schedule</button>
-          @endif
-          <button type="button" onclick='openCancelModal(@json($r))' class="btn btn-red btn-xs">Cancel</button>
-        @endif
-        @php
-          $canOrgArchive = in_array($r['status'], ['rejected','cancelled','rescheduled','completed'], true)
-            || ($r['status'] === 'approved' && isset($r['event_date']) && $r['event_date'] < now()->toDateString());
-        @endphp
-        @if(!empty($r['archived_by_organizer_at']))
-          <form method="POST" action="{{ route('organizer.requests.restore', $r['id']) }}" style="flex:1;">
-            @csrf @method('PATCH')
-            <button type="submit" class="btn btn-xs" style="background:#EFF6FF;color:#1D4ED8;width:100%;justify-content:center;">Restore</button>
-          </form>
-        @elseif($canOrgArchive)
-          <form method="POST" action="{{ route('organizer.requests.archive', $r['id']) }}" style="flex:1;">
-            @csrf @method('PATCH')
-            <button type="submit" class="btn btn-xs" style="background:#F1F5F9;color:#475569;width:100%;justify-content:center;">Archive</button>
-          </form>
-        @endif
-      </div>
+      <div class="req-card-name">{{ $r['event_name'] }}</div>
+      <div class="req-card-purp">{{ $r['event_purpose'] ?? '—' }}</div>
     </div>
     @empty
     <div style="text-align:center;padding:3rem;color:#94A3B8;font-size:.875rem;background:#fff;border:1px solid #E2E8F0;border-radius:.75rem;">
@@ -431,7 +368,7 @@
         @endif
       </div>
     </div>
-    <div class="mfoot">
+    <div class="mfoot req-actions-mfoot">
       @if($r['status']==='approved')
         <button type="button" onclick='closeModal("view_{{ $r["id"] }}");openPrintSlip(@json($r))' class="btn btn-navy btn-sm">Print Pass</button>
       @else
