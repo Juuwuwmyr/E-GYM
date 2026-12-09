@@ -1,10 +1,31 @@
 {{-- Hero Section --}}
+<style>
+    /* Mobile-only cleanup — desktop layout untouched */
+    @media (max-width: 767px) {
+        .hero-body { padding: 5.25rem 1.15rem 2.25rem !important; }
+        .hero-badge { margin-bottom: 1rem !important; padding: 0.3rem 0.7rem !important; }
+        .hero-badge-text { font-size: 0.58rem !important; letter-spacing: 0.08em !important; }
+        .hero-h1 { font-size: 1.7rem !important; line-height: 1.26 !important; letter-spacing: -0.02em !important; margin-bottom: 0.9rem !important; }
+        .hero-h1 span { white-space: nowrap; }
+        .hero-body p { font-size: 0.92rem !important; line-height: 1.62 !important; margin-bottom: 1.4rem !important; max-width: 100% !important; }
+        .hero-ctas { display: grid !important; grid-template-columns: 1fr; gap: 0.6rem !important; margin-bottom: 1.5rem !important; }
+        .hero-ctas > .btn-gold, .hero-ctas > .btn-outline-navy { width: 100% !important; padding: 0.82rem 1rem !important; }
+        .hero-features { display: grid !important; grid-template-columns: 1fr; gap: 0.55rem !important; }
+        .hero-features span { font-size: 0.78rem !important; }
+        .hero-stats-bar .container-lg { padding: 0 !important; }
+        .hero-stats-grid > div { border: 0 !important; padding: 0.95rem 0.5rem !important; }
+        .hero-stats-grid > div:nth-child(odd) { border-right: 1px solid rgba(15,34,64,0.07) !important; }
+        .hero-stats-grid > div:nth-child(n+3) { border-top: 1px solid rgba(15,34,64,0.07) !important; }
+        .hero-stat-num { font-size: 1.45rem !important; }
+        .hero-stats-grid span.uppercase { font-size: 0.58rem !important; letter-spacing: 0.08em !important; }
+    }
+</style>
 <section id="home" class="relative overflow-hidden hero-section flex flex-col">
 
     {{-- Background photo with responsive contrast overlay --}}
     <div class="absolute inset-0 z-0">
         <img src="{{ asset('images/bg.jpg') }}" alt="Mena G. Valencia Gymnasium" class="absolute inset-0 w-full h-full object-cover object-center"/>
-        <div class="absolute inset-0 md:hidden hero-scrim-mob" style="background:linear-gradient(180deg, rgba(248,250,252,0.95) 0%, rgba(248,250,252,0.90) 65%, rgba(248,250,252,0.96) 100%);"></div>
+        <div class="absolute inset-0 md:hidden hero-scrim-mob" style="background:linear-gradient(180deg, rgba(248,250,252,0.97) 0%, rgba(248,250,252,0.92) 60%, rgba(248,250,252,0.97) 100%);"></div>
         <div class="hidden md:block absolute inset-0 hero-scrim-desk" style="background:linear-gradient(110deg,
             rgba(248,250,252,0.99) 0%,
             rgba(248,250,252,0.96) 36%,
@@ -32,14 +53,14 @@
                     <span style="background:linear-gradient(135deg,#C6922A 0%,#eab308 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
                         Gymnasium Events
                     </span>
-                    with Ease.
+                    <span>with Ease.</span>
                 </h1>
 
                 <p class="leading-relaxed mb-8 text-slate-600" style="font-size:1rem;max-width:540px;">
                     The official online scheduling platform for <strong>{{ $settings['facility_name'] ?? 'Mena G. Valencia Gymnasium' }}</strong>. Check live availability, avoid conflicts, and monitor approvals in real time.
                 </p>
 
-                <div class="flex flex-wrap gap-3 mb-9">
+                <div class="hero-ctas flex flex-wrap gap-3 mb-9">
                     <button type="button" onclick="openAuthModal('login')" class="btn-gold px-6 py-3 text-sm">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
@@ -60,7 +81,7 @@
                     </button>
                 </div>
 
-                <div class="flex flex-wrap gap-x-6 gap-y-2.5">
+                <div class="hero-features flex flex-wrap gap-x-6 gap-y-2.5">
                     @foreach([
                         ['Official MGSO Platform','M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z'],
                         ['Conflict Detection','M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z'],
@@ -82,7 +103,7 @@
     {{-- Stats strip --}}
     <div class="relative z-10 w-full hero-stats-bar" style="background:rgba(255,255,255,0.88);border-top:1px solid rgba(15,34,64,0.08);backdrop-filter:blur(10px);">
         <div class="container-lg">
-            <div class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-200/70">
+            <div class="hero-stats-grid grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-200/70">
                 @php
                     $heroStats = [
                         [isset($stats['total_requests']) && $stats['total_requests'] > 0 ? $stats['total_requests'] : '0', 'Total Requests'],
