@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
-
 class AuthValidation
 {
     /**
@@ -49,6 +48,7 @@ class AuthValidation
     {
         $phone = trim((string) $request->input('phone', ''));
         $position = trim((string) $request->input('position', ''));
+        $policy = SystemSettings::passwordPolicy();
 
         $request->merge([
             'first_name'   => preg_replace('/\s+/', ' ', trim((string) $request->input('first_name', ''))),
@@ -69,7 +69,7 @@ class AuthValidation
             'password'              => [
                 'required',
                 'string',
-                'min:8',
+                'min:' . $policy['min'],
                 'max:255',
                 'confirmed',
                 function (string $attribute, mixed $value, \Closure $fail): void {
@@ -78,17 +78,13 @@ class AuthValidation
                         $fail('Password cannot contain spaces.');
                         return;
                     }
-                    if (!preg_match('/[A-Z]/', $pwd)) {
-                        $fail('Password must include at least one uppercase letter.');
-                        return;
-                    }
                     if (!preg_match('/[a-z]/', $pwd)) {
                         $fail('Password must include at least one lowercase letter.');
                         return;
                     }
-                    if (!preg_match('/[0-9]/', $pwd)) {
-                        $fail('Password must include at least one number.');
-                        return;
+                    $msg = SystemSettings::passwordFailure($pwd);
+                    if ($msg !== null) {
+                        $fail($msg);
                     }
                 },
             ],
@@ -114,7 +110,7 @@ class AuthValidation
             'organization.max'               => 'Organization name must not exceed 255 characters.',
             'position.max'                   => 'Position must not exceed 120 characters.',
             'password.required'              => 'Please enter a password.',
-            'password.min'                   => 'Password must be at least 8 characters.',
+            'password.min'                   => 'Password must be at least ' . $policy['min'] . ' characters.',
             'password.max'                   => 'Password must not exceed 255 characters.',
             'password.confirmed'             => 'Passwords do not match. Please try again.',
             'password_confirmation.required' => 'Please confirm your password.',

@@ -253,24 +253,43 @@
       $st = $statusStyles[$r['status']] ?? ['bg'=>'#F3F4F6','color'=>'#374151','dot'=>'#9CA3AF','label'=>ucfirst($r['status'])];
     @endphp
 
-    {{-- Minimal clickable card — tap anywhere to open details --}}
+    {{-- Clickable card — tap anywhere to open details --}}
     <div onclick="openModal('view_{{ $r['id'] }}')"
-         style="background:#fff;border:1px solid #E2E8F0;border-radius:.875rem;padding:.875rem 1rem;margin-bottom:.625rem;cursor:pointer;transition:box-shadow .15s,border-color .15s;active:border-color:#C6922A;"
+         style="background:#fff;border:1px solid #E2E8F0;border-radius:.875rem;padding:.9rem 1rem;margin-bottom:.625rem;cursor:pointer;transition:box-shadow .15s,border-color .15s;"
          onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.08)';this.style.borderColor='#C6922A'"
          onmouseout="this.style.boxShadow='none';this.style.borderColor='#E2E8F0'">
 
       {{-- Top row: ref + status --}}
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;">
-        <span style="font-family:monospace;font-size:.7rem;color:#6366F1;font-weight:700;background:#EEF2FF;padding:.2rem .5rem;border-radius:.25rem;">{{ $r['ref'] }}</span>
-        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;background:{{ $st['bg'] }};color:{{ $st['color'] }};">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.55rem;">
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-family:monospace;font-size:.7rem;color:#6366F1;font-weight:700;background:#EEF2FF;padding:.22rem .5rem;border-radius:.375rem;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path fill-rule="evenodd" d="M5.25 2.25a3 3 0 00-3 3v4.318a3 3 0 00.879 2.121l9.58 9.581c.92.92 2.39 1.186 3.548.428a18.849 18.849 0 005.441-5.44c.758-1.16.492-2.629-.428-3.548l-9.58-9.581a3 3 0 00-2.122-.879H5.25zM6.375 7.5a1.125 1.125 0 100-2.25 1.125 1.125 0 000 2.25z" clip-rule="evenodd"/></svg>
+          {{ $r['ref'] }}
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.22rem .65rem;border-radius:999px;background:{{ $st['bg'] }};color:{{ $st['color'] }};flex-shrink:0;">
           <span style="width:5px;height:5px;border-radius:50%;background:{{ $st['dot'] }};flex-shrink:0;"></span>
           {{ $st['label'] }}
         </span>
       </div>
 
       {{-- Event name + purpose --}}
-      <div style="font-size:.9rem;font-weight:700;color:#0f2240;line-height:1.3;margin-bottom:.15rem;">{{ $r['event'] }}</div>
-      <div style="font-size:.73rem;color:#94A3B8;">{{ $r['purpose'] }}</div>
+      <div style="font-size:.9rem;font-weight:700;color:#0f2240;line-height:1.3;margin-bottom:.18rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ $r['event'] }}</div>
+      <div style="font-size:.73rem;color:#94A3B8;overflow-wrap:anywhere;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $r['purpose'] }}</div>
+
+      {{-- Meta row --}}
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .9rem;margin-top:.6rem;padding-top:.55rem;border-top:1px dashed #F1F5F9;">
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 017.5 3v1.5h9V3A.75.75 0 0118 3v1.5h.75a3 3 0 013 3v11.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V7.5a3 3 0 013-3H6V3a.75.75 0 01.75-.75zm13.5 9a1.5 1.5 0 00-1.5-1.5H5.25a1.5 1.5 0 00-1.5 1.5v7.5a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5v-7.5z" clip-rule="evenodd"/></svg>
+          {{ $r['date'] }}
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z" clip-rule="evenodd"/></svg>
+          {{ $r['time'] }}
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;min-width:0;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clip-rule="evenodd"/></svg>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px;">{{ $r['org'] }}</span>
+        </span>
+      </div>
     </div>
 
     @empty
@@ -306,14 +325,29 @@
 .req-call-link:hover{text-decoration:underline;}
 .req-call-btn{padding:.3rem .65rem;background:#E0F2FE;border:1px solid #BAE6FD;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#0369A1;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;text-decoration:none;}
 .req-call-btn:hover{background:#BAE6FD;}
-.req-call-modal-btn{padding:.5rem .95rem;background:#0284C7;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;}
-.req-call-modal-btn:hover{background:#0369A1;}
 .req-del-btn{padding:.3rem .65rem;background:#FEE2E2;border:1px solid #FECACA;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#991B1B;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;font-family:'Inter',sans-serif;}
 .req-del-btn:hover{background:#FECACA;}
 .req-arch-btn{padding:.3rem .65rem;background:#FEF3C7;border:1px solid #FDE68A;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#92400E;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;font-family:'Inter',sans-serif;}
 .req-arch-btn:hover{background:#FDE68A;}
 .req-restore-btn{padding:.3rem .65rem;background:#D1FAE5;border:1px solid #A7F3D0;border-radius:.375rem;font-size:.73rem;font-weight:600;color:#065F46;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.3rem;font-family:'Inter',sans-serif;}
 .req-restore-btn:hover{background:#A7F3D0;}
+.admin-req-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:.5rem;}
+.admin-req-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem 1.05rem;border:none;border-radius:.5rem;font-size:.8rem;font-weight:700;font-family:Inter,sans-serif;line-height:1.2;white-space:nowrap;cursor:pointer;text-decoration:none;transition:filter .15s,background .15s;}
+.admin-req-btn:hover{filter:brightness(.94);}
+.admin-req-btn.is-call{background:#0284C7;color:#fff;}
+.admin-req-btn.is-approve{background:#059669;color:#fff;}
+.admin-req-btn.is-reject{background:#DC2626;color:#fff;}
+.admin-req-btn.is-restore{background:#047857;color:#fff;}
+.admin-req-btn.is-delete{background:#FEE2E2;border:1px solid #FECACA;color:#991B1B;}
+.admin-req-btn.is-purge{background:#7F1D1D;color:#fff;}
+.admin-req-btn.is-close{background:#F1F5F9;border:1px solid #E2E8F0;color:#475569;}
+@media(max-width:540px){
+  .admin-req-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:.5rem;}
+  .admin-req-actions > form{display:flex;min-width:0;}
+  .admin-req-actions > form > .admin-req-btn,
+  .admin-req-actions > .admin-req-btn{width:100%;min-width:0;}
+  .admin-req-actions .is-close{grid-column:1/-1;}
+}
 html[data-theme="dark"] .req-call-link{color:#38BDF8;}
 html[data-theme="dark"] .req-call-btn{background:rgba(14,165,233,.16);border-color:rgba(56,189,248,.35);color:#7DD3FC;}
 html[data-theme="dark"] .req-call-btn:hover{background:rgba(14,165,233,.28);}
@@ -339,6 +373,16 @@ html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
 @php
   $rawPhone = trim((string) ($r['phone'] ?? ''));
   $telHref  = $rawPhone !== '' ? preg_replace('/[^0-9+]/', '', $rawPhone) : '';
+  $statusMeta = [
+    'pending'     => ['#FEF3C7', '#92400E', '#F59E0B', 'Pending'],
+    'review'      => ['#EDE9FE', '#5B21B6', '#8B5CF6', 'For Review'],
+    'approved'    => ['#D1FAE5', '#065F46', '#10B981', 'Approved'],
+    'rejected'    => ['#FEE2E2', '#991B1B', '#EF4444', 'Rejected'],
+    'cancelled'   => ['#F3F4F6', '#374151', '#9CA3AF', 'Cancelled'],
+    'rescheduled' => ['#E0E7FF', '#3730A3', '#6366F1', 'Rescheduled'],
+    'completed'   => ['#DBEAFE', '#1E40AF', '#3B82F6', 'Completed'],
+  ];
+  $sm = $statusMeta[$r['status']] ?? ['#F3F4F6', '#374151', '#9CA3AF', ucfirst($r['status'])];
 @endphp
 
 <div id="view_{{ $r['id'] }}" class="mback hidden">
@@ -351,14 +395,18 @@ html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
       <button onclick="closeModal('view_{{ $r['id'] }}')" style="background:none;border:none;cursor:pointer;color:#94A3B8;font-size:1.3rem;line-height:1;width:28px;height:28px;border-radius:.375rem;display:flex;align-items:center;justify-content:center;">&times;</button>
     </div>
     <div class="mbody">
-      <div style="background:{{ $r['status']==='approved'?'#D1FAE5':($r['status']==='rejected'?'#FEE2E2':'#FEF3C7') }};border-radius:.5rem;padding:.65rem 1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
-        <div style="width:8px;height:8px;border-radius:50%;background:{{ $r['status']==='approved'?'#10B981':($r['status']==='rejected'?'#EF4444':'#F59E0B') }};"></div>
-        <span style="font-size:.8rem;font-weight:700;color:{{ $r['status']==='approved'?'#065F46':($r['status']==='rejected'?'#991B1B':'#92400E') }};">Status: {{ ucfirst($r['status']) }}</span>
+      <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+        <span style="display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:700;padding:.32rem .75rem;border-radius:999px;background:{{ $sm[0] }};color:{{ $sm[1] }};">
+          <span style="width:6px;height:6px;border-radius:50%;background:{{ $sm[2] }};flex-shrink:0;"></span>{{ $sm[3] }}
+        </span>
         @if(!empty($r['is_archived']))
-        <span style="margin-left:auto;font-size:.68rem;font-weight:700;color:#64748B;background:#E2E8F0;padding:.15rem .55rem;border-radius:999px;">Archived</span>
+        <span style="display:inline-flex;align-items:center;font-size:.68rem;font-weight:700;color:#64748B;background:#E2E8F0;padding:.25rem .6rem;border-radius:999px;">Archived</span>
         @endif
+        <span style="margin-left:auto;font-size:.72rem;color:#94A3B8;">Submitted {{ $r['submitted'] }}</span>
       </div>
-      <div class="admin-req-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.5rem;">
+
+      <div style="font-size:.66rem;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:.09em;margin-bottom:.6rem;">Request Details</div>
+      <div class="admin-req-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;">
         @foreach([
           ['Reference #', $r['ref']],
           ['Purpose / Type', $r['purpose']],
@@ -368,36 +416,35 @@ html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
           ['Requested Date', $r['date']],
           ['Time', $r['time']],
           ['Expected Attendance', $r['attendance']],
-          ['Date Submitted', $r['submitted']],
         ] as $fd)
-        <div>
-          <div style="font-size:.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">{{ $fd[0] }}</div>
-          <div style="font-size:.875rem;font-weight:500;color:#1E293B;">{{ $fd[1] }}</div>
+        <div style="background:#F8FAFC;border:1px solid #F1F5F9;border-radius:.6rem;padding:.6rem .8rem;min-width:0;">
+          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;">{{ $fd[0] }}</div>
+          <div style="font-size:.84rem;font-weight:600;color:#1E293B;line-height:1.35;overflow-wrap:anywhere;">{{ $fd[1] }}</div>
         </div>
         @endforeach
         @if(!empty($r['notes']) && $r['notes'] !== '—')
         <div style="grid-column:1/-1;">
-          <div style="font-size:.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Notes</div>
-          <div style="font-size:.875rem;color:#374151;line-height:1.6;background:#F8FAFC;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['notes'] }}</div>
+          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Notes</div>
+          <div style="font-size:.84rem;color:#374151;line-height:1.55;background:#F8FAFC;border:1px solid #F1F5F9;border-radius:.6rem;padding:.65rem .8rem;">{{ $r['notes'] }}</div>
         </div>
         @endif
         @if(!empty($r['admin_remarks']))
         <div style="grid-column:1/-1;">
-          <div style="font-size:.68rem;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Admin Remarks</div>
-          <div style="font-size:.875rem;color:#374151;background:#D1FAE5;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['admin_remarks'] }}</div>
+          <div style="font-size:.62rem;font-weight:700;color:#065F46;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Admin Remarks</div>
+          <div style="font-size:.84rem;color:#374151;line-height:1.55;background:#D1FAE5;border:1px solid #A7F3D0;border-radius:.6rem;padding:.65rem .8rem;">{{ $r['admin_remarks'] }}</div>
         </div>
         @endif
         @if(!empty($r['rejection_reason']))
         <div style="grid-column:1/-1;">
-          <div style="font-size:.68rem;font-weight:700;color:#991B1B;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25rem;">Rejection Reason</div>
-          <div style="font-size:.875rem;color:#991B1B;background:#FEE2E2;border-radius:.5rem;padding:.75rem 1rem;">{{ $r['rejection_reason'] }}</div>
+          <div style="font-size:.62rem;font-weight:700;color:#991B1B;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Rejection Reason</div>
+          <div style="font-size:.84rem;color:#991B1B;line-height:1.55;background:#FEE2E2;border:1px solid #FECACA;border-radius:.6rem;padding:.65rem .8rem;">{{ $r['rejection_reason'] }}</div>
         </div>
         @endif
       </div>
     </div>
-    <div class="mfoot">
+    <div class="mfoot admin-req-actions">
       @if($telHref !== '')
-      <a href="tel:{{ $telHref }}" class="req-call-modal-btn">
+      <a href="tel:{{ $telHref }}" class="admin-req-btn is-call">
         <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
         Call {{ $rawPhone }}
       </a>
@@ -405,30 +452,30 @@ html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
       @if(in_array($r['status'], ['pending','review']))
       <form method="POST" action="{{ route('admin.requests.approve', $r['id']) }}">
         @csrf @method('PATCH')
-        <button type="submit" style="padding:.5rem 1rem;background:#059669;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#10003; Approve</button>
+        <button type="submit" class="admin-req-btn is-approve">&#10003; Approve</button>
       </form>
-      <button onclick="closeModal('view_{{ $r['id'] }}');openModal('reject_{{ $r['id'] }}')"
-              style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#10005; Reject</button>
+      <button type="button" onclick="closeModal('view_{{ $r['id'] }}');openModal('reject_{{ $r['id'] }}')"
+              class="admin-req-btn is-reject">&#10005; Reject</button>
       @endif
       @if(!empty($r['is_archived']))
       <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}"
             onsubmit="return confirm('Restore {{ $r['ref'] }} from the archive?')">
         @csrf @method('PATCH')
-        <button type="submit" style="padding:.5rem 1rem;background:#047857;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#8635; Restore</button>
+        <button type="submit" class="admin-req-btn is-restore">&#8635; Restore</button>
       </form>
       <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}"
             onsubmit="return confirm('Permanently delete {{ $r['ref'] }}? This cannot be undone.')">
         @csrf @method('DELETE')
-        <button type="submit" style="padding:.5rem 1rem;background:#7F1D1D;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#128465; Permanently Delete</button>
+        <button type="submit" class="admin-req-btn is-purge">&#128465; Delete Permanently</button>
       </form>
       @elseif($r['status'] !== 'pending')
       <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}"
             onsubmit="return confirm('Delete {{ $r['ref'] }}? It will be moved to the archive, where you can restore it.')">
         @csrf @method('PATCH')
-        <button type="submit" style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#128465; Delete</button>
+        <button type="submit" class="admin-req-btn is-delete">&#128465; Delete</button>
       </form>
       @endif
-      <button onclick="closeModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Close</button>
+      <button type="button" onclick="closeModal('view_{{ $r['id'] }}')" class="admin-req-btn is-close">Close</button>
     </div>
   </div>
 </div>

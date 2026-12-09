@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -67,11 +68,14 @@ class ActivityLogController extends Controller
         ]);
     }
 
-    public function clear()
+    public function clear(Request $request)
     {
-        DB::table('activity_logs')
+        $deleted = DB::table('activity_logs')
             ->where('created_at', '<', now()->subDays(30))
             ->delete();
+
+        ActivityLogger::admin($request, 'Logs Cleared', 'Activity Logs',
+            "Cleared {$deleted} log entries older than 30 days.", 'warning');
 
         return redirect()->route('admin.logs.index')
             ->with('success', 'Logs older than 30 days have been cleared.');

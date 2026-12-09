@@ -113,11 +113,20 @@
       <h1 class="pgtitle" style="font-size:1.1rem;">My Event Requests</h1>
       <p class="pgsub" style="font-size:.75rem;">Search, track approvals, clone past requests, or print approved passes.</p>
     </div>
+    @if($requestsOpen ?? true)
     <button onclick="openModal('submitModal')" class="btn btn-gold btn-sm req-toolbar-btn">
       <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
       New Request
     </button>
+    @endif
   </div>
+
+  @if(!($requestsOpen ?? true))
+  <div style="display:flex;align-items:flex-start;gap:.6rem;background:#FEF3C7;border:1px solid #FDE68A;border-radius:.75rem;padding:.85rem 1rem;margin-bottom:1rem;font-size:.8rem;color:#92400E;">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px;"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+    <div><strong>Online submissions are temporarily disabled.</strong> MGSO is currently not accepting new event requests through the portal. Please contact the office for assistance.</div>
+  </div>
+  @endif
 
   {{-- Search + Status Dropdown (side-by-side) --}}
   <form method="GET" action="{{ route('organizer.requests.index') }}" class="req-filter-bar">
@@ -218,7 +227,7 @@
         </tr>
         @empty
         <tr><td colspan="7" style="text-align:center;padding:3rem;color:#94A3B8;font-size:.875rem;">
-          No requests found. <button onclick="openModal('submitModal')" style="color:#C6922A;font-weight:600;background:none;border:none;cursor:pointer;">Submit a request &rarr;</button>
+          No requests found. @if($requestsOpen ?? true)<button onclick="openModal('submitModal')" style="color:#C6922A;font-weight:600;background:none;border:none;cursor:pointer;">Submit a request &rarr;</button>@endif
         </td></tr>
         @endforelse
         </tbody>
@@ -244,20 +253,42 @@
     @endphp
     <div class="req-card" role="button" tabindex="0" onclick="openModal('view_{{ $r['id'] }}')"
          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('view_{{ $r['id'] }}');}">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem;">
-        <span style="font-family:monospace;font-size:.7rem;font-weight:700;color:#6366F1;background:#EEF2FF;padding:.2rem .5rem;border-radius:.25rem;">{{ $r['reference_number'] }}</span>
-        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;background:{{ $orgSt['bg'] }};color:{{ $orgSt['color'] }};flex-shrink:0;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.55rem;">
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-family:monospace;font-size:.7rem;font-weight:700;color:#6366F1;background:#EEF2FF;padding:.22rem .5rem;border-radius:.375rem;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path fill-rule="evenodd" d="M5.25 2.25a3 3 0 00-3 3v4.318a3 3 0 00.879 2.121l9.58 9.581c.92.92 2.39 1.186 3.548.428a18.849 18.849 0 005.441-5.44c.758-1.16.492-2.629-.428-3.548l-9.58-9.581a3 3 0 00-2.122-.879H5.25zM6.375 7.5a1.125 1.125 0 100-2.25 1.125 1.125 0 000 2.25z" clip-rule="evenodd"/></svg>
+          {{ $r['reference_number'] }}
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.22rem .65rem;border-radius:999px;background:{{ $orgSt['bg'] }};color:{{ $orgSt['color'] }};flex-shrink:0;">
           <span style="width:5px;height:5px;border-radius:50%;background:{{ $orgSt['dot'] }};flex-shrink:0;"></span>
           {{ $orgSt['label'] }}
         </span>
       </div>
-      <div class="req-card-name">{{ $r['event_name'] }}</div>
-      <div class="req-card-purp">{{ $r['event_purpose'] ?? '—' }}</div>
+      <div class="req-card-name" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ $r['event_name'] }}</div>
+      <div class="req-card-purp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $r['event_purpose'] ?? '—' }}</div>
+
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .9rem;margin-top:.6rem;padding-top:.55rem;border-top:1px dashed #F1F5F9;">
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 017.5 3v1.5h9V3A.75.75 0 0118 3v1.5h.75a3 3 0 013 3v11.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V7.5a3 3 0 013-3H6V3a.75.75 0 01.75-.75zm13.5 9a1.5 1.5 0 00-1.5-1.5H5.25a1.5 1.5 0 00-1.5 1.5v7.5a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5v-7.5z" clip-rule="evenodd"/></svg>
+          {{ \App\Support\DateRangeHelper::formatDateRange($r['event_date'], $r['end_date'] ?? null) }}
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z" clip-rule="evenodd"/></svg>
+          {{ date('g:i A', strtotime($r['start_time'])) }} – {{ date('g:i A', strtotime($r['end_time'])) }}
+        </span>
+        @if(!empty($r['expected_attendees']))
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M8.25 6.75a3.75 3.75 0 117.5 0 3.75 3.75 0 01-7.5 0zM15.75 9.75a3 3 0 116 0 3 3 0 01-6 0zM2.25 9.75a3 3 0 116 0 3 3 0 01-6 0zM6.31 15.117A6.745 6.745 0 0112 12a6.745 6.745 0 016.709 7.498.75.75 0 01-.372.568A12.696 12.696 0 0112 21.75c-2.305 0-4.47-.612-6.337-1.684a.75.75 0 01-.372-.568 6.787 6.787 0 011.019-4.38z" clip-rule="evenodd"/></svg>
+          {{ $r['expected_attendees'] }} attendees
+        </span>
+        @endif
+      </div>
     </div>
     @empty
     <div style="text-align:center;padding:3rem;color:#94A3B8;font-size:.875rem;background:#fff;border:1px solid #E2E8F0;border-radius:.75rem;">
       No requests found.
+      @if($requestsOpen ?? true)
       <button onclick="openModal('submitModal')" style="color:#C6922A;font-weight:600;background:none;border:none;cursor:pointer;display:block;margin:.5rem auto 0;">Submit a request &rarr;</button>
+      @endif
     </div>
     @endforelse
   </div>

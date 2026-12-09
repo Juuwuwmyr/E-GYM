@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLogger;
 use App\Support\DateRangeHelper;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -156,6 +157,10 @@ class ScheduleController extends Controller
             ? '"' . trim($validated['title']) . '" added (' . DateRangeHelper::formatDateRange($from->toDateString(), $to->toDateString()) . ', ' . $daysCount . ' days).'
             : '"' . trim($validated['title']) . '" added to the schedule.';
 
+        ActivityLogger::admin($request, 'Schedule Added', 'Gym Schedule',
+            '"' . trim($validated['title']) . '" added for ' . DateRangeHelper::formatDateRange($from->toDateString(), $to->toDateString()) . '.',
+            'success', 'GymnasiumSchedule');
+
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $label]);
         }
@@ -252,6 +257,11 @@ class ScheduleController extends Controller
         });
 
         $label = '"' . $cleanTitle . '" updated successfully.';
+
+        ActivityLogger::admin($request, 'Schedule Updated', 'Gym Schedule',
+            '"' . $cleanTitle . '" updated to ' . DateRangeHelper::formatDateRange($from->toDateString(), $to->toDateString()) . ' (' . $newStatus . ').',
+            'info', 'GymnasiumSchedule', (int) $s->id);
+
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => $label]);
         }
@@ -286,6 +296,10 @@ class ScheduleController extends Controller
         DB::table('gymnasium_schedules')
             ->where('id', (int) $id)
             ->update(['deleted_at' => now()]);
+
+        ActivityLogger::admin($request, 'Schedule Deleted', 'Gym Schedule',
+            '"' . ($s->event_title ?? 'Event') . '" permanently removed from the schedule.',
+            'danger', 'GymnasiumSchedule', (int) $id);
 
         if ($request->expectsJson()) {
             return response()->json(['ok' => true, 'message' => 'Event removed from the schedule.']);
@@ -325,6 +339,11 @@ class ScheduleController extends Controller
         ]);
 
         $msg = '"' . ($s->event_title ?? 'Event') . '" archived.';
+
+        ActivityLogger::admin($request, 'Schedule Archived', 'Gym Schedule',
+            '"' . ($s->event_title ?? 'Event') . '" archived from the schedule.',
+            'info', 'GymnasiumSchedule', (int) $id);
+
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'message' => $msg])
             : redirect()->route('admin.schedule.index')->with('success', $msg);
@@ -360,6 +379,11 @@ class ScheduleController extends Controller
         ]);
 
         $msg = '"' . ($s->event_title ?? 'Event') . '" restored to schedule.';
+
+        ActivityLogger::admin($request, 'Schedule Restored', 'Gym Schedule',
+            '"' . ($s->event_title ?? 'Event') . '" restored to the schedule.',
+            'success', 'GymnasiumSchedule', (int) $id);
+
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'message' => $msg])
             : redirect()->route('admin.schedule.index')->with('success', $msg);

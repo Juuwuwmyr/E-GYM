@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\DateRangeHelper;
+use App\Support\SystemSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -18,16 +19,27 @@ class LandingController extends Controller
             return redirect()->route('organizer.dashboard');
         }
 
+        // ── Maintenance mode blocks public access ──────────────────
+        $sys = SystemSettings::all();
+
+        if (($sys['maintenance'] ?? '0') === '1') {
+            return response()->view('maintenance', ['settings' => $sys], 503);
+        }
+
         // ── Live stats from the DB ──────────────────────────────────
         $stats = $this->resolveStats();
 
         // ── Upcoming approved/reserved schedules ───────────────────
-        $schedules = $this->resolveSchedules();
+        $showSchedule = ($sys['public_schedule'] ?? '1') === '1';
+        $schedules    = $showSchedule ? $this->resolveSchedules() : [];
 
         // ── Contact / office info from system_settings ─────────────
-        $settings = $this->resolveSettings();
+        $settings = array_merge($this->resolveSettings(), [
+            'system_name' => $sys['system_name'] ?? 'MGSO-GymSched',
+            'description' => $sys['description'] ?? '',
+        ]);
 
-        return view('welcome', compact('stats', 'schedules', 'settings'));
+        return view('welcome', compact('stats', 'schedules', 'settings', 'showSchedule'));
     }
 
     // ── Helpers ────────────────────────────────────────────────────

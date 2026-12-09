@@ -5,7 +5,9 @@
 @section('content')
     @include('partials.hero')
     @include('partials.mobile-preview')
-    @include('partials.schedule')
+    @if($showSchedule ?? true)
+        @include('partials.schedule')
+    @endif
     @include('partials.how-it-works')
     @include('partials.features')
     @include('partials.about')

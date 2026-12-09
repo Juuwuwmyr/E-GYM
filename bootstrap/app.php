@@ -18,12 +18,15 @@ return Application::configure(basePath: dirname(__DIR__))
         // Run session restore INSIDE the web group so session + cookies are available
         $middleware->web(append: [
             \App\Http\Middleware\RestoreSessionFromCookie::class,
+            \App\Http\Middleware\ApplySystemTimezone::class,
         ]);
 
         $middleware->alias([
-            'admin.auth'     => \App\Http\Middleware\AdminMiddleware::class,
-            'admin.only'     => \App\Http\Middleware\AdminOnlyMiddleware::class,
-            'organizer.auth' => \App\Http\Middleware\OrganizerMiddleware::class,
+            'admin.auth'      => \App\Http\Middleware\AdminMiddleware::class,
+            'admin.only'      => \App\Http\Middleware\AdminOnlyMiddleware::class,
+            'organizer.auth'  => \App\Http\Middleware\OrganizerMiddleware::class,
+            'login.throttle'  => \App\Http\Middleware\LoginThrottle::class,
+            'session.timeout' => \App\Http\Middleware\SessionTimeout::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

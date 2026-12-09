@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\EventRequestController;
 use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SettingsController;
 
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Organizer\AuthController as OrganizerAuthController;
@@ -25,13 +26,13 @@ Route::get('/schedule', fn() => redirect(url('/#schedule')))->name('schedule.pub
 // ── Organizer Auth ────────────────────────────────────────────
 Route::prefix('portal')->name('organizer.')->group(function () {
     Route::get('/login',    [OrganizerAuthController::class, 'showLogin'])->name('login');
-    Route::post('/login',   [OrganizerAuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
+    Route::post('/login',   [OrganizerAuthController::class, 'login'])->middleware('login.throttle')->name('login.submit');
     Route::post('/register',[OrganizerAuthController::class, 'register'])->middleware('throttle:5,1')->name('register');
     Route::post('/logout',  [OrganizerAuthController::class, 'logout'])->name('logout');
 });
 
 // ── Organizer Portal (protected) ──────────────────────────────
-Route::prefix('portal')->name('organizer.')->middleware('organizer.auth')->group(function () {
+Route::prefix('portal')->name('organizer.')->middleware(['organizer.auth', 'session.timeout'])->group(function () {
     Route::get('/live-sync', [LiveSyncController::class, 'organizerSync'])->name('live-sync');
     Route::get('/',         [OrganizerDashboardController::class, 'index'])->name('dashboard');
     Route::get('/schedule', [OrganizerScheduleController::class, 'index'])->name('schedule.index');
@@ -54,7 +55,7 @@ Route::prefix('portal')->name('organizer.')->middleware('organizer.auth')->group
 // ── Admin Auth (no middleware — these are the login/logout routes) ──
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.submit');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('login.throttle')->name('login.submit');
     Route::post('/logout',[AuthController::class, 'logout'])->name('logout');
 });
 
@@ -62,7 +63,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::get('/login', fn() => redirect()->route('admin.login'))->name('login');
 
 // ── Admin Panel (protected by admin.auth middleware) ──────────
-Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['admin.auth', 'session.timeout'])->group(function () {
 
     Route::get('/live-sync', [LiveSyncController::class, 'adminSync'])->name('live-sync');
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');

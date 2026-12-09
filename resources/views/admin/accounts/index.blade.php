@@ -786,17 +786,41 @@ html[data-theme="dark"] .acc-page button[style*="background:#D1FAE5"] { backgrou
     @forelse($accounts as $a)
     <div class="acc-card acc-card-click" role="button" tabindex="0" onclick="openModal('view_{{ $a->id }}')"
          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openModal('view_{{ $a->id }}');}">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem;">
-        <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-organizer' }}" style="font-size:.68rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.55rem;">
+        <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-organizer' }}" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;">
+          @if($a->role === 'admin')
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path fill-rule="evenodd" d="M12.516 2.17a.75.75 0 00-1.032 0 11.209 11.209 0 01-7.877 3.08.75.75 0 00-.722.515A12.74 12.74 0 002.25 9.75c0 5.942 4.064 10.933 9.563 12.348a.749.749 0 00.374 0c5.499-1.415 9.563-6.406 9.563-12.348 0-1.39-.223-2.73-.635-3.985a.75.75 0 00-.722-.516l-.143.001c-2.996 0-5.717-1.17-7.734-3.08z" clip-rule="evenodd"/></svg>
+          @else
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clip-rule="evenodd"/></svg>
+          @endif
           {{ $a->role === 'admin' ? 'Administrator' : ($a->role === 'organizer' ? 'Organizer' : ucfirst($a->role)) }}
         </span>
-        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:999px;flex-shrink:0;background:{{ $a->is_active ? '#D1FAE5' : '#F3F4F6' }};color:{{ $a->is_active ? '#065F46' : '#374151' }};">
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;padding:.22rem .65rem;border-radius:999px;flex-shrink:0;background:{{ $a->is_active ? '#D1FAE5' : '#F3F4F6' }};color:{{ $a->is_active ? '#065F46' : '#374151' }};">
           <span style="width:5px;height:5px;border-radius:50%;flex-shrink:0;background:{{ $a->is_active ? '#10B981' : '#9CA3AF' }};"></span>
           {{ $a->is_active ? 'Active' : 'Inactive' }}
         </span>
       </div>
-      <div class="acc-card-name">{{ $a->name }} @if($a->id==session('admin_id')) <span style="font-size:.68rem;color:#C6922A;">(You)</span> @endif</div>
-      <div class="acc-card-email">{{ $a->email }}</div>
+      <div class="acc-card-name">
+        {{ $a->name }}
+        @if($a->id==session('admin_id'))
+        <span style="display:inline-flex;align-items:center;font-size:.62rem;font-weight:700;color:#92400E;background:#FEF3C7;padding:.12rem .45rem;border-radius:999px;vertical-align:middle;margin-left:.3rem;">You</span>
+        @endif
+      </div>
+      <div class="acc-card-email" style="display:flex;align-items:center;gap:.3rem;white-space:nowrap;overflow:hidden;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z"/><path d="M22.5 6.908V6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908z"/></svg>
+        <span style="overflow:hidden;text-overflow:ellipsis;">{{ $a->email }}</span>
+      </div>
+
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .9rem;margin-top:.6rem;padding-top:.55rem;border-top:1px dashed #F1F5F9;">
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z" clip-rule="evenodd"/></svg>
+          {{ $a->last_login_at ? 'Last login ' . \Carbon\Carbon::parse($a->last_login_at)->diffForHumans() : 'Never logged in' }}
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:.3rem;font-size:.7rem;color:#64748B;white-space:nowrap;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#94A3B8" style="flex-shrink:0;"><path fill-rule="evenodd" d="M6.75 2.25A.75.75 0 017.5 3v1.5h9V3A.75.75 0 0118 3v1.5h.75a3 3 0 013 3v11.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V7.5a3 3 0 013-3H6V3a.75.75 0 01.75-.75zm13.5 9a1.5 1.5 0 00-1.5-1.5H5.25a1.5 1.5 0 00-1.5 1.5v7.5a1.5 1.5 0 001.5 1.5h13.5a1.5 1.5 0 001.5-1.5v-7.5z" clip-rule="evenodd"/></svg>
+          Joined {{ $a->created_at ? \Carbon\Carbon::parse($a->created_at)->format('M d, Y') : '—' }}
+        </span>
+      </div>
     </div>
     @empty
     <div style="text-align:center;padding:3rem;color:#94A3B8;font-size:.875rem;">No accounts found.</div>
@@ -866,23 +890,23 @@ html[data-theme="dark"] .acc-page button[style*="background:#D1FAE5"] { backgrou
       <button onclick="closeModal('view_{{ $a->id }}')" style="background:#F1F5F9;border:none;cursor:pointer;width:28px;height:28px;border-radius:.375rem;font-size:1.1rem;color:#64748B;display:flex;align-items:center;justify-content:center;">&times;</button>
     </div>
     <div class="mbody">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem 1rem;">
-        <div>
-          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem;">Role</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;">
+        <div style="background:#F8FAFC;border:1px solid #F1F5F9;border-radius:.6rem;padding:.6rem .8rem;min-width:0;">
+          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Role</div>
           <span class="bdg {{ $a->role==='admin' ? 'role-admin' : 'role-organizer' }}" style="font-size:.68rem;">
             {{ $a->role === 'admin' ? 'Administrator' : ($a->role === 'organizer' ? 'Organizer' : ucfirst($a->role)) }}
           </span>
         </div>
-        <div>
-          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem;">Status</div>
+        <div style="background:#F8FAFC;border:1px solid #F1F5F9;border-radius:.6rem;padding:.6rem .8rem;min-width:0;">
+          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Status</div>
           <span style="display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;color:{{ $a->is_active ? '#10B981' : '#94A3B8' }};font-weight:600;">
             <span class="status-dot {{ $a->is_active ? 'status-on' : 'status-off' }}"></span>
             {{ $a->is_active ? 'Active' : 'Inactive' }}
           </span>
         </div>
-        <div style="grid-column:1/-1;">
-          <div style="font-size:.65rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.25rem;">Last Login</div>
-          <div style="font-size:.85rem;font-weight:600;color:#1E293B;">
+        <div style="grid-column:1/-1;background:#F8FAFC;border:1px solid #F1F5F9;border-radius:.6rem;padding:.6rem .8rem;min-width:0;">
+          <div style="font-size:.62rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Last Login</div>
+          <div style="font-size:.84rem;font-weight:600;color:#1E293B;">
             {{ $a->last_login_at ? \Carbon\Carbon::parse($a->last_login_at)->format('M d, Y g:i A') : 'Never' }}
           </div>
         </div>

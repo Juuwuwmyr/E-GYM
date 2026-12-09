@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLogger;
 use App\Support\DateRangeHelper;
 use App\Support\RescheduleHelper;
+use App\Support\SystemSettings;
 use App\Support\WebPushService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -85,7 +87,58 @@ class RequestController extends Controller
             'archived'    => $archivedCnt,
         ];
 
-        return view('organizer.requests.index', compact('requests', 'counts', 'search'));
+        $requestsOpen = (SystemSettings::all()['online_requests'] ?? '1') === '1';
+
+        return view('organizer.requests.index', compact('requests', 'counts', 'search', 'requestsOpen'));
+    }
+
+    /**
+     * Enforce admin-configured booking rules; returns a user-facing error or null when allowed.
+     */
+    private function checkBookingPolicy(string $date, string $start, string $end, array $sys): ?string
+    {
+        if (($sys['online_requests'] ?? '1') !== '1') {
+            return 'Online request submission is currently disabled by MGSO. Please contact the office directly.';
+        }
+
+        $minAdv = max(0, (int) ($sys['min_advance'] ?? 0));
+        $maxAdv = max(0, (int) ($sys['max_advance'] ?? 0));
+
+        if ($minAdv > 0) {
+            $earliest = now()->addDays($minAdv)->toDateString();
+            if ($date < $earliest) {
+                return 'Requests must be submitted at least ' . $minAdv . ' day(s) in advance (earliest: ' . \Carbon\Carbon::parse($earliest)->format('M d, Y') . ').';
+            }
+        }
+
+        if ($maxAdv > 0) {
+            $latest = now()->addDays($maxAdv)->toDateString();
+            if ($date > $latest) {
+                return 'Requests can only be submitted up to ' . $maxAdv . ' day(s) ahead (latest: ' . \Carbon\Carbon::parse($latest)->format('M d, Y') . ').';
+            }
+        }
+
+        $open  = substr(trim((string) ($sys['operating_start'] ?? '')), 0, 5);
+        $close = substr(trim((string) ($sys['operating_end'] ?? '')), 0, 5);
+        $st    = date('H:i', strtotime($start));
+        $en    = date('H:i', strtotime($end));
+
+        if ($open !== '' && $st < $open) {
+            return 'Events can only start at or after ' . date('g:i A', strtotime($open)) . ' (operating hours).';
+        }
+        if ($close !== '' && $en > $close) {
+            return 'Events must end by ' . date('g:i A', strtotime($close)) . ' (operating hours).';
+        }
+
+        $maxDur = (int) ($sys['max_duration'] ?? 0);
+        if ($maxDur > 0) {
+            $hours = (strtotime($end) - strtotime($start)) / 3600;
+            if ($hours > $maxDur) {
+                return 'Event duration cannot exceed ' . $maxDur . ' hour(s).';
+            }
+        }
+
+        return null;
     }
 
     public function store(Request $request)
@@ -109,6 +162,18 @@ class RequestController extends Controller
             'end_date.after_or_equal'   => 'End date must be on or after start date.',
             'end_time.after'            => 'End time must be after start time.',
         ]);
+
+        $deny = $this->checkBookingPolicy(
+            (string) $validated['event_date'],
+            (string) $validated['start_time'],
+            (string) $validated['end_time'],
+            SystemSettings::all()
+        );
+        if ($deny !== null) {
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $deny], 422)
+                : back()->withInput()->with('error', $deny);
+        }
 
         $endDate = isset($validated['end_date']) && $validated['end_date'] > $validated['event_date']
             ? $validated['end_date']
@@ -148,6 +213,12 @@ class RequestController extends Controller
             $insertRow['end_date'] = $endDate;
         }
         DB::table('event_requests')->insert($insertRow);
+
+        $newRequestId = (int) DB::table('event_requests')->where('reference_number', $refNumber)->value('id');
+
+        ActivityLogger::organizer($request, 'Request Submitted', 'Event Requests',
+            "Submitted {$refNumber} ({$insertRow['event_name']}) for " . DateRangeHelper::formatDateRange($validated['event_date'], $endDate) . '.',
+            'info', 'EventRequest', $newRequestId ?: null);
 
         try {
             $orgName = session('organizer_name') ?: 'An organizer';
@@ -233,6 +304,11 @@ class RequestController extends Controller
         });
 
         $msg = "Event details updated for {$req->reference_number}.";
+
+        ActivityLogger::organizer($request, 'Request Updated', 'Event Requests',
+            "Updated event details for {$req->reference_number} ({$cleanName}).",
+            'info', 'EventRequest', (int) $req->id);
+
         try {
             $orgName = session('organizer_name') ?: 'An organizer';
             WebPushService::sendToAdmins([
@@ -333,6 +409,11 @@ class RequestController extends Controller
         });
 
         $successMsg = "Request {$req->reference_number} has been cancelled.";
+
+        ActivityLogger::organizer($request, 'Request Cancelled', 'Event Requests',
+            "Cancelled {$req->reference_number} ({$req->event_name}). Reason: " . \Illuminate\Support\Str::limit(trim((string) $validated['cancellation_reason']), 140),
+            'warning', 'EventRequest', (int) $req->id);
+
         try {
             $orgName = session('organizer_name') ?: 'An organizer';
             WebPushService::sendToAdmins([
@@ -378,6 +459,18 @@ class RequestController extends Controller
             'reschedule_reason.required'      => 'Please provide a reason for moving the schedule.',
             'reschedule_reason.min'           => 'Reschedule reason must be at least 5 characters.',
         ]);
+
+        $deny = $this->checkBookingPolicy(
+            (string) $validated['rescheduled_date'],
+            (string) $validated['rescheduled_start_time'],
+            (string) $validated['rescheduled_end_time'],
+            SystemSettings::all()
+        );
+        if ($deny !== null) {
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => $deny], 422)
+                : back()->withInput()->with('error', $deny);
+        }
 
         $req = DB::table('event_requests')
             ->where('id', (int) $id)
@@ -481,6 +574,11 @@ class RequestController extends Controller
         });
 
         $msg = "Move request {$newRef} submitted for MGSO review. Your original schedule ({$req->reference_number}) remains active until approved.";
+
+        ActivityLogger::organizer($request, 'Reschedule Requested', 'Event Requests',
+            "Requested to move {$req->reference_number} ({$req->event_name}) to {$validated['rescheduled_date']} as {$newRef}.",
+            'info', 'EventRequest', (int) $req->id);
+
         try {
             $orgName = session('organizer_name') ?: 'An organizer';
             WebPushService::sendToAdmins([
@@ -550,6 +648,11 @@ class RequestController extends Controller
         ]);
 
         $msg = "Request {$req->reference_number} archived.";
+
+        ActivityLogger::organizer($request, 'Request Archived', 'Event Requests',
+            "Archived {$req->reference_number} ({$req->event_name}).",
+            'info', 'EventRequest', (int) $req->id);
+
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'message' => $msg])
             : back()->with('success', $msg);
@@ -597,6 +700,11 @@ class RequestController extends Controller
         ]);
 
         $msg = "Request {$req->reference_number} restored.";
+
+        ActivityLogger::organizer($request, 'Request Restored', 'Event Requests',
+            "Restored {$req->reference_number} ({$req->event_name}) from the archive.",
+            'success', 'EventRequest', (int) $req->id);
+
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'message' => $msg])
             : back()->with('success', $msg);

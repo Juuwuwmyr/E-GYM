@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLogger;
+use App\Support\SystemSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -44,11 +46,23 @@ class AccountController extends Controller
 
     public function store(Request $request)
     {
+        $policy = SystemSettings::passwordPolicy();
+
         $data = $request->validate([
             'name'     => 'required|string|max:100',
             'email'    => 'required|email|max:255|unique:users,email',
             'role'     => 'required|in:admin,organizer',
-            'password' => 'required|string|min:8|max:255|confirmed',
+            'password' => [
+                'required', 'string', 'min:' . $policy['min'], 'max:255', 'confirmed',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $msg = SystemSettings::passwordFailure((string) $value);
+                    if ($msg !== null) {
+                        $fail($msg);
+                    }
+                },
+            ],
+        ], [
+            'password.min' => 'Password must be at least ' . $policy['min'] . ' characters.',
         ]);
 
         DB::table('users')->insert([
@@ -60,6 +74,9 @@ class AccountController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        ActivityLogger::admin($request, 'Account Created', 'User Accounts',
+            "Created {$data['role']} account for {$data['name']} ({$data['email']}).", 'success');
 
         return back()->with('success', "Account for {$data['name']} created successfully.");
     }
@@ -96,10 +113,13 @@ class AccountController extends Controller
                 'updated_at' => now(),
             ]);
 
+        ActivityLogger::admin($request, 'Account Updated', 'User Accounts',
+            "Updated account {$data['name']} ({$data['email']}).", 'info', 'User', (int) $id);
+
         return back()->with('success', 'Account updated successfully.');
     }
 
-    public function toggleActive(string $id)
+    public function toggleActive(Request $request, string $id)
     {
         if (!ctype_digit($id)) {
             return back()->with('error', 'Invalid account ID.');
@@ -124,6 +144,11 @@ class AccountController extends Controller
         ]);
 
         $status = $user->is_active ? 'deactivated' : 'activated';
+
+        ActivityLogger::admin($request, 'Account ' . ucfirst($status), 'User Accounts',
+            ucfirst($status) . " account {$user->name} ({$user->email}).",
+            $user->is_active ? 'warning' : 'success', 'User', (int) $id);
+
         return back()->with('success', "Account {$status} successfully.");
     }
 
@@ -142,8 +167,20 @@ class AccountController extends Controller
             return back()->with('error', 'Account not found.');
         }
 
+        $policy = SystemSettings::passwordPolicy();
+
         $data = $request->validate([
-            'new_password' => 'required|string|min:8|max:255|confirmed',
+            'new_password' => [
+                'required', 'string', 'min:' . $policy['min'], 'max:255', 'confirmed',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $msg = SystemSettings::passwordFailure((string) $value);
+                    if ($msg !== null) {
+                        $fail($msg);
+                    }
+                },
+            ],
+        ], [
+            'new_password.min' => 'Password must be at least ' . $policy['min'] . ' characters.',
         ]);
 
         DB::table('users')->where('id', (int) $id)->update([
@@ -151,10 +188,13 @@ class AccountController extends Controller
             'updated_at' => now(),
         ]);
 
+        ActivityLogger::admin($request, 'Password Reset', 'User Accounts',
+            "Reset the password for {$user->name} ({$user->email}).", 'warning', 'User', (int) $id);
+
         return back()->with('success', 'Password reset successfully.');
     }
 
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         if (!ctype_digit($id)) {
             return back()->with('error', 'Invalid account ID.');
@@ -177,6 +217,9 @@ class AccountController extends Controller
             'is_active'  => false,
             'deleted_at' => now(),
         ]);
+
+        ActivityLogger::admin($request, 'Account Removed', 'User Accounts',
+            "Removed account {$user->name} ({$user->email}).", 'danger', 'User', (int) $id);
 
         return back()->with('success', 'Account removed.');
     }

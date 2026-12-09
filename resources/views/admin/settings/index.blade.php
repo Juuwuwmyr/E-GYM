@@ -63,9 +63,9 @@
         <!-- Toggles -->
         <div style="border-top:1px solid #F1F5F9;">
           @foreach([
-            ['online_requests','Online Request Submission','Allow organizers to submit requests online.',true],
-            ['public_schedule','Public Schedule Visibility','Make the gymnasium schedule visible to public.',true],
-            ['maintenance','Maintenance Mode','Disable public access while under maintenance.',false],
+            ['online_requests','Online Request Submission','Allow organizers to submit requests online.',($settings['online_requests'] ?? '1') === '1'],
+            ['public_schedule','Public Schedule Visibility','Make the gymnasium schedule visible to public.',($settings['public_schedule'] ?? '1') === '1'],
+            ['maintenance','Maintenance Mode','Disable public access while under maintenance.',($settings['maintenance'] ?? '0') === '1'],
           ] as $t)
           <div class="settings-toggle-row">
             <div>
@@ -120,11 +120,11 @@
         </div>
         <div style="border-top:1px solid #F1F5F9;">
           @foreach([
-            ['notif_new_request','New Request Submitted','Notify admin when a new event request is submitted.',true],
-            ['notif_status_update','Request Status Updated','Notify organizer when their request is approved or rejected.',true],
-            ['notif_conflict','Schedule Conflict Detected','Alert admin when a scheduling conflict is detected.',true],
-            ['notif_daily_summary','Daily Summary Report','Send a daily digest of pending requests to admin.',false],
-            ['notif_reminder','Event Reminder (3 days before)','Send a reminder to organizers 3 days before their event.',true],
+            ['notif_new_request','New Request Submitted','Notify admin when a new event request is submitted.',($settings['notif_new_request'] ?? '1') === '1'],
+            ['notif_status_update','Request Status Updated','Notify organizer when their request is approved or rejected.',($settings['notif_status_update'] ?? '1') === '1'],
+            ['notif_conflict','Schedule Conflict Detected','Alert admin when a scheduling conflict is detected.',($settings['notif_conflict'] ?? '1') === '1'],
+            ['notif_daily_summary','Daily Summary Report','Send a daily digest of pending requests to admin.',($settings['notif_daily_summary'] ?? '0') === '1'],
+            ['notif_reminder','Event Reminder (3 days before)','Send a reminder to organizers 3 days before their event.',($settings['notif_reminder'] ?? '1') === '1'],
           ] as $t)
           <div class="settings-toggle-row">
             <div>
@@ -188,10 +188,10 @@
         </div>
         <div style="border-top:1px solid #F1F5F9;">
           @foreach([
-            ['require_uppercase','Require Uppercase in Password','Password must contain at least one uppercase letter.',true],
-            ['require_number','Require Number in Password','Password must contain at least one number.',true],
-            ['log_all_actions','Log All Admin Actions','Record every admin action to the activity log.',true],
-            ['two_factor','Two-Factor Authentication','Require 2FA for admin logins (future feature).',false],
+            ['require_uppercase','Require Uppercase in Password','Password must contain at least one uppercase letter.',($settings['require_uppercase'] ?? '1') === '1'],
+            ['require_number','Require Number in Password','Password must contain at least one number.',($settings['require_number'] ?? '1') === '1'],
+            ['log_all_actions','Log All Admin Actions','Record every admin action to the activity log.',($settings['log_all_actions'] ?? '1') === '1'],
+            ['two_factor','Two-Factor Authentication','Require 2FA for admin logins (future feature).',($settings['two_factor'] ?? '0') === '1'],
           ] as $t)
           <div class="settings-toggle-row">
             <div>

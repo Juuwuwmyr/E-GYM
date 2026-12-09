@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLogger;
 use App\Support\DateRangeHelper;
 use App\Support\RescheduleHelper;
 use App\Support\WebPushService;
@@ -218,6 +219,9 @@ class EventRequestController extends Controller
         });
 
         $successMsg = "{$req->reference_number} approved and added to the gymnasium schedule.";
+        ActivityLogger::admin($request, 'Request Approved', 'Event Requests',
+            "Approved {$req->reference_number} ({$req->event_name}) and added it to the gymnasium schedule.",
+            'success', 'EventRequest', (int) $req->id);
         if (!empty($req->organizer_id)) {
             try {
                 WebPushService::sendToUser((int) $req->organizer_id, 'organizer', [
@@ -281,6 +285,9 @@ class EventRequestController extends Controller
         });
 
         $successMsg = "{$req->reference_number} has been rejected.";
+        ActivityLogger::admin($request, 'Request Rejected', 'Event Requests',
+            "Rejected {$req->reference_number} ({$req->event_name}). Reason: " . Str::limit(trim((string) $validated['reason']), 140),
+            'warning', 'EventRequest', (int) $req->id);
         if (!empty($req->organizer_id)) {
             try {
                 $reasonSnippet = Str::limit(trim((string) $validated['reason']), 90);
@@ -338,6 +345,9 @@ class EventRequestController extends Controller
         ]);
 
         $msg = "{$req->reference_number} moved to archive.";
+        ActivityLogger::admin($request, 'Request Archived', 'Event Requests',
+            "Moved {$req->reference_number} ({$req->event_name}) to the archive.",
+            'info', 'EventRequest', (int) $req->id);
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'message' => $msg])
             : back()->with('success', $msg);
@@ -373,6 +383,9 @@ class EventRequestController extends Controller
         ]);
 
         $msg = "{$req->reference_number} restored from archive.";
+        ActivityLogger::admin($request, 'Request Restored', 'Event Requests',
+            "Restored {$req->reference_number} ({$req->event_name}) from the archive.",
+            'success', 'EventRequest', (int) $req->id);
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'message' => $msg])
             : back()->with('success', $msg);
@@ -419,6 +432,9 @@ class EventRequestController extends Controller
         });
 
         $msg = "{$req->reference_number} deleted.";
+        ActivityLogger::admin($request, 'Request Deleted', 'Event Requests',
+            "Permanently deleted {$req->reference_number} ({$req->event_name}) and its schedule entry.",
+            'danger', 'EventRequest', (int) $req->id);
         return $request->expectsJson()
             ? response()->json(['ok' => true, 'message' => $msg])
             : back()->with('success', $msg);

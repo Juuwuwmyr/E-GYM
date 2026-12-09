@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLogger;
 use App\Support\AuthValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,9 @@ class AuthController extends Controller
 
         $user = $auth['user'];
 
+        \Illuminate\Support\Facades\RateLimiter::clear('login-throttle:' . $request->ip());
+        $request->session()->put('last_activity_at', time());
+
         DB::table('users')->where('id', $user->id)->update([
             'last_login_at' => now(),
             'last_login_ip' => $request->ip(),
@@ -47,6 +51,8 @@ class AuthController extends Controller
                 'admin_role'      => $user->role,
             ]);
             $request->session()->save();
+            ActivityLogger::admin($request, 'Login', 'Authentication',
+                'Signed in to the admin panel.', 'success');
             $payload = \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($user);
             $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
             $secure  = $request->isSecure();
@@ -64,6 +70,8 @@ class AuthController extends Controller
             'organizer_phone' => $user->phone ?? '',
         ]);
         $request->session()->save();
+        ActivityLogger::organizer($request, 'Login', 'Authentication',
+            'Signed in to the organizer panel.', 'success');
         $payload = \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($user);
         $ttl     = \App\Http\Middleware\RestoreSessionFromCookie::TTL_MINUTES;
         $secure  = $request->isSecure();
@@ -108,6 +116,10 @@ class AuthController extends Controller
 
         // Fetch the newly created user to build the remember payload
         $newUser = DB::table('users')->where('id', $id)->first();
+
+        ActivityLogger::organizer($request, 'Account Registered', 'Authentication',
+            "Registered a new organizer account ({$email}).", 'success', 'User', (int) $id);
+
         $payload = $newUser
             ? \App\Http\Middleware\RestoreSessionFromCookie::buildPayload($newUser)
             : null;
@@ -131,6 +143,9 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        ActivityLogger::admin($request, 'Logout', 'Authentication', 'Signed out of the admin panel.', 'info');
+        ActivityLogger::organizer($request, 'Logout', 'Authentication', 'Signed out of the organizer panel.', 'info');
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

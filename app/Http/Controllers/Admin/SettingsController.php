@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLogger;
+use App\Support\SystemSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -10,45 +12,12 @@ use Illuminate\Validation\Rule;
 
 class SettingsController extends Controller
 {
-    private function defaults(): array
-    {
-        return [
-            'system_name'         => 'MGSO-GymSched',
-            'version'             => '1.0.0',
-            'timezone'            => 'Asia/Manila',
-            'date_format'         => 'MMM DD, YYYY',
-            'description'         => 'MGSO-GymSched is a web-based application designed to support the Municipal General Services Office in managing event requests and schedules for Mena G. Valencia Gymnasium.',
-            'facility_name'       => 'Mena G. Valencia Gymnasium',
-            'office_name'         => 'Municipal General Services Office (MGSO)',
-            'office_address'      => 'Municipal Hall, Local Government Unit',
-            'office_phone'        => '(043) 000-0000',
-            'office_email'        => 'mgso@municipality.gov.ph',
-            'office_hours'        => 'Monday – Friday, 8:00 AM – 5:00 PM',
-            'notif_email'         => 'mgso@municipality.gov.ph',
-            'sender_name'         => 'MGSO-GymSched System',
-            'min_advance'         => '3',
-            'max_advance'         => '90',
-            'max_duration'        => '12',
-            'auto_reject_days'    => '7',
-            'operating_start'     => '07:00',
-            'operating_end'       => '22:00',
-            'session_timeout'     => '30',
-            'max_login_attempts'  => '5',
-            'min_password_length' => '8',
-            'lockout_duration'    => '15',
-            'require_uppercase'   => '1',
-            'require_number'      => '1',
-            'log_all_actions'     => '1',
-            'two_factor'          => '0',
-        ];
-    }
-
     public function index(Request $request)
     {
-        $allowedTabs = ['general', 'office', 'notifications', 'booking', 'security'];
+        $allowedTabs  = ['general', 'office', 'notifications', 'booking', 'security'];
         $requestedTab = (string) $request->input('tab', session('settings_tab', 'general'));
         $activeTab    = in_array($requestedTab, $allowedTabs, true) ? $requestedTab : 'general';
-        $settings     = array_merge($this->defaults(), (array) session('admin_settings', []));
+        $settings     = SystemSettings::all();
 
         return view('admin.settings.index', compact('settings', 'activeTab'));
     }
@@ -86,17 +55,31 @@ class SettingsController extends Controller
                 'admin_email' => $cleanEmail,
             ]);
 
+            ActivityLogger::admin($request, 'Profile Updated', 'Account',
+                "Updated own profile ({$cleanName} / {$cleanEmail}).", 'success');
+
             return back()->with('success', 'Profile updated successfully.');
         }
 
         // Handle Password Change (requires current_password verification)
         if ($request->filled('new_password')) {
+            $policy = SystemSettings::passwordPolicy();
+
             $request->validate([
                 'current_password' => 'required|string|max:255',
-                'new_password'     => 'required|string|min:8|max:255',
+                'new_password'     => [
+                    'required', 'string', 'min:' . $policy['min'], 'max:255',
+                    function (string $attribute, mixed $value, \Closure $fail) {
+                        $msg = SystemSettings::passwordFailure((string) $value);
+                        if ($msg !== null) {
+                            $fail($msg);
+                        }
+                    },
+                ],
                 'confirm_password' => 'required|same:new_password',
             ], [
                 'confirm_password.same' => 'New passwords do not match. Please try again.',
+                'new_password.min'      => 'New password must be at least ' . $policy['min'] . ' characters.',
             ]);
 
             $user = DB::table('users')
@@ -105,6 +88,9 @@ class SettingsController extends Controller
                 ->first();
 
             if (!isset($user) || !isset($user->password) || !Hash::check($request->current_password, $user->password)) {
+                ActivityLogger::admin($request, 'Password Change Failed', 'Account',
+                    'Attempted to change own password but the current password was incorrect.', 'danger');
+
                 return back()->with('error', 'Current password is incorrect.');
             }
 
@@ -115,6 +101,9 @@ class SettingsController extends Controller
                     'updated_at' => now(),
                 ]);
 
+            ActivityLogger::write('admin', (int) $adminId, $user->name, $user->email,
+                'Password Changed', 'Account', 'Changed own login password.', 'warning', null, null, $request);
+
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
@@ -122,26 +111,45 @@ class SettingsController extends Controller
                 ->with('success', 'Password changed successfully. Please sign in with your new password.');
         }
 
-        // Only allowlisted settings keys can be stored
-        $allowedKeys = array_keys($this->defaults());
-        $current     = array_merge($this->defaults(), (array) session('admin_settings', []));
+        // Persist system settings to the database
+        $allowedKeys = array_keys(SystemSettings::defaults());
+        $saved       = 0;
 
         foreach ($allowedKeys as $key) {
-            if ($key === 'version') {
+            if ($key === 'version' || !$request->has($key)) {
                 continue;
             }
-            if ($request->has($key)) {
-                $val = $request->input($key);
-                if (isset($val) && is_scalar($val)) {
-                    $current[$key] = trim((string) $val);
-                }
+
+            $val = $request->input($key);
+            if (!is_scalar($val)) {
+                continue;
             }
+
+            $val = trim((string) $val);
+            if ($val === '' && in_array($key, SystemSettings::TOGGLES, true)) {
+                $val = '0';
+            }
+
+            try {
+                DB::table('system_settings')->updateOrInsert(
+                    ['key' => $key],
+                    ['value' => $val, 'group' => SystemSettings::groupFor($key), 'type' => 'string', 'updated_at' => now()]
+                );
+            } catch (\Throwable) {
+                return back()->with('error', 'Unable to save settings. Please try again.');
+            }
+
+            $saved++;
         }
 
-        $safeTab = in_array($tab, ['general', 'office', 'notifications', 'booking', 'security'], true) ? $tab : 'general';
-        session(['admin_settings' => $current, 'settings_tab' => $safeTab]);
+        session(['admin_settings' => SystemSettings::all()]);
 
-        return redirect()->route('admin.settings.index', ['tab' => $safeTab])
-            ->with('success', 'Settings saved successfully.');
+        $safeTab = in_array($tab, ['general', 'office', 'notifications', 'booking', 'security'], true) ? $tab : 'general';
+        session(['settings_tab' => $safeTab]);
+
+        ActivityLogger::admin($request, 'Settings Updated', 'System Settings',
+            "Updated {$saved} system setting(s) under the " . ucfirst($safeTab) . ' tab.', 'success');
+
+        return back()->with('success', 'Settings saved successfully.');
     }
 }

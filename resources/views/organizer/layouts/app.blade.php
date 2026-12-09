@@ -1174,12 +1174,7 @@ html[data-theme="dark"] .app-toast { background:#242424; border-color:#383838; }
 
 {{-- PROFILE / SETTINGS SLIDE-OVER SIDEBAR (matches admin side) --}}
 @php
-    $orgSettings = session('organizer_settings', [
-        'email_notifications' => true,
-        'conflict_alerts'     => true,
-        'default_start_time'  => '08:00',
-        'default_end_time'    => '17:00',
-    ]);
+    $orgSettings = \App\Support\UserSettings::for((int) session('organizer_id', 0));
     $orgInitials = strtoupper(substr(session('organizer_name', 'O'), 0, 2));
 @endphp
 <div id="orgProfileOverlay" onclick="closeOrgProfilePanel()"

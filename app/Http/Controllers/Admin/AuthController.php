@@ -46,6 +46,8 @@ class AuthController extends Controller
             'admin_role'      => $user->role,
         ]);
         $request->session()->save();
+        \Illuminate\Support\Facades\RateLimiter::clear('login-throttle:' . $request->ip());
+        $request->session()->put('last_activity_at', time());
 
         $this->log((int) $user->id, $user->name, $user->email, 'Login', 'Auth',
             "User {$user->name} logged in successfully.", 'info', $request);

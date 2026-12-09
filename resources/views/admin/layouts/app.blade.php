@@ -1002,20 +1002,6 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
                     Save Profile
                 </button>
             </form>
-
-            <div style="border-top:1px solid #E2E8F0;margin-top:1.5rem;padding-top:1.5rem;">
-                <div style="font-size:.78rem;font-weight:700;color:#374151;margin-bottom:.75rem;">Quick Links</div>
-                <a href="{{ route('admin.settings.index') }}" style="display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:.375rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;margin-bottom:.5rem;">
-                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#0f2240" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span style="font-size:.8rem;font-weight:600;color:#374151;">System Settings</span>
-                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="margin-left:auto;"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                </a>
-                <a href="{{ route('admin.logs.index') }}" style="display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:.375rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;">
-                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#0f2240" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
-                    <span style="font-size:.8rem;font-weight:600;color:#374151;">Activity Logs</span>
-                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2" style="margin-left:auto;"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                </a>
-            </div>
         </div>
 
         {{-- Password Tab --}}
@@ -1078,7 +1064,7 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
             <div style="text-align:center;padding:2rem;color:#94A3B8;font-size:.8rem;">No activity logs yet.</div>
             @endforelse
             <div style="margin-top:1rem;">
-                <a href="{{ route('admin.logs.index') }}" class="btn btn-ghost" style="width:100%;justify-content:center;font-size:.78rem;">
+                <a href="{{ route('admin.logs.index') }}" data-no-appnav onclick="closeProfilePanel()" class="btn btn-ghost" style="width:100%;justify-content:center;font-size:.78rem;">
                     View All Logs →
                 </a>
             </div>
@@ -1086,27 +1072,216 @@ html[data-theme="dark"] .pgsub { color:#9E9E9E !important; }
 
         {{-- Settings Tab --}}
         <div id="ppanel-settings" style="padding:1.25rem;display:none;">
-            <div style="font-size:.8rem;font-weight:700;color:#0f2240;margin-bottom:1rem;">System Settings</div>
-            @foreach([
-                ['General',       route('admin.settings.index').'?tab=general',        '#6366F1', 'Basic system configuration and toggles'],
-                ['Office Info',   route('admin.settings.index').'?tab=office',           '#10B981', 'Facility name, address, contact details'],
-                ['Notifications', route('admin.settings.index').'?tab=notifications',    '#F59E0B', 'Email alerts and notification rules'],
-                ['Booking Rules', route('admin.settings.index').'?tab=booking',          '#3B82F6', 'Advance booking limits and operating hours'],
-                ['Security',      route('admin.settings.index').'?tab=security',         '#EF4444', 'Session, password policy, login attempts'],
-                ['Reports',       route('admin.reports.index'),                           '#8B5CF6', 'Generate and export event reports'],
-            ] as [$label, $url, $color, $desc])
-            <a href="{{ $url }}" style="display:flex;align-items:center;gap:.75rem;padding:.75rem;border-radius:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;margin-bottom:.5rem;transition:border-color .15s;"
-               onmouseover="this.style.borderColor='#C6922A'" onmouseout="this.style.borderColor='#E2E8F0'">
-                <div style="width:34px;height:34px;border-radius:.5rem;background:{{ $color }}18;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <div style="width:8px;height:8px;border-radius:50%;background:{{ $color }};"></div>
+            @php
+                $ds       = \App\Support\SystemSettings::all();
+                $lblStyle = 'font-size:.72rem;font-weight:600;color:#374151;display:block;margin-bottom:.25rem;';
+            @endphp
+
+            {{-- Category list --}}
+            <div id="settings-home">
+                <div style="font-size:.8rem;font-weight:700;color:#0f2240;margin-bottom:1rem;">System Settings</div>
+                @foreach([
+                    ['general',       'General',       '#6366F1', 'Basic system configuration and toggles'],
+                    ['office',        'Office Info',   '#10B981', 'Facility name, address, contact details'],
+                    ['notifications', 'Notifications', '#F59E0B', 'Email alerts and notification rules'],
+                    ['booking',       'Booking Rules', '#3B82F6', 'Advance booking limits and operating hours'],
+                    ['security',      'Security',      '#EF4444', 'Session, password policy, login attempts'],
+                ] as [$sec, $label, $color, $desc])
+                <button type="button" onclick="openSettingsSection('{{ $sec }}')" style="width:100%;display:flex;align-items:center;gap:.75rem;padding:.75rem;border-radius:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;margin-bottom:.5rem;cursor:pointer;font-family:inherit;text-align:left;transition:border-color .15s;"
+                   onmouseover="this.style.borderColor='#C6922A'" onmouseout="this.style.borderColor='#E2E8F0'">
+                    <div style="width:34px;height:34px;border-radius:.5rem;background:{{ $color }}18;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <div style="width:8px;height:8px;border-radius:50%;background:{{ $color }};"></div>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:.8rem;font-weight:600;color:#1E293B;">{{ $label }}</div>
+                        <div style="font-size:.68rem;color:#94A3B8;margin-top:.1rem;">{{ $desc }}</div>
+                    </div>
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                </button>
+                @endforeach
+
+                <a href="{{ route('admin.reports.index') }}" data-no-appnav onclick="closeProfilePanel()" style="display:flex;align-items:center;gap:.75rem;padding:.75rem;border-radius:.5rem;background:#F8FAFC;border:1px solid #E2E8F0;text-decoration:none;margin-bottom:.5rem;transition:border-color .15s;"
+                   onmouseover="this.style.borderColor='#C6922A'" onmouseout="this.style.borderColor='#E2E8F0'">
+                    <div style="width:34px;height:34px;border-radius:.5rem;background:#8B5CF618;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <div style="width:8px;height:8px;border-radius:50%;background:#8B5CF6;"></div>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:.8rem;font-weight:600;color:#1E293B;">Reports</div>
+                        <div style="font-size:.68rem;color:#94A3B8;margin-top:.1rem;">Generate and export event reports</div>
+                    </div>
+                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+                </a>
+            </div>
+
+            {{-- GENERAL --}}
+            <div id="settings-sec-general" data-settings-sec style="display:none;">
+                <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.875rem;">
+                    <button type="button" onclick="closeSettingsSection()" style="background:#F1F5F9;border:none;border-radius:.4rem;padding:.3rem .55rem;font-size:.7rem;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;">&larr; Back</button>
+                    <div style="font-size:.78rem;font-weight:800;color:#0f2240;">General</div>
                 </div>
-                <div style="flex:1;">
-                    <div style="font-size:.8rem;font-weight:600;color:#1E293B;">{{ $label }}</div>
-                    <div style="font-size:.68rem;color:#94A3B8;margin-top:.1rem;">{{ $desc }}</div>
+                <form method="POST" action="{{ route('admin.settings.update') }}">
+                    @csrf
+                    <input type="hidden" name="tab" value="general"/>
+                    <div style="margin-bottom:.65rem;">
+                        <label style="{{ $lblStyle }}">System Name</label>
+                        <input name="system_name" class="fi" value="{{ $ds['system_name'] }}"/>
+                    </div>
+                    <div style="margin-bottom:.65rem;">
+                        <label style="{{ $lblStyle }}">Timezone</label>
+                        <select name="timezone" class="fi">
+                            <option {{ $ds['timezone']==='Asia/Manila'?'selected':'' }}>Asia/Manila</option>
+                            <option {{ $ds['timezone']==='UTC'?'selected':'' }}>UTC</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:.65rem;">
+                        <label style="{{ $lblStyle }}">Date Format</label>
+                        <select name="date_format" class="fi">
+                            @foreach(['MMM DD, YYYY','YYYY-MM-DD','DD/MM/YYYY'] as $df)
+                            <option {{ $ds['date_format']===$df?'selected':'' }}>{{ $df }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div style="margin-bottom:.75rem;">
+                        <label style="{{ $lblStyle }}">System Description</label>
+                        <textarea name="description" class="fi" rows="3">{{ $ds['description'] }}</textarea>
+                    </div>
+                    @foreach([
+                        ['online_requests','Online Request Submission'],
+                        ['public_schedule','Public Schedule Visibility'],
+                        ['maintenance','Maintenance Mode'],
+                    ] as [$k,$lbl])
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem .75rem;border:1px solid #EEF1F6;border-radius:.5rem;margin-bottom:.5rem;">
+                        <div style="font-size:.74rem;font-weight:600;color:#1E293B;min-width:0;">{{ $lbl }}</div>
+                        <button type="button" class="tsw {{ ($ds[$k] ?? '0')==='1'?'on':'off' }}" onclick="toggleSwitch(this);this.nextElementSibling.value=this.classList.contains('on')?'1':'0'" style="flex-shrink:0;"><div class="tdot"></div></button>
+                        <input type="hidden" name="{{ $k }}" value="{{ ($ds[$k] ?? '0')==='1'?'1':'0' }}"/>
+                    </div>
+                    @endforeach
+                    <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;margin-top:.4rem;">Save General Settings</button>
+                </form>
+            </div>
+
+            {{-- OFFICE INFO --}}
+            <div id="settings-sec-office" data-settings-sec style="display:none;">
+                <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.875rem;">
+                    <button type="button" onclick="closeSettingsSection()" style="background:#F1F5F9;border:none;border-radius:.4rem;padding:.3rem .55rem;font-size:.7rem;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;">&larr; Back</button>
+                    <div style="font-size:.78rem;font-weight:800;color:#0f2240;">Office Info</div>
                 </div>
-                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#94A3B8" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-            </a>
-            @endforeach
+                <form method="POST" action="{{ route('admin.settings.update') }}">
+                    @csrf
+                    <input type="hidden" name="tab" value="office"/>
+                    @foreach([
+                        ['facility_name','Facility Name','text'],
+                        ['office_name','Managing Office','text'],
+                        ['office_address','Office Address','text'],
+                        ['office_phone','Contact Number','text'],
+                        ['office_email','Official Email','email'],
+                        ['office_hours','Office Hours','text'],
+                    ] as [$k,$lbl,$type])
+                    <div style="margin-bottom:.65rem;">
+                        <label style="{{ $lblStyle }}">{{ $lbl }}</label>
+                        <input name="{{ $k }}" type="{{ $type }}" class="fi" value="{{ $ds[$k] ?? '' }}"/>
+                    </div>
+                    @endforeach
+                    <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;margin-top:.4rem;">Save Office Info</button>
+                </form>
+            </div>
+
+            {{-- NOTIFICATIONS --}}
+            <div id="settings-sec-notifications" data-settings-sec style="display:none;">
+                <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.875rem;">
+                    <button type="button" onclick="closeSettingsSection()" style="background:#F1F5F9;border:none;border-radius:.4rem;padding:.3rem .55rem;font-size:.7rem;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;">&larr; Back</button>
+                    <div style="font-size:.78rem;font-weight:800;color:#0f2240;">Notifications</div>
+                </div>
+                <form method="POST" action="{{ route('admin.settings.update') }}">
+                    @csrf
+                    <input type="hidden" name="tab" value="notifications"/>
+                    <div style="margin-bottom:.65rem;">
+                        <label style="{{ $lblStyle }}">Notification Email</label>
+                        <input name="notif_email" type="email" class="fi" value="{{ $ds['notif_email'] }}"/>
+                    </div>
+                    <div style="margin-bottom:.75rem;">
+                        <label style="{{ $lblStyle }}">Sender Name</label>
+                        <input name="sender_name" class="fi" value="{{ $ds['sender_name'] }}"/>
+                    </div>
+                    @foreach([
+                        ['notif_new_request','New Request Submitted'],
+                        ['notif_status_update','Request Status Updated'],
+                        ['notif_conflict','Schedule Conflict Detected'],
+                        ['notif_daily_summary','Daily Summary Report'],
+                        ['notif_reminder','Event Reminder'],
+                    ] as [$k,$lbl])
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem .75rem;border:1px solid #EEF1F6;border-radius:.5rem;margin-bottom:.5rem;">
+                        <div style="font-size:.74rem;font-weight:600;color:#1E293B;min-width:0;">{{ $lbl }}</div>
+                        <button type="button" class="tsw {{ ($ds[$k] ?? '0')==='1'?'on':'off' }}" onclick="toggleSwitch(this);this.nextElementSibling.value=this.classList.contains('on')?'1':'0'" style="flex-shrink:0;"><div class="tdot"></div></button>
+                        <input type="hidden" name="{{ $k }}" value="{{ ($ds[$k] ?? '0')==='1'?'1':'0' }}"/>
+                    </div>
+                    @endforeach
+                    <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;margin-top:.4rem;">Save Notifications</button>
+                </form>
+            </div>
+
+            {{-- BOOKING RULES --}}
+            <div id="settings-sec-booking" data-settings-sec style="display:none;">
+                <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.875rem;">
+                    <button type="button" onclick="closeSettingsSection()" style="background:#F1F5F9;border:none;border-radius:.4rem;padding:.3rem .55rem;font-size:.7rem;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;">&larr; Back</button>
+                    <div style="font-size:.78rem;font-weight:800;color:#0f2240;">Booking Rules</div>
+                </div>
+                <form method="POST" action="{{ route('admin.settings.update') }}">
+                    @csrf
+                    <input type="hidden" name="tab" value="booking"/>
+                    @foreach([
+                        ['min_advance','Min. Advance Booking (days)'],
+                        ['max_advance','Max. Advance Booking (days)'],
+                        ['max_duration','Max. Event Duration (hours)'],
+                        ['auto_reject_days','Auto-Reject After (days)'],
+                        ['operating_start','Operating Hours Start'],
+                        ['operating_end','Operating Hours End'],
+                    ] as [$k,$lbl])
+                    <div style="margin-bottom:.65rem;">
+                        <label style="{{ $lblStyle }}">{{ $lbl }}</label>
+                        <input name="{{ $k }}" class="fi" value="{{ $ds[$k] ?? '' }}"/>
+                    </div>
+                    @endforeach
+                    <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;margin-top:.4rem;">Save Booking Rules</button>
+                </form>
+            </div>
+
+            {{-- SECURITY --}}
+            <div id="settings-sec-security" data-settings-sec style="display:none;">
+                <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.875rem;">
+                    <button type="button" onclick="closeSettingsSection()" style="background:#F1F5F9;border:none;border-radius:.4rem;padding:.3rem .55rem;font-size:.7rem;font-weight:700;color:#475569;cursor:pointer;font-family:inherit;">&larr; Back</button>
+                    <div style="font-size:.78rem;font-weight:800;color:#0f2240;">Security</div>
+                </div>
+                <form method="POST" action="{{ route('admin.settings.update') }}">
+                    @csrf
+                    <input type="hidden" name="tab" value="security"/>
+                    @foreach([
+                        ['session_timeout','Session Timeout (minutes)'],
+                        ['max_login_attempts','Max Login Attempts'],
+                        ['min_password_length','Minimum Password Length'],
+                        ['lockout_duration','Lockout Duration (minutes)'],
+                    ] as [$k,$lbl])
+                    <div style="margin-bottom:.65rem;">
+                        <label style="{{ $lblStyle }}">{{ $lbl }}</label>
+                        <input name="{{ $k }}" type="number" class="fi" value="{{ $ds[$k] ?? '' }}"/>
+                    </div>
+                    @endforeach
+                    @foreach([
+                        ['require_uppercase','Require Uppercase in Password'],
+                        ['require_number','Require Number in Password'],
+                        ['log_all_actions','Log All Admin Actions'],
+                        ['two_factor','Two-Factor Authentication'],
+                    ] as [$k,$lbl])
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem .75rem;border:1px solid #EEF1F6;border-radius:.5rem;margin-bottom:.5rem;">
+                        <div style="font-size:.74rem;font-weight:600;color:#1E293B;min-width:0;">{{ $lbl }}</div>
+                        <button type="button" class="tsw {{ ($ds[$k] ?? '0')==='1'?'on':'off' }}" onclick="toggleSwitch(this);this.nextElementSibling.value=this.classList.contains('on')?'1':'0'" style="flex-shrink:0;"><div class="tdot"></div></button>
+                        <input type="hidden" name="{{ $k }}" value="{{ ($ds[$k] ?? '0')==='1'?'1':'0' }}"/>
+                    </div>
+                    @endforeach
+                    <div style="font-size:.68rem;color:#94A3B8;margin:.4rem 0 .6rem;">To change your login password, use the <strong>Password</strong> tab.</div>
+                    <button type="submit" class="btn btn-navy" style="width:100%;justify-content:center;">Save Security Settings</button>
+                </form>
+            </div>
         </div>
 
     </div>
@@ -1186,6 +1361,19 @@ function openProfilePanel(tab) {
   if (po) po.style.display = 'block';
   document.body.style.overflow = 'hidden';
   switchPanelTab(tab || 'profile');
+  if (tab === 'settings' && typeof closeSettingsSection === 'function') closeSettingsSection();
+}
+function openSettingsSection(key) {
+  var home = document.getElementById('settings-home');
+  if (home) home.style.display = 'none';
+  document.querySelectorAll('[data-settings-sec]').forEach(function(el) { el.style.display = 'none'; });
+  var sec = document.getElementById('settings-sec-' + key);
+  if (sec) sec.style.display = 'block';
+}
+function closeSettingsSection() {
+  document.querySelectorAll('[data-settings-sec]').forEach(function(el) { el.style.display = 'none'; });
+  var home = document.getElementById('settings-home');
+  if (home) home.style.display = 'block';
 }
 function closeProfilePanel() {
   var pp = document.getElementById('profilePanel');
