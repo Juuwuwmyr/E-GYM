@@ -325,8 +325,8 @@ class EventRequestController extends Controller
                 : back()->with('error', $msg);
         }
 
-        if (in_array($req->status, ['pending', 'review'], true)) {
-            $msg = 'Pending or under-review requests must be approved or rejected before archiving.';
+        if ($req->status === 'pending') {
+            $msg = 'Pending requests must be approved or rejected before archiving.';
             return $request->expectsJson()
                 ? response()->json(['ok' => false, 'message' => $msg], 422)
                 : back()->with('error', $msg);

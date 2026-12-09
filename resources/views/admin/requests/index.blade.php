@@ -183,7 +183,7 @@
                   Restore
                 </button>
               </form>
-              @elseif(!in_array($r['status'], ['pending','review']))
+              @elseif($r['status'] !== 'pending')
               <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}" style="display:inline;">
                 @csrf @method('PATCH')
                 <button type="submit" class="req-arch-btn">
@@ -416,7 +416,12 @@ html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
         @csrf @method('PATCH')
         <button type="submit" style="padding:.5rem 1rem;background:#047857;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#8635; Restore</button>
       </form>
-      @elseif($r['status'] === 'approved')
+      <form method="POST" action="{{ route('admin.requests.destroy', $r['id']) }}"
+            onsubmit="return confirm('Permanently delete {{ $r['ref'] }}? This cannot be undone.')">
+        @csrf @method('DELETE')
+        <button type="submit" style="padding:.5rem 1rem;background:#7F1D1D;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#128465; Permanently Delete</button>
+      </form>
+      @elseif($r['status'] !== 'pending')
       <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}"
             onsubmit="return confirm('Delete {{ $r['ref'] }}? It will be moved to the archive, where you can restore it.')">
         @csrf @method('PATCH')
