@@ -24,6 +24,10 @@ body{font-family:'Inter',sans-serif;background:#0a1628;min-height:100vh;display:
 .btn-submit{width:100%;background:#0f2240;color:#fff;border:none;border-radius:.5rem;padding:.75rem;font-size:.875rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:background .15s;}
 .btn-submit:hover{background:#0a1a30;}
 .btn-submit:disabled{background:#94A3B8;cursor:not-allowed;}
+.or-divider{display:flex;align-items:center;gap:.75rem;margin:1.25rem 0 .9rem;color:#94A3B8;font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;}
+.or-divider:before,.or-divider:after{content:"";flex:1;height:1px;background:#E2E8F0;}
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:.6rem;background:#fff;border:1.5px solid #E2E8F0;border-radius:.5rem;padding:.7rem;font-size:.85rem;font-weight:600;color:#374151;text-decoration:none;font-family:'Inter',sans-serif;transition:background .15s,border-color .15s;}
+.btn-google:hover{background:#F8FAFC;border-color:#CBD5E1;}
 .alert-err{background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:.5rem;padding:.75rem 1rem;font-size:.8125rem;font-weight:500;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:.5rem;}
 .alert-ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#15803D;border-radius:.5rem;padding:.75rem 1rem;font-size:.8125rem;font-weight:500;margin-bottom:1.25rem;display:flex;align-items:flex-start;gap:.5rem;}
 html[data-theme="dark"] body{background:#181818;}
@@ -36,6 +40,9 @@ html[data-theme="dark"] .inp-wrap input{color:#F2F2F2;}
 html[data-theme="dark"] h2[style*="color:#0f2240"]{color:#F5F5F5 !important;}
 html[data-theme="dark"] .btn-submit{background:#0E70C0;}
 html[data-theme="dark"] .btn-submit:hover{background:#1580D8;}
+html[data-theme="dark"] .btn-google{background:#161616;border-color:#353535;color:#ECECEC;}
+html[data-theme="dark"] .btn-google:hover{background:#222;border-color:#444;}
+html[data-theme="dark"] .or-divider:before,html[data-theme="dark"] .or-divider:after{background:#353535;}
 </style>
 </head>
 <body>
@@ -136,6 +143,14 @@ html[data-theme="dark"] .btn-submit:hover{background:#1580D8;}
                 </span>
             </button>
         </form>
+
+        @if(\App\Http\Controllers\Auth\GoogleController::configured())
+        <div class="or-divider">or</div>
+        <a href="{{ route('auth.google.redirect') }}" class="btn-google">
+            <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0124 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 01-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+            Continue with Google
+        </a>
+        @endif
 
         {{-- Default credentials hint --}}
         <div style="margin-top:1.5rem;padding:.875rem;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:.5rem;">

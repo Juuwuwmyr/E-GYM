@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LiveSyncController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EventRequestController;
@@ -22,6 +23,10 @@ use App\Http\Controllers\Organizer\ScheduleController as OrganizerScheduleContro
 // ── Public ────────────────────────────────────────────────────
 Route::get('/', [LandingController::class, 'index'])->name('home');
 Route::get('/schedule', fn() => redirect(url('/#schedule')))->name('schedule.public');
+
+// ── Google OAuth ──────────────────────────────────────────────
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google.redirect');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:30,1')->name('auth.google.callback');
 
 // ── Organizer Auth ────────────────────────────────────────────
 Route::prefix('portal')->name('organizer.')->group(function () {

@@ -1,5 +1,14 @@
 {{-- Hero Section --}}
 <style>
+    .or-divider { display:flex; align-items:center; gap:.75rem; margin:1.15rem 0 .85rem; }
+    .or-divider:before, .or-divider:after { content:""; flex:1; height:1px; background:#E2E8F0; }
+    .or-divider span { font-size:.66rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:#94A3B8; white-space:nowrap; }
+    .btn-google { width:100%; display:flex; align-items:center; justify-content:center; gap:.6rem; background:#fff; border:1.5px solid #E2E8F0; border-radius:.75rem; padding:.72rem; font-size:.85rem; font-weight:600; color:#374151; text-decoration:none; transition:background .15s,border-color .15s; }
+    .btn-google:hover { background:#F8FAFC; border-color:#CBD5E1; }
+    html[data-theme="dark"] .or-divider:before, html[data-theme="dark"] .or-divider:after { background:#353535; }
+    html[data-theme="dark"] .or-divider span { color:#9E9E9E; }
+    html[data-theme="dark"] .btn-google { background:#161616; border-color:#353535; color:#ECECEC; }
+    html[data-theme="dark"] .btn-google:hover { background:#222; border-color:#444; }
     /* Mobile-only cleanup — desktop layout untouched */
     @media (max-width: 767px) {
         .hero-body { padding: 5.25rem 1.15rem 2.25rem !important; }
@@ -216,6 +225,7 @@
                         <span>Signing in…</span>
                     </span>
                 </button>
+                @include('partials.google-auth')
                 <p class="text-center text-xs text-slate-400 mt-4">
                     MGSO Staff or Admin?
                     <a href="{{ route('admin.login') }}" class="font-semibold text-amber-600 hover:text-amber-700">Admin Login &rarr;</a>
@@ -317,6 +327,7 @@
                         <span>Creating account…</span>
                     </span>
                 </button>
+                @include('partials.google-auth')
                 <p class="text-center text-xs text-slate-400 mt-4">
                     Already have an account?
                     <button type="button" onclick="switchAuthTab('login')" class="font-semibold bg-transparent border-none cursor-pointer text-slate-900">Sign in here</button>
