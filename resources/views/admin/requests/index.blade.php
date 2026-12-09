@@ -354,6 +354,9 @@ html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
       <div style="background:{{ $r['status']==='approved'?'#D1FAE5':($r['status']==='rejected'?'#FEE2E2':'#FEF3C7') }};border-radius:.5rem;padding:.65rem 1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.5rem;">
         <div style="width:8px;height:8px;border-radius:50%;background:{{ $r['status']==='approved'?'#10B981':($r['status']==='rejected'?'#EF4444':'#F59E0B') }};"></div>
         <span style="font-size:.8rem;font-weight:700;color:{{ $r['status']==='approved'?'#065F46':($r['status']==='rejected'?'#991B1B':'#92400E') }};">Status: {{ ucfirst($r['status']) }}</span>
+        @if(!empty($r['is_archived']))
+        <span style="margin-left:auto;font-size:.68rem;font-weight:700;color:#64748B;background:#E2E8F0;padding:.15rem .55rem;border-radius:999px;">Archived</span>
+        @endif
       </div>
       <div class="admin-req-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.5rem;">
         @foreach([
@@ -406,6 +409,19 @@ html[data-theme="dark"] .req-restore-btn:hover{background:rgba(16,185,129,.28);}
       </form>
       <button onclick="closeModal('view_{{ $r['id'] }}');openModal('reject_{{ $r['id'] }}')"
               style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#10005; Reject</button>
+      @endif
+      @if(!empty($r['is_archived']))
+      <form method="POST" action="{{ route('admin.requests.restore', $r['id']) }}"
+            onsubmit="return confirm('Restore {{ $r['ref'] }} from the archive?')">
+        @csrf @method('PATCH')
+        <button type="submit" style="padding:.5rem 1rem;background:#047857;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#8635; Restore</button>
+      </form>
+      @elseif($r['status'] === 'approved')
+      <form method="POST" action="{{ route('admin.requests.archive', $r['id']) }}"
+            onsubmit="return confirm('Delete {{ $r['ref'] }}? It will be moved to the archive, where you can restore it.')">
+        @csrf @method('PATCH')
+        <button type="submit" style="padding:.5rem 1rem;background:#DC2626;color:#fff;border:none;border-radius:.375rem;font-size:.8rem;font-weight:600;cursor:pointer;">&#128465; Delete</button>
+      </form>
       @endif
       <button onclick="closeModal('view_{{ $r['id'] }}')" class="btn btn-ghost btn-sm">Close</button>
     </div>
