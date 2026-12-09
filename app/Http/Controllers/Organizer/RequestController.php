@@ -7,6 +7,7 @@ use App\Support\DateRangeHelper;
 use App\Support\RescheduleHelper;
 use App\Support\WebPushService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -53,7 +54,7 @@ class RequestController extends Controller
                 });
             }
 
-            $requests = $query->get()->map(fn($r) => (array) $r)->toArray();
+            $requests = $query->paginate(10)->withQueryString()->through(fn($r) => (array) $r);
 
             $allBase = DB::table('event_requests')
                 ->where('organizer_id', (int) $organizerId)
@@ -67,7 +68,7 @@ class RequestController extends Controller
                 ? (clone $allBase)->whereNotNull('archived_by_organizer_at')->count()
                 : 0;
         } catch (\Throwable) {
-            $requests    = [];
+            $requests    = new LengthAwarePaginator([], 0, 10, 1, ['path' => request()->url()]);
             $activeAll   = collect();
             $archivedCnt = 0;
         }

@@ -294,12 +294,10 @@
 
   {{-- Footer --}}
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;padding:.875rem 1.25rem;border-top:1px solid #F1F5F9;background:#F8FAFC;">
-    <span style="font-size:.78rem;color:#94A3B8;">Showing {{ count($requests) }} of {{ $counts['total'] }} requests</span>
-    <div style="display:flex;gap:.25rem;">
-      <button class="btn btn-ghost btn-xs">‹ Prev</button>
-      <button class="btn btn-navy btn-xs">1</button>
-      <button class="btn btn-ghost btn-xs">Next ›</button>
-    </div>
+    <span style="font-size:.78rem;color:#94A3B8;">
+      Showing {{ $requests->firstItem() ?? 0 }}–{{ $requests->lastItem() ?? 0 }} of {{ $requests->total() }} requests
+    </span>
+    @include('partials.pagination', ['paginator' => $requests])
   </div>
 </div>
 

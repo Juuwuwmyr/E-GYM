@@ -777,7 +777,7 @@ html[data-theme="dark"] .acc-page button[style*="background:#D1FAE5"] { backgrou
       </table>
     </div>
     <div style="padding:.75rem 1.25rem;border-top:1px solid #F1F5F9;background:#F8FAFC;">
-      <span style="font-size:.78rem;color:#94A3B8;">{{ $accounts->count() }} of {{ $counts['total'] }} accounts</span>
+      <span style="font-size:.78rem;color:#94A3B8;">Showing {{ $accounts->firstItem() ?? 0 }}–{{ $accounts->lastItem() ?? 0 }} of {{ $accounts->total() }} accounts</span>
     </div>
   </div>
 
@@ -802,6 +802,8 @@ html[data-theme="dark"] .acc-page button[style*="background:#D1FAE5"] { backgrou
     <div style="text-align:center;padding:3rem;color:#94A3B8;font-size:.875rem;">No accounts found.</div>
     @endforelse
   </div>
+
+  @include('partials.pagination', ['paginator' => $accounts])
 
 </div>
 

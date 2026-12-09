@@ -7,6 +7,7 @@ use App\Support\DateRangeHelper;
 use App\Support\RescheduleHelper;
 use App\Support\WebPushService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -79,7 +80,7 @@ class EventRequestController extends Controller
                 }
             }
 
-            $requests = $query->get()->map(function ($r) {
+            $requests = $query->paginate(10)->withQueryString()->through(function ($r) {
                 $dateLabel = isset($r->date) ? DateRangeHelper::formatDateRange($r->date, $r->end_date ?? null) : '—';
                 $timeLabel = (isset($r->start_time) && isset($r->end_time))
                     ? date('g:i A', strtotime($r->start_time)) . ' – ' . date('g:i A', strtotime($r->end_time))
@@ -115,7 +116,7 @@ class EventRequestController extends Controller
                     'is_archived'            => isset($r->archived_at) && $r->archived_at !== null,
                     'archived_at'            => $r->archived_at ?? null,
                 ];
-            })->toArray();
+            });
 
             $base = DB::table('event_requests')->whereNull('deleted_at');
             $activeBase = $hasArchivedAt ? (clone $base)->whereNull('archived_at') : (clone $base);
@@ -130,7 +131,7 @@ class EventRequestController extends Controller
                 'archived'    => $hasArchivedAt ? (clone $base)->whereNotNull('archived_at')->count() : 0,
             ];
         } catch (\Throwable) {
-            $requests = [];
+            $requests = new LengthAwarePaginator([], 0, 10, 1, ['path' => $request->url()]);
             $counts   = ['total' => 0, 'pending' => 0, 'review' => 0, 'approved' => 0, 'rejected' => 0, 'cancelled' => 0, 'rescheduled' => 0, 'archived' => 0];
         }
 

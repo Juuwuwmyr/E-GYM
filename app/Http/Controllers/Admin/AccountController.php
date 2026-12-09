@@ -30,7 +30,7 @@ class AccountController extends Controller
             $query->where('role', $role);
         }
 
-        $accounts = $query->get();
+        $accounts = $query->paginate(10)->withQueryString();
 
         $counts = [
             'total'     => DB::table('users')->whereNull('deleted_at')->count(),

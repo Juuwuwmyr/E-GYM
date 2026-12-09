@@ -262,6 +262,8 @@
     @endforelse
   </div>
 
+  @include('partials.pagination', ['paginator' => $requests])
+
 </div>
 
 {{-- View modals --}}
